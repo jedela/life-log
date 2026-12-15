@@ -73,9 +73,10 @@ nav a[aria-current]{background:var(--pink);color:#fff}
 .mchip[aria-pressed=true]{background:var(--qc);color:#2b0a1e;box-shadow:inset 0 0 0 2px var(--line)}
 .mchip[aria-pressed=false]{background:transparent}
 .stress{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.stress button{min-height:56px;border:1px solid var(--line);box-shadow:2px 2px 0 var(--line);color:#2b0a1e;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:var(--panel)}
+.stress button{min-height:72px;border:1px solid var(--line);box-shadow:2px 2px 0 var(--line);color:#2b0a1e;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:var(--panel)}
 .stress button i{display:flex;gap:2px}.stress button i u{width:7px;height:10px;background:currentColor;opacity:.2;text-decoration:none}.stress button i u.on{opacity:1}
 .stress button[aria-pressed=true]{background:var(--sc);box-shadow:inset 0 0 0 2px var(--line),3px 3px 0 var(--line)}
+@media(max-width:520px){.stress{gap:4px}.stress button{font-size:10px;padding:4px 0;letter-spacing:-.03em}}
 .qmap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-width:360px}
 .qmap div{border:1px solid var(--line);padding:8px;color:#2b0a1e;min-height:70px}
 .qmap b{font-family:VT323,monospace;font-size:30px;font-weight:400;display:block;line-height:1}
@@ -467,6 +468,9 @@ const METER=[['enraged','stressed','overwhelmed','inspired','joyful','ecstatic']
 const QUADS=[['edge','tense','high energy, unpleasant','var(--m1)',0,0],['buzz','buzzing','high energy, pleasant','var(--m2)',0,3],['low','down','low energy, unpleasant','var(--m4)',3,0],['calm','calm','low energy, pleasant','var(--m5)',3,3]];
 const MW={};METER.forEach((r,i)=>r.forEach((w,j)=>MW[w]={e:i<3?3-i:-(i-2),p:j<3?j-3:j-2,q:QUADS[(i<3?0:2)+(j<3?0:1)]}));
 const STRESS=[[1,'none'],[2,'a bit'],[3,'moderate'],[4,'high'],[5,'overwhelmed']];
+const SICON=[["....k..k....", ".k..kkkk..k.", "...kyyyyk...", "..kyyyyyyk..", "kkkyyyyyykkk", "..kyyyyyyk..", "...kyyyyk...", ".k..kkkk..k.", "....k..k....", "............"], [".....k..k...", "..k..kkkk..k", "....kyyyyk..", "...kyyyyyyk.", ".kkkyyyyyykk", "..kkkyyyyyk.", ".kwwwkkkyk..", "kwwwwwwwk...", "kwwwwwwwk...", ".kkkkkkk...."], ["............", "............", "...kkk......", "..kwwwk.kk..", ".kwwwwwkwwk.", "kwwwwwwwwwwk", "kwwwwwwwwwwk", ".kkkkkkkkkk.", "............", "............"], ["............", "...kkk......", "..kgggk.kk..", ".kgggggkggk.", "kggggggggggk", "kggggggggggk", ".kkkkkkkkkk.", "...b..b..b..", "............", "..b..b..b..."], ["...kkk......", "..kdddk.kk..", ".kdddddkddk.", "kddddddddddk", "kdddddkkkddk", ".kkkkkllkkk.", "....kllkk...", "...kllllk...", "....kkllk...", ".....klk...."]];
+const SIC={k:'#2b0a1e',y:'#ffe680',w:'#fff',g:'#d9c8e0',d:'#a894b6',b:'#4d9dff',l:'#ffd23f'};
+const sicon=n=>`<svg viewBox="0 0 12 10" width="36" height="30" shape-rendering="crispEdges" aria-hidden="true">${SICON[n-1].flatMap((r,y)=>[...r].map((c,x)=>c==='.'?'':`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${SIC[c]}"/>`)).join('')}</svg>`;
 const SCOL=n=>`var(--m${6-n})`;
 const STAGS=['work','life admin','family','social life','self-esteem','future','relationships','undiscernable origin'];
 let meterQ=null;
@@ -597,7 +601,7 @@ function renderToday(){
   const Q=QUADS.find(q=>q[0]===meterQ),mw=d.meter||[];
   $('#qwords').innerHTML=Q?`<div class="qwords">${METER.slice(Q[4],Q[4]+3).flatMap(r=>r.slice(Q[5],Q[5]+3)).map(w=>`<button class="chip mchip" style="--qc:${Q[3]}" data-mw="${w}" aria-pressed="${mw.includes(w)}">${w}</button>`).join('')}</div>`:'';
   $('#meterPicked').innerHTML=mw.length?mw.map(w=>`<button class="chip mchip" style="--qc:${MW[w]?.q[3]||'var(--pink)'}" data-mw="${esc(w)}" aria-pressed="true" aria-label="remove ${esc(w)}">${esc(w)} ×</button>`).join(''):'';
-  $('#stress').innerHTML=STRESS.map(([n,l])=>`<button data-stress="${n}" aria-pressed="${d.stress===n}" style="--sc:${SCOL(n)}"><i>${[1,2,3,4,5].map(x=>`<u class="${x<=n?'on':''}"></u>`).join('')}</i>${l}</button>`).join('');
+  $('#stress').innerHTML=STRESS.map(([n,l])=>`<button data-stress="${n}" aria-pressed="${d.stress===n}" style="--sc:${SCOL(n)}">${sicon(n)}${l}</button>`).join('');
   $('#stWrap').hidden=!(d.stress>1);
   $('#stTags').innerHTML=chips(STAGS,d.stTags||[],'stag');
   $('#acts').innerHTML=chips(allActs(),d.acts||[],'act');
