@@ -163,6 +163,10 @@ svg text{font-family:"Space Mono",monospace}
 #diaryPad .photos{display:flex;gap:8px;overflow-x:auto;margin:0;flex:none}#diaryPad .photos:empty{display:none}
 #diaryPad .photos figure{flex:none;width:88px}#diaryPad .photos .x{min-width:26px;min-height:26px;padding:0;font-size:12px;top:2px;right:2px}
 .dpfoot{flex:none;align-items:center;gap:10px}
+.ecard{display:block;width:100%;text-align:left;border:1px solid var(--line);box-shadow:2px 2px 0 var(--line);background:light-dark(#fff,#1d0716);padding:12px 14px;margin:0 0 12px;cursor:pointer}
+.ecard .photos{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px}.ecard .photos figure{flex:none;width:96px}
+.ecard b{display:block;font-family:VT323,monospace;font-size:26px;font-weight:400}.ecard em{display:block;font-style:normal;font-size:12px;color:var(--soft);margin:2px 0 6px}
+.ecard span{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;color:var(--soft);font-size:14px;white-space:pre-wrap}
 .dloc a{color:var(--pink);min-height:40px;display:inline-flex;align-items:center;padding:0 4px}
 .dprev em{display:block;font-style:normal;font-size:12px;color:var(--soft);margin-bottom:4px}
 .tile.on{background:var(--pink);color:#fff}.tile.on span{color:#fff}
@@ -327,18 +331,19 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 
   <div class="win" data-form="diary" hidden><div class="bar"><h2>diary.txt</h2><i></i><i></i></div>
   <div class="body">
-    <button class="dprev" id="diaryOpen" type="button"><b id="dpTitle"></b><em id="dpLoc"></em><span id="dpText"></span></button>
-    <div class="photos" id="photosMain"></div>
+    <div id="entryList"></div>
+    <button class="btn pri" id="entryNew" type="button" style="margin-top:12px">+ new entry</button>
     <div id="diaryPad" hidden role="dialog" aria-label="Diary entry">
       <div class="dpbar"><span id="dpDate"></span><button class="btn pri" id="diaryDone" type="button">done</button></div>
       <div class="dloc"><label class="dloc" style="flex:1">at <input type="text" id="diaryLoc" aria-label="Location" placeholder="where were you?"></label><button type="button" class="chip" id="diaryPin">pin here</button><a id="diaryMap" target="_blank" rel="noopener" hidden>map</a></div>
-      <input type="text" id="diaryTitle" placeholder="title (optional)" aria-label="Diary title">
-      <textarea id="diary" aria-label="Diary entry" placeholder="dear diary…"></textarea>
       <div class="photos" id="photos"></div>
       <div class="row dpfoot">
         <label class="btn file" id="photoBtn" hidden>+ add photo<input type="file" id="photoIn" accept="image/*" multiple aria-label="Add photos"></label>
         <span class="muted" id="photoMsg"></span>
+        <button type="button" class="chip" id="entryDel" style="margin-left:auto">delete entry</button>
       </div>
+      <input type="text" id="diaryTitle" placeholder="title (optional)" aria-label="Diary title">
+      <textarea id="diary" aria-label="Diary entry" placeholder="dear diary…"></textarea>
     </div>
   </div></div>
 
@@ -563,7 +568,7 @@ function tileSum(k,d){
   if(k==='proj'){const n=Object.values(S.projects).reduce((a,p)=>a+(p.sessions||[]).filter(x=>x.d===day).length,0);return n?n+(n===1?' session':' sessions'):''}
   if(k==='thought'){const n=Object.values(S.thoughts).filter(x=>x.d===day).length;return n?n+(n===1?' thought':' thoughts'):''}
   if(k==='food')return (d.foodText||'').trim()?'written':'';
-  if(k==='diary'){if(d.dTitle)return d.dTitle;const w=(d.diary||'').trim().split(/\s+/).filter(Boolean).length,ph=(d.photos||[]).length;return[w?w+' words':'',ph?ph+(ph===1?' photo':' photos'):''].filter(Boolean).join(' · ')}
+  if(k==='diary'){const es=ents(d);if(!es.length)return'';if(es.length===1&&es[0].title)return es[0].title;const ph=es.reduce((a,x)=>a+(x.photos||[]).length,0);return[es.length+(es.length===1?' entry':' entries'),ph?ph+(ph===1?' photo':' photos'):''].filter(Boolean).join(' · ')}
   return ''}
 function renderCry(d){
   if(!cd)cd=newDraft();
@@ -617,16 +622,17 @@ function renderToday(){
   $('#hSev').innerHTML=SEV.map((l,i)=>`<button class="mood" data-sev="${i+1}" aria-pressed="${d.sev===i+1}" style="${d.sev===i+1?'background:var(--pink);color:#fff':''}"><b>${i+1}</b>${l}</button>`).join('');
   $('#syms').innerHTML=chips(allSyms(),d.syms||[],'sym');
   if(document.activeElement!==$('#note'))$('#note').value=d.note||'';
-  if(document.activeElement!==$('#diary'))$('#diary').value=d.diary||'';
-  if(document.activeElement!==$('#diaryTitle'))$('#diaryTitle').value=d.dTitle||'';
-  const loc=d.dLoc??DLOC;if(document.activeElement!==$('#diaryLoc'))$('#diaryLoc').value=loc;$('#dpLoc').textContent=loc?'at '+loc+(d.dGeo?' · pinned':''):'';mapUI(d,loc);
-  $('#dpTitle').textContent=d.dTitle||((d.diary||'').trim()?'untitled':'write today\'s entry');
-  {const np=(d.photos||[]).length;$('#dpText').textContent=((d.diary||'').trim()||'tap to open the page')+(np?'\n\n'+np+(np===1?' photo':' photos'):'');}
-  $('#dpDate').textContent=pd(day).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+  const es=ents(d),E=es.find(x=>x.id===curE);
+  $('#entryList').innerHTML=es.length?es.map(x=>`<button class="ecard" type="button" data-ent="${esc(x.id)}">${(x.photos||[]).length?`<div class="photos">${x.photos.map(p=>`<figure><img src="${blobURL(p.id)}" alt="Photo" loading="lazy"></figure>`).join('')}</div>`:''}<b>${esc(x.title||'untitled')}</b><em>${esc([x.t,(x.loc??DLOC)?'at '+(x.loc??DLOC):'',x.geo?'pinned':''].filter(Boolean).join(' · '))}</em><span>${esc((x.text||'').trim()||'…')}</span></button>`).join(''):'<p class="muted" style="margin-top:0">No entries yet today.</p>';
+  if(E){
+    if(document.activeElement!==$('#diary'))$('#diary').value=E.text||'';
+    if(document.activeElement!==$('#diaryTitle'))$('#diaryTitle').value=E.title||'';
+    const loc=E.loc??DLOC;if(document.activeElement!==$('#diaryLoc'))$('#diaryLoc').value=loc;mapUI(E,loc);
+    $('#dpDate').textContent=pd(day).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+(E.t?' · '+E.t:'');
+  }
   if(document.activeElement!==$('#foodText'))$('#foodText').value=d.foodText||'';
   $('#photoBtn').hidden=!assets;$('#foodGo').hidden=!sample;$('#foodCopy').hidden=!!sample;
-  $('#photos').innerHTML=(d.photos||[]).map((p,i)=>`<figure><img src="${blobURL(p.id)}" alt="Photo from this day" loading="lazy"><button class="x" data-ph="${i}" aria-label="Remove photo">×</button></figure>`).join('');
-  $('#photosMain').innerHTML=$('#photos').innerHTML;
+  $('#photos').innerHTML=E?(E.photos||[]).map((p,i)=>`<figure><img src="${blobURL(p.id)}" alt="Photo" loading="lazy"><button class="x" data-ph="${i}" aria-label="Remove photo">×</button></figure>`).join(''):'';
   renderFood(d);
 }
 function renderFood(d){
@@ -639,7 +645,7 @@ function renderFood(d){
 }
 function onDayClick(e){
   const b=e.target.closest('button');if(!b)return;const d=D(day);
-  if(b.dataset.form&&b.classList.contains('tile')){form=b.dataset.form;renderToday();scrollTo({top:0});if(form==='diary')openDiary();return}
+  if(b.dataset.form&&b.classList.contains('tile')){form=b.dataset.form;renderToday();scrollTo({top:0});if(form==='diary'&&!ents(D(day)).length)openDiary(null);return}
   if(b.dataset.back){form=null;renderToday();return}
   if(b.dataset.mood){const n=+b.dataset.mood;d.mood=d.mood===n?null:n}
   else if(b.dataset.quad){meterQ=meterQ===b.dataset.quad?null:b.dataset.quad;renderToday();return}
@@ -652,11 +658,12 @@ function onDayClick(e){
   else if(b.dataset.rm){d.stools=d.stools.filter((_,i)=>i!==+b.dataset.rm)}
   else if(b.dataset.sev){const n=+b.dataset.sev;d.sev=d.sev===n?null:n}
   else if(b.dataset.sym)d.syms=toggle(d.syms||[],b.dataset.sym);
+  else if(b.dataset.ent){openDiary(b.dataset.ent);return}
   else if(b.dataset.ph){
     if(!ready||!assets)return;
     if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='delete?';b.style.minWidth='70px';return}
-    const k=day,p=d.photos[+b.dataset.ph];if(!p)return;
-    d.photos=d.photos.filter((_,i)=>i!==+b.dataset.ph);saveDay(k,0);renderToday();
+    const k=day,E=ents(d).find(x=>x.id===curE),p=E&&E.photos[+b.dataset.ph];if(!p)return;
+    E.photos=E.photos.filter((_,i)=>i!==+b.dataset.ph);saveDay(k,0);renderToday();
     assets.delete(p.id).catch(()=>{});return}
   else return;
   if(!ready){banner('Still loading, so that was not saved. Try again in a moment.');return}
@@ -664,22 +671,30 @@ function onDayClick(e){
 }
 $('#v-today').addEventListener('click',onDayClick);
 $('#note').addEventListener('input',e=>{if(!ready)return;D(day).note=e.target.value;saveDay(day,900)});
-$('#diary').addEventListener('input',e=>{if(!ready)return;D(day).diary=e.target.value;saveDay(day,900)});
-$('#diaryTitle').addEventListener('input',e=>{if(!ready)return;D(day).dTitle=e.target.value;saveDay(day,900)});
+let curE=null;
+function ents(d){if(!d.entries){d.entries=[];if((d.diary||'').trim()||d.dTitle||(d.photos||[]).length||d.dGeo||d.dLoc!=null){d.entries.push({id:'e0',t:'',title:d.dTitle||'',text:d.diary||'',loc:d.dLoc,geo:d.dGeo,photos:d.photos||[]})}
+  d.diary='';d.photos=[];delete d.dTitle;delete d.dLoc;delete d.dGeo}return d.entries}
+const curEnt=()=>ents(D(day)).find(x=>x.id===curE);
+$('#diary').addEventListener('input',e=>{if(!ready)return;const E=curEnt();if(!E)return;E.text=e.target.value;saveDay(day,900)});
+$('#diaryTitle').addEventListener('input',e=>{if(!ready)return;const E=curEnt();if(!E)return;E.title=e.target.value;saveDay(day,900)});
 const DLOC='St Peter Port, Guernsey';
-function mapUI(d,loc){const g=d.dGeo,a=$('#diaryMap');a.hidden=!(g||loc);
+function mapUI(d,loc){const g=d.geo,a=$('#diaryMap');a.hidden=!(g||loc);
   a.href=g?`https://www.openstreetmap.org/?mlat=${g.lat}&mlon=${g.lon}#map=16/${g.lat}/${g.lon}`:'https://www.openstreetmap.org/search?query='+encodeURIComponent(loc||'');
   $('#diaryPin').textContent=g?'pinned ✓':'pin here';$('#diaryPin').setAttribute('aria-pressed',!!g)}
-$('#diaryLoc').addEventListener('input',e=>{if(!ready)return;const d=D(day);d.dLoc=e.target.value.trim();delete d.dGeo;mapUI(d,d.dLoc);saveDay(day,900)});
-$('#diaryPin').addEventListener('click',()=>{if(!ready)return;const k=day,d=D(k),b=$('#diaryPin');
-  if(d.dGeo){delete d.dGeo;saveDay(k,0);mapUI(d,d.dLoc??DLOC);return}
+$('#diaryLoc').addEventListener('input',e=>{if(!ready)return;const d=curEnt();if(!d)return;d.loc=e.target.value.trim();delete d.geo;mapUI(d,d.loc);saveDay(day,900)});
+$('#diaryPin').addEventListener('click',()=>{if(!ready)return;const k=day,d=curEnt(),b=$('#diaryPin');if(!d)return;
+  if(d.geo){delete d.geo;saveDay(k,0);mapUI(d,d.loc??DLOC);return}
   if(!navigator.geolocation){b.textContent='no location here';return}
   b.textContent='finding…';
-  navigator.geolocation.getCurrentPosition(p=>{d.dGeo={lat:+p.coords.latitude.toFixed(5),lon:+p.coords.longitude.toFixed(5)};saveDay(k,0);if(k===day)mapUI(d,d.dLoc??DLOC)},
+  navigator.geolocation.getCurrentPosition(p=>{d.geo={lat:+p.coords.latitude.toFixed(5),lon:+p.coords.longitude.toFixed(5)};saveDay(k,0);if(k===day)mapUI(d,d.loc??DLOC)},
     ()=>{b.textContent='location blocked'},{enableHighAccuracy:true,timeout:15000})});
-const openDiary=()=>{$('#diaryPad').hidden=false;document.body.style.overflow='hidden';setTimeout(()=>$('#diary').focus(),50)};
-const closeDiary=()=>{$('#diaryPad').hidden=true;document.body.style.overflow='';renderToday()};
-$('#diaryOpen').onclick=openDiary;$('#diaryDone').onclick=closeDiary;
+const openDiary=id=>{const es=ents(D(day));if(!id||!es.find(x=>x.id===id)){const x={id:'e'+Date.now().toString(36),t:hhmm(),title:'',text:'',photos:[]};es.push(x);id=x.id}
+  curE=id;$('#entryDel').textContent='delete entry';$('#entryDel').dataset.sure='';renderToday();$('#diaryPad').hidden=false;document.body.style.overflow='hidden';const E=curEnt();if(!(E.text||'').trim())setTimeout(()=>$('#diary').focus(),50)};
+const isEmptyE=x=>!(x.text||'').trim()&&!(x.title||'').trim()&&!(x.photos||[]).length&&!x.geo;
+const closeDiary=()=>{const d=D(day),es=ents(d),n=es.length;d.entries=es.filter(x=>!isEmptyE(x));if(d.entries.length!==n&&ready)saveDay(day,0);curE=null;$('#diaryPad').hidden=true;document.body.style.overflow='';renderToday()};
+$('#diaryDone').onclick=closeDiary;$('#entryNew').onclick=()=>openDiary(null);
+$('#entryDel').onclick=()=>{const b=$('#entryDel');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='tap again to delete';return}
+  const d=D(day),E=curEnt();if(!E)return;d.entries=ents(d).filter(x=>x.id!==E.id);if(ready){saveDay(day,0);if(assets)(E.photos||[]).forEach(p=>assets.delete(p.id).catch(()=>{}))}closeDiary()};
 $('#foodText').addEventListener('input',e=>{if(!ready)return;const d=D(day);d.foodText=e.target.value;saveDay(day,900);if(d.food)renderFood(d)});
 async function shrink(f){
   try{const bm=await createImageBitmap(f,{imageOrientation:'from-image'});const sc=Math.min(1,1600/Math.max(bm.width,bm.height));
@@ -687,9 +702,9 @@ async function shrink(f){
     return await new Promise(r=>c.toBlob(b=>r(b||f),'image/jpeg',.85))}catch(e){return f}}
 $('#photoIn').addEventListener('change',async e=>{
   const files=[...e.target.files];e.target.value='';if(!assets||!ready||!files.length)return;
-  const k=day,msg=$('#photoMsg');let ok=0;
+  const k=day,eid=curE,msg=$('#photoMsg');let ok=0;
   for(const f of files){msg.textContent=`uploading ${ok+1} of ${files.length}…`;
-    try{const r=await assets.upload(await shrink(f));const d=D(k);d.photos=[...(d.photos||[]),{id:r.id,t:hhmm()}];ok++;saveDay(k,0);if(k===day)renderToday()}
+    try{const r=await assets.upload(await shrink(f));const E=ents(D(k)).find(x=>x.id===eid);if(!E)throw{message:'entry closed'};E.photos=[...(E.photos||[]),{id:r.id,t:hhmm()}];ok++;saveDay(k,0);if(k===day)renderToday()}
     catch(err){msg.textContent='photo not saved: '+(err&&err.message||err);return}}
   msg.textContent=ok+(ok===1?' photo added':' photos added');
 });
