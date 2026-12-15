@@ -103,6 +103,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
 .cell{aspect-ratio:1/1;border:1px solid var(--line);padding:3px;font-size:12px;line-height:1.1;display:flex;flex-direction:column;justify-content:space-between;background:var(--panel);text-decoration:none;color:var(--ink)}
 .cell.p{box-shadow:inset 0 -6px 0 #b0003a}
 .cell .n{font-family:VT323,monospace;font-size:20px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 12px;font-size:13px;color:var(--soft)}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:16px;height:16px;border:1px solid var(--line);display:inline-block}
 .cell.fut{opacity:.35}
 .cell.dk{color:#fff}.cell.ink{color:#2b0a1e}
 .big{font-family:VT323,monospace;font-size:clamp(52px,10vw,84px);line-height:.95;color:var(--pink)}
@@ -150,6 +151,8 @@ svg text{font-family:"Space Mono",monospace}
 #foodGo,#foodCopy,#foodOut,#foodMsg{display:none!important}
 .tile.on{background:var(--pink);color:#fff}.tile.on span{color:#fff}
 .tile:active{transform:translate(2px,2px);box-shadow:none}
+.lives{display:flex;gap:4px;margin:2px 0}.lives svg{width:24px;height:21px;display:block}
+.sbar{display:flex;gap:3px;margin:2px 0}.sbar>i{flex:1;height:20px;border:1px solid var(--line);background:light-dark(#ffe0f0,#3c1030)}.sbar>i>span{display:block;height:100%}
 .logged li.cr{flex:1 1 100%;justify-content:space-between;border-style:solid}
 .cr .edit{flex:1;text-align:left;background:none;border:0;padding:6px 0;min-height:44px;font-size:14px}
 .photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:10px}
@@ -329,12 +332,12 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 <section id="v-trends" hidden>
   <div class="win"><div class="bar"><h2>last five weeks</h2><i></i><i></i></div>
   <div class="body">
-    <p class="muted" style="margin-top:0">Colour is mood: red awful, pink low, purple okay, blue good, green great. A red base means a period day. Tap a day to open it.</p>
+    <div class="legend" aria-label="Legend"><span><i style="background:var(--m1)"></i>awful</span><span><i style="background:var(--m2)"></i>low</span><span><i style="background:var(--m3)"></i>okay</span><span><i style="background:var(--m4)"></i>good</span><span><i style="background:var(--m5)"></i>great</span><span><i style="background:var(--panel);box-shadow:inset 0 -4px 0 #b0003a"></i>period</span></div>
     <div class="cal" id="cal"></div>
   </div></div>
   <div class="grid">
     <div class="win" hidden><div class="bar"><h2>bristol, 30 days</h2><i></i><i></i></div><div class="body" id="bristolDist"></div></div>
-    <div class="win"><div class="bar"><h2>crying</h2><i></i><i></i></div><div class="body" id="cryBox"></div></div>
+    <div class="win" hidden><div class="bar"><h2>crying</h2><i></i><i></i></div><div class="body" id="cryBox"></div></div>
     <div class="win"><div class="bar"><h2>mood meter and stress</h2><i></i><i></i></div><div class="body" id="meterBox"></div></div>
     <div class="win"><div class="bar"><h2>health and mood</h2><i></i><i></i></div><div class="body" id="healthBox"></div></div>
     <div class="win"><div class="bar"><h2>cycle</h2><i></i><i></i></div><div class="body" id="cycleBox"></div></div>
@@ -757,10 +760,14 @@ function netWorth(date){let t=0;Object.values(S.accts).forEach(a=>{const v=balan
 /* ---------- stats strip ---------- */
 function renderStats(){
   const c=cycle(),t=today(),pt=phaseOf(t,c),last7=[...Array(7)].map((_,i)=>S.days[addDays(t,-i)]?.mood).filter(Boolean);
-  const avg=last7.length?(last7.reduce((a,b)=>a+b,0)/last7.length).toFixed(1):'–';
+  const av=last7.length?last7.reduce((a,b)=>a+b,0)/last7.length:null;
+  const HPS=['.xx.xx.','xxxxxxx','xxxxxxx','.xxxxx.','..xxx..','...x...'].flatMap((r,y)=>[...r].map((ch,x)=>ch==='x'?`<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`:'')).join('');
+  const hearts=av==null?'<b>–</b>':`<span class="lives" role="img" aria-label="mood ${av.toFixed(1)} out of 5" style="margin:6px 0 5px">${[0,1,2,3,4].map(i=>{const f=Math.max(0,Math.min(1,av-i));return`<svg viewBox="0 0 7 6" shape-rendering="crispEdges" aria-hidden="true"><g fill="#fff" opacity=".3">${HPS}</g>${f?`<clipPath id="shc${i}"><rect width="${(7*f).toFixed(2)}" height="6"/></clipPath><g fill="#fff" clip-path="url(#shc${i})">${HPS}</g>`:''}</svg>`}).join('')}</span>`;
+  const nwd=[...new Set(Object.values(S.accts).flatMap(a=>(a.hist||[]).map(h=>h.d)))].filter(d=>d<=t).sort();
+  let arrow='',nwLab='net worth';if(nwd.length>1){const pv=nwd[nwd.length-2],ch=netWorth(t)-netWorth(pv);if(ch){arrow=ch>0?' ▲':' ▼';nwLab=`net worth, ${ch>0?'up':'down'} since ${pd(pv).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}`}}
   const m=t.slice(0,7),spent=(S.tx[m]?.rows||[]).filter(r=>r.amt<0&&!isT(r)).reduce((a,r)=>a-r.amt,0);
-  const items=[[avg,'avg mood, 7 days'],[pt?('day '+pt.n):'–',pt?(pt.ph+' phase'):'add a period to start'],[Object.keys(S.accts).length?gbp0.format(netWorth(t)):'–','net worth'],[gbp0.format(spent),'spent this month']];
-  $('#stats').innerHTML=items.map(([b,s])=>`<div class="stat"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  const items=[[hearts,'avg mood, 7 days',1],[pt?('day '+pt.n):'–',pt?(pt.ph+' phase'):'add a period to start'],[Object.keys(S.accts).length?gbp0.format(netWorth(t))+arrow:'–',nwLab],[gbp0.format(spent),'spent this month']];
+  $('#stats').innerHTML=items.map(([b,s,raw])=>`<div class="stat">${raw?b:`<b>${esc(b)}</b>`}<span>${esc(s)}</span></div>`).join('');
 }
 
 /* ---------- trends ---------- */
@@ -782,7 +789,7 @@ function renderTrends(){
     const ph={period:[],follicular:[],ovulation:[],luteal:[]};
     Object.values(S.days).forEach(d=>{if(!d.mood)return;const p=phaseOf(d.k,c);if(p)ph[p.ph].push(d.mood)});const pn=phaseOf(t,c);
     const rows=Object.entries(ph).map(([k,v])=>[k,v.length?v.reduce((a,b)=>a+b,0)/v.length:0,v.length?(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1):'–']);
-    $('#cycleBox').innerHTML=`<div class="big">${pn?'day '+pn.n:'–'}</div><p>${pn?esc(pn.ph)+' phase. ':''}Next period expected around <b>${pd(pn?pn.nx:c.next).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</b>, from ${c.lens?`your average ${c.avg}-day cycle`:'a standard 28-day cycle until a few more are logged'}.</p><h3>Average mood by phase</h3>${hbars(rows,5)}<p class="muted">Phases are estimates: ovulation is taken as 14 days before the next period, follicular runs from the end of your period up to it, and luteal from just after it until the next period.</p>`;
+    $('#cycleBox').innerHTML=`<div class="big">${pn?'day '+pn.n:'–'}</div><p>${pn?esc(pn.ph)+' phase. ':''}Next period expected around <b>${pd(pn?pn.nx:c.next).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</b>, from ${c.lens?`your average ${c.avg}-day cycle`:'a standard 28-day cycle until a few more are logged'}.</p><h3>Average mood by phase</h3>${hbars(rows,5)}`;
   }
   const am={};Object.values(S.days).forEach(d=>{if(!d.mood)return;(d.acts||[]).forEach(a=>(am[a]=am[a]||[]).push(d.mood))});
   const ar=Object.entries(am).filter(([,v])=>v.length>=2).map(([a,v])=>[a,v.reduce((x,y)=>x+y,0)/v.length,(v.reduce((x,y)=>x+y,0)/v.length).toFixed(1)+' ('+v.length+')']).sort((a,b)=>b[1]-a[1]).slice(0,10);
@@ -803,28 +810,20 @@ function renderTrends(){
   $('#exBox').innerHTML=hbars(wk.map(([l,v,rs])=>[l,v,Math.round(v)+' min']),mx2)+'<h3>Latest</h3><div class="scroll"><table class="stack"><thead><tr><th>date</th><th>activity</th><th class="n">min</th><th class="n">avg hr</th></tr></thead><tbody>'+recent.map(f=>`<tr><td>${esc(f.d)}</td><td>${esc(f.title||f.type)}</td><td class="n">${esc(Math.round(f.mins||0))}</td><td class="n">${esc(f.hr||'–')}</td></tr>`).join('')+'</tbody></table></div>';
 }
 function renderMeter(c){
-  const days=Object.values(S.days).filter(d=>(d.meter||[]).length||d.stress);
+  const days=Object.values(S.days).filter(d=>(d.meter||[]).length||d.stress||d.mood||(d.cries||[]).length);
   if(!days.length){$('#meterBox').innerHTML='<div class="empty">Pick mood meter words and a stress level in the mood tracker to see your patterns here.</div>';return}
   const av=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null,f1=v=>v==null?'–':v.toFixed(1);
   const pos=d=>{const w=(d.meter||[]).map(x=>MW[x]).filter(Boolean);if(!w.length)return null;return{e:av(w.map(x=>x.e)),p:av(w.map(x=>x.p))}};
   const qc={edge:0,buzz:0,low:0,calm:0};let n=0;
   days.forEach(d=>{const P=pos(d);if(!P||!P.e||!P.p)return;n++;qc[(P.e>0?(P.p>0?'buzz':'edge'):(P.p>0?'calm':'low'))]++});
-  let h='';
+  const sd=days.filter(d=>d.stress),md=days.filter(d=>d.mood);
+     const HP=['.xx.xx.','xxxxxxx','xxxxxxx','.xxxxx.','..xxx..','...x...'].flatMap((r,y)=>[...r].map((ch,x)=>ch==='x'?`<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`:'')).join('');
+  const fr=(v,i)=>v==null?0:Math.max(0,Math.min(1,v-i));
+  const sv=av(sd.map(d=>d.stress)),mv=av(md.map(d=>d.mood));
+  const hearts=v=>`<span class="lives" role="img" aria-label="${v==null?'no data':'mood '+v.toFixed(1)+' out of 5'}">${[0,1,2,3,4].map(i=>{const f=fr(v,i);return`<svg viewBox="0 0 7 6" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor" opacity=".18">${HP}</g>${f?`<clipPath id="mhc${i}"><rect width="${(7*f).toFixed(2)}" height="6"/></clipPath><g fill="var(--pink)" clip-path="url(#mhc${i})">${HP}</g>`:''}</svg>`}).join('')}</span>`;
+  const sbar=v=>`<span class="sbar" role="img" aria-label="${v==null?'no data':'stress '+v.toFixed(1)+' out of 5'}">${[0,1,2,3,4].map(i=>`<i><span style="width:${fr(v,i)*100}%;background:${v==null?'transparent':SCOL(Math.max(1,Math.min(5,Math.round(v))))}"></span></i>`).join('')}</span>`;
+  let h=`<div class="tiles" style="margin-bottom:14px"><div class="tile"><b>${f1(mv)}</b>${hearts(mv)}<span>average mood, 1 to 5 · ${md.length} ${md.length===1?'day':'days'}</span></div><div class="tile"><b>${f1(sv)}</b>${sbar(sv)}<span>average stress, 1 to 5 · ${sd.length} ${sd.length===1?'day':'days'}</span></div>${(()=>{const m=today().slice(0,7),all=Object.values(S.days).reduce((a,d)=>a+(d.cries||[]).length,0),mo=Object.values(S.days).filter(d=>d.k.slice(0,7)===m).reduce((a,d)=>a+(d.cries||[]).length,0);return`<div class="tile"><b>${mo}</b><span>${mo===1?'cry':'cries'} this month · ${all} logged in all</span></div>`})()}</div>`;
   if(n)h+=`<h3 style="margin-top:0">Where your days land</h3><div class="qmap">${QUADS.map(([id,l,hh,col])=>`<div style="background:${col};opacity:${.35+.65*(qc[id]/Math.max(1,...Object.values(qc)))}"><b>${Math.round(qc[id]/n*100)}%</b>${l}<br><span style="font-size:11px">${hh}</span></div>`).join('')}</div><p class="muted">${n} days, placed by the average of the words you picked.</p>`;
-  const wc={};days.forEach(d=>(d.meter||[]).forEach(w=>wc[w]=(wc[w]||0)+1));const top=Object.entries(wc).sort((a,b)=>b[1]-a[1]).slice(0,6);
-  if(top.length)h+=`<h3>Your most-picked words</h3>${hbars(top.map(([w,k])=>[w,k,k+(k===1?' day':' days')]),top[0][1])}`;
-  const sd=days.filter(d=>d.stress);
-  if(sd.length){
-    const ph={};
-    if(c.last){Object.values(S.days).forEach(d=>{const p=cryPhase(d.k,c);if(!p)return;const o=ph[p]=ph[p]||{s:[],e:[]};if(d.stress)o.s.push(d.stress);const P=pos(d);if(P)o.e.push(P.e)})}
-    const order=['period','follicular','ovulation','luteal','pre-period'].filter(k=>ph[k]&&(ph[k].s.length||ph[k].e.length));
-    if(order.length)h+=`<h3>By cycle phase</h3>${hbars(order.map(k=>[k,av(ph[k].s)||0,'stress '+f1(av(ph[k].s))+' · energy '+(av(ph[k].e)==null?'–':(av(ph[k].e)>0?'+':'')+av(ph[k].e).toFixed(1))]),5)}<p class="muted">Stress is 1 to 5. Energy runs from −3 (drained) to +3 (wired).</p>`;
-    const tc={};sd.forEach(d=>(d.stTags||[]).forEach(t=>(tc[t]=tc[t]||[]).push(d.stress)));const tr=Object.entries(tc).sort((a,b)=>b[1].length-a[1].length);
-    if(tr.length)h+=`<h3>What's stressing you</h3>${hbars(tr.map(([t,v])=>[t,v.length,v.length+(v.length===1?' day':' days')+' · avg '+f1(av(v))]),tr[0][1].length)}`;
-    const sess=new Set(Object.values(S.projects).flatMap(p=>(p.sessions||[]).map(x=>x.d)));
-    const cmp=[['cried',d=>(d.cries||[]).length>0],['had symptoms',d=>(d.syms||[]).length>0],['made something',d=>sess.has(d.k)]].map(([l,fn])=>{const a=sd.filter(fn).map(d=>d.stress),b=sd.filter(d=>!fn(d)).map(d=>d.stress);return a.length&&b.length?`<li>Days you ${l}: <b>${f1(av(a))}</b> (${a.length}) compared with <b>${f1(av(b))}</b> on other days (${b.length})</li>`:''}).join('');
-    h+=`<h3>Average stress</h3><p style="margin:0"><b>${f1(av(sd.map(d=>d.stress)))}</b> over ${sd.length} days.</p>${cmp?`<ul style="padding-left:18px">${cmp}</ul><p class="muted">A pattern, not proof.</p>`:''}`;
-  }
   $('#meterBox').innerHTML=h;
 }
 function renderHealth(){
