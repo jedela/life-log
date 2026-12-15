@@ -139,6 +139,14 @@ svg text{font-family:"Space Mono",monospace}
 .sess img{width:64px;height:64px;object-fit:cover;border:1px solid var(--line)}
 .grp{font-family:VT323,monospace;font-size:22px;color:var(--soft);margin:14px 0 6px}
 .proj details{margin-top:8px}
+.hofw{margin-top:18px}.hofy{font-family:var(--disp,inherit);font-size:24px;color:var(--pink);margin:14px 0 8px}
+.hofg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.hoft{all:unset;cursor:pointer;display:grid;gap:4px;border:1px solid var(--line);box-shadow:2px 2px 0 var(--line);background:var(--panel);padding:8px}
+.hoft[aria-expanded=true]{outline:2px solid var(--pink)}
+.hoft .ph{aspect-ratio:1/1;border:1px solid var(--line);background:var(--bg2);display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:34px}
+.hoft img{width:100%;height:100%;object-fit:cover;display:block}
+.hoft b{font-size:15px;line-height:1.2}.hoft span{font-size:12px;color:var(--soft)}
+#hofOpen .proj{margin-top:14px}
 .proj summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-size:14px;text-decoration:underline}
 .proj form{display:grid;gap:8px;margin-top:6px}
 .proj textarea{min-height:70px}
@@ -421,9 +429,10 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
   <div class="win"><div class="bar"><h2>projects.exe</h2><i></i><i></i></div>
   <div class="body">
     <form id="prForm" class="row"><input type="text" id="prName" placeholder="new project, e.g. granny square blanket" aria-label="New project name" required style="flex:1 1 100%">
-      <select id="prMed" aria-label="Medium"></select><select id="prSt" aria-label="State"></select><button class="btn pri">add</button></form>
+      <select id="prMed" aria-label="Medium"></select><select id="prSt" aria-label="State"></select>
+      <label class="muted" id="prSW" hidden style="font-size:13px;display:grid">started<input type="date" id="prS"></label><label class="muted" id="prEW" hidden style="font-size:13px;display:grid">finished<input type="date" id="prE"></label>
+      <button class="btn pri">add</button></form>
     <div id="prList" style="margin-top:12px"></div>
-    <details id="prDoneWrap" style="margin-top:12px" hidden><summary class="btn" style="display:inline-flex;align-items:center;cursor:pointer" id="prDoneSum">finished</summary><div id="prDone"></div></details>
   </div></div>
   <div>
   <div class="win"><div class="bar"><h2>last 30 days</h2><i></i><i></i></div>
@@ -433,6 +442,8 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
   <details id="thArchW" hidden style="margin-top:10px"><summary class="btn" style="display:inline-flex;align-items:center;cursor:pointer" id="thArchS"></summary><div id="thArch"></div></details></div></div>
   </div>
   </div>
+  <div class="win hofw"><div class="bar"><h2>hall_of_fame.exe</h2><i></i><i></i></div>
+  <div class="body"><div id="hofSum" class="muted"></div><div id="hof"></div><div id="hofOpen"></div></div></div>
 </section>
 
 <section id="v-import" hidden>
@@ -1067,7 +1078,8 @@ const MEDS=['oil painting','crochet','knitting','embroidery','sewing','coloured 
 const stOf=p=>({active:'in progress',paused:'in progress',done:'completed'})[p.status]||(ST.includes(p.status)?p.status:'idea');
 const fmtMins=m=>m>=60?(Math.round(m/6)/10)+'h':m+'m';
 const lastWorked=p=>(p.sessions||[]).reduce((a,x)=>x.d>a?x.d:a,'');
-const ago=d=>{if(!d)return'not worked on yet';const n=diffDays(d,today());return n===0?'worked on today':n===1?'worked on yesterday':`last worked ${n} days ago`};
+const ago=d=>{if(!d)return'';const n=diffDays(d,today());return n===0?'last session today':n===1?'last session yesterday':'last session '+fd(d,d.slice(0,4)!==today().slice(0,4))};
+const took=p=>{if(!p.start||!p.end)return'';const n=diffDays(p.start,p.end)+1;return n<14?`took ${n} ${n===1?'day':'days'}`:n<70?`took ${Math.round(n/7)} weeks`:`took ${Math.round(n/30.4)} months`};
 const fd=(d,y)=>pd(d).toLocaleDateString('en-GB',y?{day:'numeric',month:'short',year:'numeric'}:{day:'numeric',month:'short'});
 const opts=(list,sel)=>list.map(x=>`<option${x===sel?' selected':''}>${esc(x)}</option>`).join('');
 function projCard(p){
@@ -1078,7 +1090,7 @@ function projCard(p){
   <div class="top"><label class="cover file" aria-label="Picture for ${esc(p.name)}">${cov?`<img src="${blobURL(cov)}" alt="">`:'add a picture'}${assets?'<input type="file" accept="image/*" data-pcov>':''}</label>
   <div><h3>${esc(p.name)}</h3><div style="margin:4px 0"><span class="tag">${esc(st)}</span></div><div class="muted">${meta}</div></div></div>
   ${p.notes?`<p class="entry muted" style="font-size:14px">${esc(p.notes.length>200?p.notes.slice(0,200)+'…':p.notes)}</p>`:''}
-  <div class="muted" style="margin-top:8px">${esc(ago(lastWorked(p)))} · ${ss.length} ${ss.length===1?'session':'sessions'}${tot?' · '+fmtMins(tot)+' total':''}${mm?', '+fmtMins(mm)+' this month':''}</div>
+  ${(()=>{const bits=[st==='completed'?took(p):'',ss.length?ago(lastWorked(p)):'',ss.length?ss.length+(ss.length===1?' session':' sessions')+(tot?' · '+fmtMins(tot)+' total':'')+(mm?', '+fmtMins(mm)+' this month':''):''].filter(Boolean);return bits.length?`<div class="muted" style="margin-top:8px">${esc(bits.join(' · '))}</div>`:''})()}
   <details${p.k===openLog?' open':''}><summary>log a creative session</summary><form data-plog>
     <div class="row"><input type="date" name="d" value="${today()}" aria-label="Date"><input type="number" name="m" min="0" step="5" placeholder="minutes" aria-label="Minutes spent" style="width:9em"></div>
     <textarea name="n" placeholder="what did you do?" aria-label="What did you do"></textarea>
@@ -1090,6 +1102,7 @@ function projCard(p){
     <label>medium<select data-pf="medium"><option value="">(none)</option>${opts([...new Set([...MEDS,p.medium].filter(Boolean))],p.medium)}</select></label>
     <label>state<select data-pf="status">${opts(ST,st)}</select></label>
     <label>start date<input type="date" data-pf="start" value="${esc(p.start||'')}"></label>
+    ${st==='completed'?`<label>finished date<input type="date" data-pf="end" value="${esc(p.end||'')}"></label>`:''}
     <label style="grid-column:1/-1">notes<textarea data-pf="notes">${esc(p.notes||'')}</textarea></label>
   </div><div class="row" style="margin-top:10px">${p.cover?'<button class="btn" data-pcovrm>remove picture</button>':''}<button class="btn" data-pdel>delete project</button></div></details>
   </div>`}
@@ -1140,13 +1153,24 @@ $('#tsForm').addEventListener('submit',async e=>{e.preventDefault();if(!ready)re
   if(file&&assets){msg.textContent='uploading photo…';try{x.photo=(await assets.upload(await shrink(file))).id}catch(err){msg.textContent='photo not saved: '+(err&&err.message||err);return}}
   p.sessions=[...(p.sessions||[]),x];if(!p.start)p.start=day;if(stOf(p)==='idea'||stOf(p)==='planned')p.status='in progress';saveProj(p);
   $('#tsM').value='';$('#tsN').value='';$('#tsPh').value='';msg.textContent='saved';renderToday()});
+let hofK=null;
+const MEDI={'oil painting':'🎨','crochet':'🧶','knitting':'🧶','embroidery':'🪡','sewing':'🧵','coloured pencil drawing':'✏️'};
+function renderHof(done){
+  done=done.slice().sort((a,b)=>(b.end||b.start||'')>(a.end||a.start||'')?1:-1);
+  const yr=today().slice(0,4),thisY=done.filter(p=>(p.end||'').startsWith(yr)).length;
+  $('#hofSum').textContent=done.length?`${done.length} finished ${done.length===1?'project':'projects'}${thisY?`, ${thisY} of them in ${yr}`:''}. Tap one to see it.`:'';
+  const by={};done.forEach(p=>{const y=(p.end||p.start||'').slice(0,4)||'undated';(by[y]=by[y]||[]).push(p)});
+  const tile=p=>{const cov=p.cover||(p.sessions||[]).find(x=>x.photo)?.photo;return`<button class="hoft" data-hof="${esc(p.k)}" aria-expanded="${p.k===hofK}"><div class="ph">${cov?`<img src="${blobURL(cov)}" alt="">`:(MEDI[p.medium]||'🏆')}</div><b>${esc(p.name)}</b><span>${esc([p.medium,p.end?fd(p.end,true):''].filter(Boolean).join(' · '))}</span></button>`};
+  $('#hof').innerHTML=done.length?Object.keys(by).sort().reverse().map(y=>`<div class="hofy">${esc(y)}</div><div class="hofg">${by[y].map(tile).join('')}</div>`).join(''):'<div class="empty">Projects you mark completed go up here. Add past ones with the state set to completed and their dates.</div>';
+  const o=hofK&&S.projects[hofK];$('#hofOpen').innerHTML=o&&stOf(o)==='completed'?projCard(o):'';
+}
 function renderProjects(){
   if(!$('#prMed').options.length){$('#prMed').innerHTML='<option value="">medium…</option>'+opts(MEDS,'');$('#prSt').innerHTML=opts(ST,'idea')}
   renderThList();
   const ps=Object.values(S.projects),sortL=(a,b)=>(lastWorked(b)||b.start||'')>(lastWorked(a)||a.start||'')?1:-1;
   const groups=['in progress','planned','idea'].map(g=>[g,ps.filter(p=>stOf(p)===g).sort(sortL)]).filter(([,l])=>l.length),done=ps.filter(p=>stOf(p)==='completed').sort(sortL);
   $('#prList').innerHTML=groups.length?groups.map(([g,l])=>`<div class="grp">${esc(g)} (${l.length})</div>`+l.map(projCard).join('')).join(''):'<div class="empty">Add the projects you have on the go, then log each time you work on one.</div>';
-  $('#prDoneWrap').hidden=!done.length;$('#prDoneSum').textContent=`completed (${done.length})`;$('#prDone').innerHTML=done.map(projCard).join('');
+  renderHof(done);
   const since=addDays(today(),-29),rows=ps.map(p=>{const ss=(p.sessions||[]).filter(x=>x.d>=since);return[p.name,ss.reduce((a,x)=>a+(x.mins||0),0),ss.length]}).filter(r=>r[2]);
   const anyMins=rows.some(r=>r[1]);rows.sort((a,b)=>(anyMins?b[1]-a[1]:b[2]-a[2]));
   const bm={};ps.forEach(p=>{const k=p.medium||'no medium';bm[k]=(bm[k]||0)+(p.sessions||[]).filter(x=>x.d>=since).reduce((a,x)=>a+(anyMins?(x.mins||0):1),0)});
@@ -1155,8 +1179,11 @@ function renderProjects(){
 }
 const saveProj=p=>{S.projects[p.k]=p;save('projects/'+p.k,p,0)};
 $('#prForm').addEventListener('submit',e=>{e.preventDefault();if(!ready)return;const n=$('#prName').value.trim();if(!n)return;
-  const k='p'+Date.now().toString(36),st=$('#prSt').value;saveProj({k,name:n,medium:$('#prMed').value,status:st,start:st==='in progress'?today():'',created:today(),sessions:[]});
-  e.target.reset();$('#prSt').value='idea';renderProjects()});
+  const k='p'+Date.now().toString(36),st=$('#prSt').value,sd=$('#prS').value,ed=$('#prE').value;const np={k,name:n,medium:$('#prMed').value,status:st,start:st==='in progress'||st==='completed'?(sd||(st==='in progress'?today():'')):'',created:today(),sessions:[]};
+  if(st==='completed')np.end=ed||today();if(st==='completed')hofK=k;saveProj(np);
+  e.target.reset();$('#prSt').value='idea';prDates();renderProjects()});
+const prDates=()=>{const st=$('#prSt').value;$('#prSW').hidden=!(st==='in progress'||st==='completed');$('#prEW').hidden=st!=='completed'};
+$('#prSt').addEventListener('change',prDates);
 const prRoot=$('#v-projects');
 prRoot.addEventListener('submit',async e=>{const f=e.target.closest('form[data-plog]');if(!f)return;e.preventDefault();if(!ready)return;
   const p=S.projects[f.closest('.proj').dataset.p],d=f.d.value||today(),m=parseInt(f.m.value)||0,n=f.n.value.trim(),file=f.ph&&f.ph.files[0];if(!p||(!m&&!n&&!file))return;
@@ -1168,6 +1195,7 @@ prRoot.addEventListener('change',async e=>{const el=e.target,c=el.closest('.proj
     if(f==='status'){if(v==='completed'&&!p.end)p.end=today();if(v!=='completed')delete p.end;if(v==='in progress'&&!p.start)p.start=today()}
     saveProj(p);if(f!=='name'&&f!=='notes')renderProjects()}
   else if(el.matches('[data-pcov]')&&el.files[0]&&assets){try{p.cover=(await assets.upload(await shrink(el.files[0]))).id;saveProj(p);renderProjects()}catch(err){banner('Picture not saved: '+(err&&err.message||err))}}});
+prRoot.addEventListener('click',e=>{const t=e.target.closest('[data-hof]');if(!t)return;hofK=hofK===t.dataset.hof?null:t.dataset.hof;renderProjects();if(hofK)$('#hofOpen').scrollIntoView({behavior:'smooth',block:'nearest'})});
 prRoot.addEventListener('focusout',e=>{if(e.target.matches('[data-pf=name]'))renderProjects()});
 prRoot.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!ready)return;const c=b.closest('.proj');if(!c)return;const p=S.projects[c.dataset.p];if(!p)return;
   if(b.dataset.srm!=null){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='delete?';b.style.minWidth='70px';return}
