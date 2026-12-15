@@ -149,6 +149,14 @@ svg text{font-family:"Space Mono",monospace}
 .tile span{font-size:13px;color:var(--soft)}
 .hrate{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}.hrate b{font-family:VT323,monospace;font-size:22px;font-weight:400}.hrate i{display:flex;gap:3px}.hrate u{width:16px;height:16px;border:1px solid var(--line);text-decoration:none}
 #foodGo,#foodCopy,#foodOut,#foodMsg{display:none!important}
+.dprev{display:block;width:100%;text-align:left;border:1px solid var(--line);box-shadow:2px 2px 0 var(--line);background:light-dark(#fff,#1d0716);padding:12px 14px;min-height:120px;cursor:text}
+.dprev b{display:block;font-family:VT323,monospace;font-size:26px;font-weight:400;margin-bottom:4px}.dprev span{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;color:var(--soft);font-size:14px;white-space:pre-wrap}
+#diaryPad{position:fixed;inset:0;z-index:60;background:var(--panel);display:flex;flex-direction:column;gap:10px;padding:max(12px,env(safe-area-inset-top)) 16px max(12px,env(safe-area-inset-bottom))}
+#diaryPad[hidden]{display:none}
+.dpbar{display:flex;justify-content:space-between;align-items:center;font-family:VT323,monospace;font-size:22px;color:var(--hot)}
+#diaryTitle{font-family:VT323,monospace;font-size:30px;border:0;border-bottom:1px dashed var(--line);background:transparent;padding:4px 0}
+#diary{flex:1;min-height:0;border:0;background:transparent;resize:none;line-height:1.7;font-size:17px;padding:4px 0}
+#diaryTitle:focus,#diary:focus{outline:none}
 .tile.on{background:var(--pink);color:#fff}.tile.on span{color:#fff}
 .tile:active{transform:translate(2px,2px);box-shadow:none}
 .lives{display:flex;gap:4px;margin:2px 0}.lives svg{width:24px;height:21px;display:block}
@@ -312,7 +320,12 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 
   <div class="win" data-form="diary" hidden><div class="bar"><h2>diary.txt</h2><i></i><i></i></div>
   <div class="body">
-    <textarea id="diary" aria-label="Diary entry" placeholder="dear diary…" style="min-height:min(60vh,520px);line-height:1.6"></textarea>
+    <button class="dprev" id="diaryOpen" type="button"><b id="dpTitle"></b><span id="dpText"></span></button>
+    <div id="diaryPad" hidden role="dialog" aria-label="Diary entry">
+      <div class="dpbar"><span id="dpDate"></span><button class="btn pri" id="diaryDone" type="button">done</button></div>
+      <input type="text" id="diaryTitle" placeholder="title (optional)" aria-label="Diary title">
+      <textarea id="diary" aria-label="Diary entry" placeholder="dear diary…"></textarea>
+    </div>
     <div class="row" style="margin-top:10px">
       <label class="btn file" id="photoBtn" hidden>add photos<input type="file" id="photoIn" accept="image/*" multiple aria-label="Add photos"></label>
       <span class="muted" id="photoMsg"></span>
@@ -538,7 +551,7 @@ function tileSum(k,d){
   if(k==='proj'){const n=Object.values(S.projects).reduce((a,p)=>a+(p.sessions||[]).filter(x=>x.d===day).length,0);return n?n+(n===1?' session':' sessions'):''}
   if(k==='thought'){const n=Object.values(S.thoughts).filter(x=>x.d===day).length;return n?n+(n===1?' thought':' thoughts'):''}
   if(k==='food')return (d.foodText||'').trim()?'written':'';
-  if(k==='diary'){const w=(d.diary||'').trim().split(/\s+/).filter(Boolean).length,ph=(d.photos||[]).length;return[w?w+' words':'',ph?ph+(ph===1?' photo':' photos'):''].filter(Boolean).join(' · ')}
+  if(k==='diary'){if(d.dTitle)return d.dTitle;const w=(d.diary||'').trim().split(/\s+/).filter(Boolean).length,ph=(d.photos||[]).length;return[w?w+' words':'',ph?ph+(ph===1?' photo':' photos'):''].filter(Boolean).join(' · ')}
   return ''}
 function renderCry(d){
   if(!cd)cd=newDraft();
@@ -593,6 +606,10 @@ function renderToday(){
   $('#syms').innerHTML=chips(allSyms(),d.syms||[],'sym');
   if(document.activeElement!==$('#note'))$('#note').value=d.note||'';
   if(document.activeElement!==$('#diary'))$('#diary').value=d.diary||'';
+  if(document.activeElement!==$('#diaryTitle'))$('#diaryTitle').value=d.dTitle||'';
+  $('#dpTitle').textContent=d.dTitle||((d.diary||'').trim()?'untitled':'write today\'s entry');
+  $('#dpText').textContent=(d.diary||'').trim()||'tap to open the page';
+  $('#dpDate').textContent=pd(day).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
   if(document.activeElement!==$('#foodText'))$('#foodText').value=d.foodText||'';
   $('#photoBtn').hidden=!assets;$('#foodGo').hidden=!sample;$('#foodCopy').hidden=!!sample;
   $('#photos').innerHTML=(d.photos||[]).map((p,i)=>`<figure><img src="${blobURL(p.id)}" alt="Photo from this day" loading="lazy"><button class="x" data-ph="${i}" aria-label="Remove photo">×</button></figure>`).join('');
@@ -608,7 +625,7 @@ function renderFood(d){
 }
 function onDayClick(e){
   const b=e.target.closest('button');if(!b)return;const d=D(day);
-  if(b.dataset.form&&b.classList.contains('tile')){form=b.dataset.form;renderToday();scrollTo({top:0});return}
+  if(b.dataset.form&&b.classList.contains('tile')){form=b.dataset.form;renderToday();scrollTo({top:0});if(form==='diary')openDiary();return}
   if(b.dataset.back){form=null;renderToday();return}
   if(b.dataset.mood){const n=+b.dataset.mood;d.mood=d.mood===n?null:n}
   else if(b.dataset.quad){meterQ=meterQ===b.dataset.quad?null:b.dataset.quad;renderToday();return}
@@ -634,6 +651,10 @@ function onDayClick(e){
 $('#v-today').addEventListener('click',onDayClick);
 $('#note').addEventListener('input',e=>{if(!ready)return;D(day).note=e.target.value;saveDay(day,900)});
 $('#diary').addEventListener('input',e=>{if(!ready)return;D(day).diary=e.target.value;saveDay(day,900)});
+$('#diaryTitle').addEventListener('input',e=>{if(!ready)return;D(day).dTitle=e.target.value;saveDay(day,900)});
+const openDiary=()=>{$('#diaryPad').hidden=false;document.body.style.overflow='hidden';setTimeout(()=>$('#diary').focus(),50)};
+const closeDiary=()=>{$('#diaryPad').hidden=true;document.body.style.overflow='';renderToday()};
+$('#diaryOpen').onclick=openDiary;$('#diaryDone').onclick=closeDiary;
 $('#foodText').addEventListener('input',e=>{if(!ready)return;const d=D(day);d.foodText=e.target.value;saveDay(day,900);if(d.food)renderFood(d)});
 async function shrink(f){
   try{const bm=await createImageBitmap(f,{imageOrientation:'from-image'});const sc=Math.min(1,1600/Math.max(bm.width,bm.height));
