@@ -376,10 +376,10 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
     <div class="win" hidden><div class="bar"><h2>bristol, 30 days</h2><i></i><i></i></div><div class="body" id="bristolDist"></div></div>
     <div class="win" hidden><div class="bar"><h2>crying</h2><i></i><i></i></div><div class="body" id="cryBox"></div></div>
     <div class="win"><div class="bar"><h2>mood meter and stress</h2><i></i><i></i></div><div class="body" id="meterBox"></div></div>
-    <div class="win"><div class="bar"><h2>health and mood</h2><i></i><i></i></div><div class="body" id="healthBox"></div></div>
+    <div class="win" hidden><div class="bar"><h2>health and mood</h2><i></i><i></i></div><div class="body" id="healthBox"></div></div>
     <div class="win"><div class="bar"><h2>cycle</h2><i></i><i></i></div><div class="body" id="cycleBox"></div></div>
     <div class="win" hidden><div class="bar"><h2>mood by activity</h2><i></i><i></i></div><div class="body" id="actMood"></div></div>
-    <div class="win"><div class="bar"><h2>exercise, 8 weeks</h2><i></i><i></i></div><div class="body" id="exBox"></div></div>
+    <div class="win"><div class="bar"><h2>body, 8 weeks</h2><i></i><i></i></div><div class="body" id="exBox"></div></div>
     <div class="win" hidden><div class="bar"><h2>food and gut</h2><i></i><i></i></div><div class="body" id="foodGut"></div></div>
     <div class="win" hidden><div class="bar"><h2>diary</h2><i></i><i></i></div><div class="body" id="diaryList"></div></div>
   </div>
@@ -863,7 +863,7 @@ function renderTrends(){
     const ph={period:[],follicular:[],ovulation:[],luteal:[]};
     Object.values(S.days).forEach(d=>{if(!d.mood)return;const p=phaseOf(d.k,c);if(p)ph[p.ph].push(d.mood)});const pn=phaseOf(t,c);
     const rows=Object.entries(ph).map(([k,v])=>[k,v.length?v.reduce((a,b)=>a+b,0)/v.length:0,v.length?(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1):'–']);
-    $('#cycleBox').innerHTML=`<div class="big">${pn?'day '+pn.n:'–'}</div><p>${pn?esc(pn.ph)+' phase. ':''}Next period expected around <b>${pd(pn?pn.nx:c.next).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</b>, from ${c.lens?`your average ${c.avg}-day cycle`:'a standard 28-day cycle until a few more are logged'}.</p><h3>Average mood by phase</h3>${hbars(rows,5)}`;
+    $('#cycleBox').innerHTML=`<div class="big">${pn?'day '+pn.n:'–'}</div><p>${pn?esc(pn.ph)+' · ':''}next around <b>${pd(pn?pn.nx:c.next).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</b></p><h3>Mood by phase</h3>${hbars(rows,5)}`;
   }
   const am={};Object.values(S.days).forEach(d=>{if(!d.mood)return;(d.acts||[]).forEach(a=>(am[a]=am[a]||[]).push(d.mood))});
   const ar=Object.entries(am).filter(([,v])=>v.length>=2).map(([a,v])=>[a,v.reduce((x,y)=>x+y,0)/v.length,(v.reduce((x,y)=>x+y,0)/v.length).toFixed(1)+' ('+v.length+')']).sort((a,b)=>b[1]-a[1]).slice(0,10);
@@ -876,12 +876,16 @@ function renderTrends(){
     $('#foodGut').innerHTML=`<p style="margin-top:0">On <b>${Math.round(base*100)}%</b> of ${fdays.length} food-logged days, a type 6 or 7 followed that day or the next.</p>`+(fr.length?hbars(fr,100)+'<p class="muted">Share of days with each food that were followed by loose stools. A food shows once it is logged on three days; it is a pattern, not proof.</p>':'<p class="muted">Foods show here once each is logged on three days.</p>')}
   const dd=Object.values(S.days).filter(d=>(d.diary||'').trim()||(d.photos||[]).length).sort((a,b)=>a.k<b.k?1:-1).slice(0,10);
   $('#diaryList').innerHTML=dd.length?dd.map(d=>{const t=(d.diary||'').trim();return`<div class="dl"><a href="#today" data-day="${esc(d.k)}">${esc(pd(d.k).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).toLowerCase())}</a>${t?`<p class="entry">${esc(t.length>400?t.slice(0,400)+'…':t)}</p>`:''}${(d.photos||[]).length?`<div class="photos">${d.photos.slice(0,6).map(p=>`<figure><img src="${blobURL(p.id)}" alt="Photo" loading="lazy"></figure>`).join('')}</div>`:''}</div>`}).join(''):'<div class="empty">Diary entries and photos you add on the today page collect here.</div>';
-  const fits=Object.values(S.fit).flatMap(m=>m.rows||[]);
-  if(!fits.length){$('#exBox').innerHTML='<div class="empty">Import your Garmin activities CSV on the import page.</div>';return}
+  const fits=Object.values(S.fit).flatMap(m=>m.rows||[]),from8=addDays(t,-dow-49);
+  const allD=Object.values(S.days),base8=allD.filter(d=>d.mood&&d.k>=from8),bm=base8.length?base8.reduce((a,d)=>a+d.mood,0)/base8.length:null,sy={};
+  allD.filter(d=>d.k>=from8).forEach(d=>(d.syms||[]).forEach(x=>(sy[x]=sy[x]||[]).push(d)));
+  const sig=bm==null?[]:Object.entries(sy).map(([x,ds])=>{const m=ds.filter(d=>d.mood);return[x,ds.length,m.length?m.reduce((a,d)=>a+d.mood,0)/m.length:null]}).filter(([,n,a])=>n>=3&&a!=null&&a<=bm-.5).sort((a,b)=>a[2]-b[2]).slice(0,3);
+  const symH=sig.length?`<h3>Worth noticing</h3>${sig.map(([x,n,a])=>`<p style="margin:4px 0"><b>${esc(x)}</b> <span class="muted">· ${n} days · mood ${a.toFixed(1)} vs ${bm.toFixed(1)}</span></p>`).join('')}`:'';
+  if(!fits.length){$('#exBox').innerHTML='<div class="empty">Import your Garmin CSV on the import page.</div>'+symH;return}
   const wk=[];for(let i=7;i>=0;i--){const ws=addDays(t,-dow-7*i);const we=addDays(ws,6);const rs=fits.filter(f=>f.d>=ws&&f.d<=we);wk.push([pd(ws).toLocaleDateString('en-GB',{day:'numeric',month:'short'}),rs.reduce((a,f)=>a+(f.mins||0),0),rs])}
-  const mx2=Math.max(1,...wk.map(w=>w[1]));
-  const recent=fits.slice().sort((a,b)=>a.d<b.d?1:-1).slice(0,5);
-  $('#exBox').innerHTML=hbars(wk.map(([l,v,rs])=>[l,v,Math.round(v)+' min']),mx2)+'<h3>Latest</h3><div class="scroll"><table class="stack"><thead><tr><th>date</th><th>activity</th><th class="n">min</th><th class="n">avg hr</th></tr></thead><tbody>'+recent.map(f=>`<tr><td>${esc(f.d)}</td><td>${esc(f.title||f.type)}</td><td class="n">${esc(Math.round(f.mins||0))}</td><td class="n">${esc(f.hr||'–')}</td></tr>`).join('')+'</tbody></table></div>';
+  const mx2=Math.max(1,...wk.map(w=>w[1])),f8=fits.filter(f=>f.d>=from8),mins=f8.reduce((a,f)=>a+(f.mins||0),0),hrs=f8.filter(f=>f.hr),km=f8.reduce((a,f)=>a+(f.dist||0),0),stp=f8.reduce((a,f)=>a+(f.steps||0),0);
+  const T=[[f8.length,'workouts'],[fmtMins(Math.round(mins/8)),'active a week'],stp?[Math.round(stp/56).toLocaleString('en-GB'),'steps a day']:km?[Math.round(km)+' km','distance']:null,hrs.length?[Math.round(hrs.reduce((a,f)=>a+f.hr,0)/hrs.length),'avg heart rate']:null].filter(Boolean);
+  $('#exBox').innerHTML=`<div class="tiles" style="margin-bottom:12px">${T.map(([b,l])=>`<div class="tile"><b>${esc(b)}</b><span>${esc(l)}</span></div>`).join('')}</div>`+hbars(wk.map(([l,v])=>[l,v,Math.round(v)+' min']),mx2)+symH;
 }
 function renderMeter(c){
   const days=Object.values(S.days).filter(d=>(d.meter||[]).length||d.stress||d.mood||(d.cries||[]).length);
@@ -896,8 +900,8 @@ function renderMeter(c){
   const sv=av(sd.map(d=>d.stress)),mv=av(md.map(d=>d.mood));
   const hearts=v=>`<span class="lives" role="img" aria-label="${v==null?'no data':'mood '+v.toFixed(1)+' out of 5'}">${[0,1,2,3,4].map(i=>{const f=fr(v,i);return`<svg viewBox="0 0 7 6" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor" opacity=".18">${HP}</g>${f?`<clipPath id="mhc${i}"><rect width="${(7*f).toFixed(2)}" height="6"/></clipPath><g fill="var(--pink)" clip-path="url(#mhc${i})">${HP}</g>`:''}</svg>`}).join('')}</span>`;
   const sbar=v=>{const r=v==null?0:Math.max(1,Math.min(5,Math.round(v)));return`<span class="lives" role="img" aria-label="${v==null?'no data':'stress '+v.toFixed(1)+' out of 5'}">${[1,2,3,4,5].map(n=>`<span style="opacity:${n===r?1:.25}">${sicon(n).replace('width="36" height="30"','width="26" height="22"')}</span>`).join('')}</span>`};
-  let h=`<div class="tiles" style="margin-bottom:14px"><div class="tile"><b>${f1(mv)}</b>${hearts(mv)}<span>average mood, 1 to 5 · ${md.length} ${md.length===1?'day':'days'}</span></div><div class="tile"><b>${f1(sv)}</b>${sbar(sv)}<span>average stress, 1 to 5 · ${sd.length} ${sd.length===1?'day':'days'}</span></div></div>`;
-  if(n)h+=`<h3 style="margin-top:0">Where your days land</h3><div class="qmap">${QUADS.map(([id,l,hh,col])=>`<div style="background:${col};opacity:${.35+.65*(qc[id]/Math.max(1,...Object.values(qc)))}"><b>${Math.round(qc[id]/n*100)}%</b>${l}<br><span style="font-size:11px">${hh}</span></div>`).join('')}</div><p class="muted">${n} days, placed by the average of the words you picked.</p>`;
+  let h=`<div class="tiles" style="margin-bottom:14px"><div class="tile"><b>${f1(mv)}</b>${hearts(mv)}<span>avg mood</span></div><div class="tile"><b>${f1(sv)}</b>${sbar(sv)}<span>avg stress</span></div></div>`;
+  if(n)h+=`<h3 style="margin-top:0">Where your days land</h3><div class="qmap">${QUADS.map(([id,l,hh,col])=>`<div style="background:${col};opacity:${.35+.65*(qc[id]/Math.max(1,...Object.values(qc)))}"><b>${Math.round(qc[id]/n*100)}%</b>${l}</div>`).join('')}</div>`;
   $('#meterBox').innerHTML=h;
 }
 function renderHealth(){
@@ -1048,12 +1052,12 @@ $('#bankMap').addEventListener('click',e=>{if(e.target.id!=='bankGo'||!ready)ret
 });
 $('#fitFile').onchange=async e=>{const file=e.target.files[0];if(!file||!ready)return;
   const rows=csv(await file.text()),hdr=rows[0].map(h=>h.trim()),data=rows.slice(1);
-  const c={d:find(hdr,[/^date$/i,/date/i,/start/i]),type:find(hdr,[/activity type/i,/type/i]),title:find(hdr,[/title/i,/name/i]),time:find(hdr,[/^time$/i,/duration/i,/moving time/i,/elapsed/i]),dist:find(hdr,[/distance/i]),cal:find(hdr,[/calories/i]),hr:find(hdr,[/avg hr/i,/average heart/i,/avg.*heart/i]),mx:find(hdr,[/max hr/i,/max.*heart/i])};
+  const c={d:find(hdr,[/^date$/i,/date/i,/start/i]),type:find(hdr,[/activity type/i,/type/i]),title:find(hdr,[/title/i,/name/i]),time:find(hdr,[/^time$/i,/duration/i,/moving time/i,/elapsed/i]),dist:find(hdr,[/distance/i]),cal:find(hdr,[/calories/i]),hr:find(hdr,[/avg hr/i,/average heart/i,/avg.*heart/i]),mx:find(hdr,[/max hr/i,/max.*heart/i]),st:find(hdr,[/^steps$/i,/steps/i])};
   if(c.d<0){$('#fitMsg').textContent='Could not find a date column in that file.';return}
   const mins=s=>{s=String(s||'').trim();if(!s||s==='--')return 0;const p=s.split(':').map(parseFloat);if(p.length===3)return p[0]*60+p[1]+p[2]/60;if(p.length===2)return p[0]+p[1]/60;return parseFloat(s)||0};
   let add=0,dup=0;const touched=new Set();
   for(const r of data){const d=pdate(r[c.d]);if(!d)continue;
-    const x={d,type:(r[c.type]||'').trim(),title:(r[c.title]||'').trim(),mins:Math.round(mins(r[c.time])*10)/10,dist:pnum(r[c.dist]),cal:pnum(r[c.cal]),hr:pnum(r[c.hr]),max:pnum(r[c.mx])};
+    const x={d,type:(r[c.type]||'').trim(),title:(r[c.title]||'').trim(),mins:Math.round(mins(r[c.time])*10)/10,dist:pnum(r[c.dist]),cal:pnum(r[c.cal]),hr:pnum(r[c.hr]),max:pnum(r[c.mx])};if(c.st>=0&&pnum(r[c.st]))x.steps=pnum(r[c.st]);
     x.id=(r[c.d]||'').trim()+'|'+x.type+'|'+x.title;const m=d.slice(0,7),doc=S.fit[m]||(S.fit[m]={k:m,rows:[]});
     if(doc.rows.some(y=>y.id===x.id)){dup++;continue}doc.rows.push(x);add++;touched.add(m)}
   touched.forEach(m=>save('fit/'+m,{k:m,rows:S.fit[m].rows},0));
