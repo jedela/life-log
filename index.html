@@ -147,6 +147,7 @@ svg text{font-family:"Space Mono",monospace}
 .tile b{font-family:VT323,monospace;font-size:28px;font-weight:400;line-height:1}
 .tile span{font-size:13px;color:var(--soft)}
 .hrate{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}.hrate b{font-family:VT323,monospace;font-size:22px;font-weight:400}.hrate i{display:flex;gap:3px}.hrate u{width:16px;height:16px;border:1px solid var(--line);text-decoration:none}
+#foodGo,#foodCopy,#foodOut,#foodMsg{display:none!important}
 .tile.on{background:var(--pink);color:#fff}.tile.on span{color:#fff}
 .tile:active{transform:translate(2px,2px);box-shadow:none}
 .logged li.cr{flex:1 1 100%;justify-content:space-between;border-style:solid}
@@ -318,7 +319,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 
   <div class="win" data-form="food" hidden><div class="bar"><h2>food.log</h2><i></i><i></i></div>
   <div class="body">
-    <textarea id="foodText" aria-label="What I ate" placeholder="e.g. 8am toast and peanut butter, flat white. lunch falafel wrap. big bowl of pasta with garlic bread, 2 glasses of wine"></textarea>
+    <textarea id="foodText" aria-label="What I ate" placeholder="what did you eat today?" style="min-height:min(45vh,380px);line-height:1.6"></textarea>
     <div class="row" style="margin-top:10px"><button class="btn pri" id="foodGo" hidden>sort with Claude</button><button class="btn" id="foodCopy" hidden>copy for Claude</button><span class="muted" id="foodMsg"></span></div>
     <div id="foodOut"></div>
   </div></div>
@@ -533,7 +534,7 @@ function tileSum(k,d){
   if(k==='health')return(d.syms||[]).slice(0,3).join(', ')+((d.syms||[]).length>3?'…':'');
   if(k==='proj'){const n=Object.values(S.projects).reduce((a,p)=>a+(p.sessions||[]).filter(x=>x.d===day).length,0);return n?n+(n===1?' session':' sessions'):''}
   if(k==='thought'){const n=Object.values(S.thoughts).filter(x=>x.d===day).length;return n?n+(n===1?' thought':' thoughts'):''}
-  if(k==='food')return d.food?d.food.meals.length+' meals sorted'+(d.food.health?' · health '+d.food.health+'/5':''):(d.foodText||'').trim()?'written':'';
+  if(k==='food')return (d.foodText||'').trim()?'written':'';
   if(k==='diary'){const w=(d.diary||'').trim().split(/\s+/).filter(Boolean).length,ph=(d.photos||[]).length;return[w?w+' words':'',ph?ph+(ph===1?' photo':' photos'):''].filter(Boolean).join(' · ')}
   return ''}
 function renderCry(d){
