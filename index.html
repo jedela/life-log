@@ -328,6 +328,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
   <div class="win" data-form="diary" hidden><div class="bar"><h2>diary.txt</h2><i></i><i></i></div>
   <div class="body">
     <button class="dprev" id="diaryOpen" type="button"><b id="dpTitle"></b><em id="dpLoc"></em><span id="dpText"></span></button>
+    <div class="photos" id="photosMain"></div>
     <div id="diaryPad" hidden role="dialog" aria-label="Diary entry">
       <div class="dpbar"><span id="dpDate"></span><button class="btn pri" id="diaryDone" type="button">done</button></div>
       <div class="dloc"><label class="dloc" style="flex:1">at <input type="text" id="diaryLoc" aria-label="Location" placeholder="where were you?"></label><button type="button" class="chip" id="diaryPin">pin here</button><a id="diaryMap" target="_blank" rel="noopener" hidden>map</a></div>
@@ -625,6 +626,7 @@ function renderToday(){
   if(document.activeElement!==$('#foodText'))$('#foodText').value=d.foodText||'';
   $('#photoBtn').hidden=!assets;$('#foodGo').hidden=!sample;$('#foodCopy').hidden=!!sample;
   $('#photos').innerHTML=(d.photos||[]).map((p,i)=>`<figure><img src="${blobURL(p.id)}" alt="Photo from this day" loading="lazy"><button class="x" data-ph="${i}" aria-label="Remove photo">×</button></figure>`).join('');
+  $('#photosMain').innerHTML=$('#photos').innerHTML;
   renderFood(d);
 }
 function renderFood(d){
