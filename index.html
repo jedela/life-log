@@ -167,6 +167,10 @@ svg text{font-family:"Space Mono",monospace}
 .ecard .photos{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px}.ecard .photos figure{flex:none;width:96px}
 .ecard b{display:block;font-family:VT323,monospace;font-size:26px;font-weight:400}.ecard em{display:block;font-style:normal;font-size:12px;color:var(--soft);margin:2px 0 6px}
 .ecard span{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;color:var(--soft);font-size:14px;white-space:pre-wrap}
+.compose{border-bottom:1px dashed var(--line);padding-bottom:12px;margin-bottom:4px}.compose textarea{min-height:64px;font-size:16px}
+.tw{padding:12px 0;border-bottom:1px dashed var(--soft)}.tw p{margin:4px 0 6px;white-space:pre-wrap;font-size:15px;line-height:1.5}
+.tw .when{font-size:12px;color:var(--soft)}.tw .row{gap:6px}.tw .chip{min-height:32px;font-size:12px;padding:4px 10px}
+.tw a.chip{color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
 .dloc a{color:var(--pink);min-height:40px;display:inline-flex;align-items:center;padding:0 4px}
 .dprev em{display:block;font-style:normal;font-size:12px;color:var(--soft);margin-bottom:4px}
 .tile.on{background:var(--pink);color:#fff}.tile.on span{color:#fff}
@@ -322,11 +326,9 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 
   <div class="win" data-form="thought" hidden><div class="bar"><h2>thoughts.txt</h2><i></i><i></i></div>
   <div class="body">
-    <p class="muted" style="margin-top:0">Anything not fully formed: a seed of an idea, a niggle, a question. Dump it here.</p>
-    <textarea id="thT" aria-label="Thought" placeholder="what's floating around?"></textarea>
-    <div class="row" id="thK" style="margin-top:8px"></div>
-    <div class="row" style="margin-top:10px"><button class="btn pri" id="thGo">save thought</button><span class="muted" id="thMsg"></span></div>
-    <ul class="logged" id="thToday"></ul>
+    <div class="compose"><textarea id="thT" aria-label="Thought" placeholder="what's on your mind?" rows="2" maxlength="500"></textarea>
+    <div class="row" style="margin-top:8px;justify-content:space-between"><span class="muted" id="thMsg"></span><button class="btn pri" id="thGo">post</button></div></div>
+    <div id="thFeed"></div>
   </div></div>
 
   <div class="win" data-form="diary" hidden><div class="bar"><h2>diary.txt</h2><i></i><i></i></div>
@@ -426,7 +428,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
   <div>
   <div class="win"><div class="bar"><h2>last 30 days</h2><i></i><i></i></div>
   <div class="body" id="prChart"></div></div>
-  <div class="win"><div class="bar"><h2>loose threads</h2><i></i><i></i></div>
+  <div class="win" hidden><div class="bar"><h2>loose threads</h2><i></i><i></i></div>
   <div class="body"><div class="row" id="thF" style="margin-bottom:8px"></div><div id="thList"></div>
   <details id="thArchW" hidden style="margin-top:10px"><summary class="btn" style="display:inline-flex;align-items:center;cursor:pointer" id="thArchS"></summary><div id="thArch"></div></details></div></div>
   </div>
@@ -559,7 +561,7 @@ const WHY=['feeling overwhelmed or stressed','feeling hopeless, aimless or exist
 const ILAB=['a few tears','teary','crying','sobbing','can\'t stop'];
 let cd=null;
 const newDraft=()=>({id:null,t:day===today()?hhmm():'',i:null,why:[],note:''});
-const FORMS=[['mood','mood','rating, feelings, stress'],['cry','crying','time, intensity and why'],['cycle','cycle','period start and end'],['health','health','bloating, allergies, hangovers…'],['proj','project','log a creative session'],['thought','thought','half-formed ideas and niggles'],['food','food','what you ate'],['diary','diary','entry and photos']];
+const FORMS=[['mood','mood','rating, feelings, stress'],['cry','crying','time, intensity and why'],['cycle','cycle','period start and end'],['health','health','bloating, allergies, hangovers…'],['proj','project','log a creative session'],['thought','thoughts','post a quick thought'],['food','food','what you ate'],['diary','diary','entry and photos']];
 function tileSum(k,d){
   if(k==='mood'){const w=(d.meter||[]).length?d.meter:(d.feels||[]);const bits=[d.mood?MOODS[d.mood-1][1]:'',w.slice(0,2).join(', '),d.stress?'stress '+STRESS[d.stress-1][1]:''].filter(Boolean);return bits.join(' · ')}
   if(k==='cry'){const n=(d.cries||[]).length;return n?n+(n===1?' cry':' cries'):''}
@@ -1093,19 +1095,24 @@ function projCard(p){
   </div>`}
 let openLog=null;
 const TK=['idea','niggle','worry','question','musing'];let thKind='idea',thFilter='all';
+let thShow=40;
 function renderTh(){
-  $('#thK').innerHTML=TK.map(k=>`<button class="chip" data-thk="${k}" aria-pressed="${k===thKind}">${k}</button>`).join('');
-  const td=Object.values(S.thoughts).filter(x=>x.d===day).sort((a,b)=>a.t<b.t?-1:1);
-  $('#thToday').innerHTML=td.map(x=>`<li class="cr" style="padding:8px 10px;display:block"><b>${esc(x.kind)}</b> · ${esc(x.text.length>90?x.text.slice(0,90)+'…':x.text)}</li>`).join('');
+  const all=Object.values(S.thoughts).sort((a,b)=>((a.d||'')+(a.t||''))<((b.d||'')+(b.t||''))?1:-1);
+  const wd=x=>(x.d===today()?'today':pd(x.d).toLocaleDateString('en-GB',{day:'numeric',month:'short'}))+(x.t?' · '+x.t:'');
+  $('#thFeed').innerHTML=all.length?all.slice(0,thShow).map(x=>{const pr=x.proj&&S.projects[x.proj];return`<div class="tw" data-th="${esc(x.k)}"><span class="when">${esc(wd(x))}</span><p>${esc(x.text)}</p><div class="row">${pr?`<a class="chip" href="#projects">→ ${esc(pr.name)}</a>`:`<button class="chip" data-tha="project">→ project</button>`}<button class="chip" data-tha="del">delete</button></div></div>`}).join('')+(all.length>thShow?`<button class="btn" data-thmore="1" style="margin-top:10px">show older</button>`:''):'<p class="muted">Nothing yet. Thoughts you post show here, newest first.</p>';
 }
 $('[data-form=thought]').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.thk){thKind=b.dataset.thk;renderTh();return}
+  if(b.dataset.thmore){thShow+=40;renderTh();return}
+  if(b.dataset.tha){const x=S.thoughts[b.closest('[data-th]').dataset.th];if(!x||!ready)return;
+    if(b.dataset.tha==='del'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='tap again to delete';return}delete S.thoughts[x.k];db.doc('thoughts/'+x.k).delete().catch(()=>{});renderTh();renderToday();return}
+    if(b.dataset.tha==='project'){const k='p'+Date.now().toString(36),name=x.text.split(/\n|[.!?]\s/)[0].slice(0,60);saveProj({k,name,medium:'',status:'idea',start:'',created:today(),notes:x.text,from:x.k,sessions:[]});x.status='project';x.proj=k;save('thoughts/'+x.k,x,0);renderTh();return}
+    return}
   if(b.id!=='thGo')return;if(!ready){$('#thMsg').textContent='Still loading, so that was not saved.';return}
   const t=$('#thT').value.trim();if(!t){$('#thMsg').textContent='Write something first.';return}
-  const k='t'+Date.now().toString(36);S.thoughts[k]={k,d:day,t:hhmm(),text:t,kind:thKind,status:'open'};save('thoughts/'+k,S.thoughts[k],0);
+  const k='t'+Date.now().toString(36);S.thoughts[k]={k,d:day,t:day===today()?hhmm():'',text:t,status:'open'};save('thoughts/'+k,S.thoughts[k],0);
   $('#thT').value='';$('#thMsg').textContent='saved';renderToday()});
 function thItem(x){return`<div class="sess" data-th="${esc(x.k)}"><div><b>${esc(x.kind)}</b> · <span class="muted">${esc(fd(x.d))}</span>${x.status==='project'?' · <span class="muted">became a project</span>':x.status==='let go'?' · <span class="muted">let go</span>':''}\n${esc(x.text)}${x.status==='open'?`<div class="row" style="margin-top:6px"><button class="chip" data-tha="project">turn into project</button><button class="chip" data-tha="letgo">let go</button><button class="chip" data-tha="del">delete</button></div>`:`<div class="row" style="margin-top:6px"><button class="chip" data-tha="reopen">bring back</button></div>`}</div></div>`}
-function renderThList(){
+function renderThList(){if($('#thList').closest('.win').hidden)return;
   const all=Object.values(S.thoughts).sort((a,b)=>(a.d+a.t)<(b.d+b.t)?1:-1),open=all.filter(x=>x.status==='open'),arch=all.filter(x=>x.status!=='open');
   $('#thF').innerHTML=['all',...TK].map(k=>`<button class="chip" data-thf="${k}" aria-pressed="${k===thFilter}">${k}${k==='all'?'':' ('+open.filter(x=>x.kind===k).length+')'}</button>`).join('');
   const shown=open.filter(x=>thFilter==='all'||x.kind===thFilter);
