@@ -160,6 +160,7 @@ svg text{font-family:"Space Mono",monospace}
 #diary{flex:1;min-height:0;border:0;background:transparent;resize:none;line-height:1.7;font-size:17px;padding:4px 0}
 #diaryTitle:focus,#diary:focus{outline:none}
 .dloc{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--soft)}.dloc input{flex:1;min-height:32px;border:0;border-bottom:1px dotted var(--soft);background:transparent;padding:2px 0;font-size:14px}
+.dloc a{color:var(--pink);min-height:40px;display:inline-flex;align-items:center;padding:0 4px}
 .dprev em{display:block;font-style:normal;font-size:12px;color:var(--soft);margin-bottom:4px}
 .tile.on{background:var(--pink);color:#fff}.tile.on span{color:#fff}
 .tile:active{transform:translate(2px,2px);box-shadow:none}
@@ -213,7 +214,6 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 <div class="wrap">
 <header>
   <h1><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z" fill="var(--pink)"/></svg> life_log.exe</h1>
-  <div class="sub">mood, body, cycle, moves and money in one place</div>
 </header>
 <nav id="nav">
   <a href="#today">today</a><a href="#trends">trends</a><a href="#money">money</a><a href="#projects">projects</a><a href="#import">import</a>
@@ -327,7 +327,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
     <button class="dprev" id="diaryOpen" type="button"><b id="dpTitle"></b><em id="dpLoc"></em><span id="dpText"></span></button>
     <div id="diaryPad" hidden role="dialog" aria-label="Diary entry">
       <div class="dpbar"><span id="dpDate"></span><button class="btn pri" id="diaryDone" type="button">done</button></div>
-      <label class="dloc">at <input type="text" id="diaryLoc" aria-label="Location" placeholder="where were you?"></label>
+      <div class="dloc"><label class="dloc" style="flex:1">at <input type="text" id="diaryLoc" aria-label="Location" placeholder="where were you?"></label><button type="button" class="chip" id="diaryPin">pin here</button><a id="diaryMap" target="_blank" rel="noopener" hidden>map</a></div>
       <input type="text" id="diaryTitle" placeholder="title (optional)" aria-label="Diary title">
       <textarea id="diary" aria-label="Diary entry" placeholder="dear diary…"></textarea>
     </div>
@@ -615,7 +615,7 @@ function renderToday(){
   if(document.activeElement!==$('#note'))$('#note').value=d.note||'';
   if(document.activeElement!==$('#diary'))$('#diary').value=d.diary||'';
   if(document.activeElement!==$('#diaryTitle'))$('#diaryTitle').value=d.dTitle||'';
-  const loc=d.dLoc??DLOC;if(document.activeElement!==$('#diaryLoc'))$('#diaryLoc').value=loc;$('#dpLoc').textContent=loc?'at '+loc:'';
+  const loc=d.dLoc??DLOC;if(document.activeElement!==$('#diaryLoc'))$('#diaryLoc').value=loc;$('#dpLoc').textContent=loc?'at '+loc+(d.dGeo?' · pinned':''):'';mapUI(d,loc);
   $('#dpTitle').textContent=d.dTitle||((d.diary||'').trim()?'untitled':'write today\'s entry');
   $('#dpText').textContent=(d.diary||'').trim()||'tap to open the page';
   $('#dpDate').textContent=pd(day).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
@@ -662,7 +662,16 @@ $('#note').addEventListener('input',e=>{if(!ready)return;D(day).note=e.target.va
 $('#diary').addEventListener('input',e=>{if(!ready)return;D(day).diary=e.target.value;saveDay(day,900)});
 $('#diaryTitle').addEventListener('input',e=>{if(!ready)return;D(day).dTitle=e.target.value;saveDay(day,900)});
 const DLOC='St Peter Port, Guernsey';
-$('#diaryLoc').addEventListener('input',e=>{if(!ready)return;D(day).dLoc=e.target.value.trim();saveDay(day,900)});
+function mapUI(d,loc){const g=d.dGeo,a=$('#diaryMap');a.hidden=!(g||loc);
+  a.href=g?`https://www.openstreetmap.org/?mlat=${g.lat}&mlon=${g.lon}#map=16/${g.lat}/${g.lon}`:'https://www.openstreetmap.org/search?query='+encodeURIComponent(loc||'');
+  $('#diaryPin').textContent=g?'pinned ✓':'pin here';$('#diaryPin').setAttribute('aria-pressed',!!g)}
+$('#diaryLoc').addEventListener('input',e=>{if(!ready)return;const d=D(day);d.dLoc=e.target.value.trim();delete d.dGeo;mapUI(d,d.dLoc);saveDay(day,900)});
+$('#diaryPin').addEventListener('click',()=>{if(!ready)return;const k=day,d=D(k),b=$('#diaryPin');
+  if(d.dGeo){delete d.dGeo;saveDay(k,0);mapUI(d,d.dLoc??DLOC);return}
+  if(!navigator.geolocation){b.textContent='no location here';return}
+  b.textContent='finding…';
+  navigator.geolocation.getCurrentPosition(p=>{d.dGeo={lat:+p.coords.latitude.toFixed(5),lon:+p.coords.longitude.toFixed(5)};saveDay(k,0);if(k===day)mapUI(d,d.dLoc??DLOC)},
+    ()=>{b.textContent='location blocked'},{enableHighAccuracy:true,timeout:15000})});
 const openDiary=()=>{$('#diaryPad').hidden=false;document.body.style.overflow='hidden';setTimeout(()=>$('#diary').focus(),50)};
 const closeDiary=()=>{$('#diaryPad').hidden=true;document.body.style.overflow='';renderToday()};
 $('#diaryOpen').onclick=openDiary;$('#diaryDone').onclick=closeDiary;
