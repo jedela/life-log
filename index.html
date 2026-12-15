@@ -157,6 +157,8 @@ svg text{font-family:"Space Mono",monospace}
 #diaryTitle{font-family:VT323,monospace;font-size:30px;border:0;border-bottom:1px dashed var(--line);background:transparent;padding:4px 0}
 #diary{flex:1;min-height:0;border:0;background:transparent;resize:none;line-height:1.7;font-size:17px;padding:4px 0}
 #diaryTitle:focus,#diary:focus{outline:none}
+.dloc{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--soft)}.dloc input{flex:1;min-height:32px;border:0;border-bottom:1px dotted var(--soft);background:transparent;padding:2px 0;font-size:14px}
+.dprev em{display:block;font-style:normal;font-size:12px;color:var(--soft);margin-bottom:4px}
 .tile.on{background:var(--pink);color:#fff}.tile.on span{color:#fff}
 .tile:active{transform:translate(2px,2px);box-shadow:none}
 .lives{display:flex;gap:4px;margin:2px 0}.lives svg{width:24px;height:21px;display:block}
@@ -320,9 +322,10 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 
   <div class="win" data-form="diary" hidden><div class="bar"><h2>diary.txt</h2><i></i><i></i></div>
   <div class="body">
-    <button class="dprev" id="diaryOpen" type="button"><b id="dpTitle"></b><span id="dpText"></span></button>
+    <button class="dprev" id="diaryOpen" type="button"><b id="dpTitle"></b><em id="dpLoc"></em><span id="dpText"></span></button>
     <div id="diaryPad" hidden role="dialog" aria-label="Diary entry">
       <div class="dpbar"><span id="dpDate"></span><button class="btn pri" id="diaryDone" type="button">done</button></div>
+      <label class="dloc">at <input type="text" id="diaryLoc" aria-label="Location" placeholder="where were you?"></label>
       <input type="text" id="diaryTitle" placeholder="title (optional)" aria-label="Diary title">
       <textarea id="diary" aria-label="Diary entry" placeholder="dear diary…"></textarea>
     </div>
@@ -607,6 +610,7 @@ function renderToday(){
   if(document.activeElement!==$('#note'))$('#note').value=d.note||'';
   if(document.activeElement!==$('#diary'))$('#diary').value=d.diary||'';
   if(document.activeElement!==$('#diaryTitle'))$('#diaryTitle').value=d.dTitle||'';
+  const loc=d.dLoc??DLOC;if(document.activeElement!==$('#diaryLoc'))$('#diaryLoc').value=loc;$('#dpLoc').textContent=loc?'at '+loc:'';
   $('#dpTitle').textContent=d.dTitle||((d.diary||'').trim()?'untitled':'write today\'s entry');
   $('#dpText').textContent=(d.diary||'').trim()||'tap to open the page';
   $('#dpDate').textContent=pd(day).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
@@ -652,6 +656,8 @@ $('#v-today').addEventListener('click',onDayClick);
 $('#note').addEventListener('input',e=>{if(!ready)return;D(day).note=e.target.value;saveDay(day,900)});
 $('#diary').addEventListener('input',e=>{if(!ready)return;D(day).diary=e.target.value;saveDay(day,900)});
 $('#diaryTitle').addEventListener('input',e=>{if(!ready)return;D(day).dTitle=e.target.value;saveDay(day,900)});
+const DLOC='St Peter Port, Guernsey';
+$('#diaryLoc').addEventListener('input',e=>{if(!ready)return;D(day).dLoc=e.target.value.trim();saveDay(day,900)});
 const openDiary=()=>{$('#diaryPad').hidden=false;document.body.style.overflow='hidden';setTimeout(()=>$('#diary').focus(),50)};
 const closeDiary=()=>{$('#diaryPad').hidden=true;document.body.style.overflow='';renderToday()};
 $('#diaryOpen').onclick=openDiary;$('#diaryDone').onclick=closeDiary;
