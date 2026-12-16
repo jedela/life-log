@@ -128,7 +128,7 @@ dialog.view img{max-width:100%;max-height:calc(100vh - 140px);object-fit:contain
 .dests .dr{display:grid;grid-template-columns:1fr 1fr 40px;gap:6px;margin-bottom:6px}
 .x{min-width:40px;min-height:40px;border:1px solid var(--line);background:var(--panel);font-size:18px}
 /* map */
-.map{background:var(--sea);border:1px solid var(--line);display:block;width:100%;height:auto;touch-action:manipulation}
+.map{background:var(--sea);border:0;display:block;width:100%;height:auto;touch-action:manipulation}
 .map path{fill:#fff;stroke:none}
 .map path.been{fill:var(--pink)}
 .map path.booked{fill:var(--aqua)}
@@ -222,7 +222,7 @@ const NAMES=Object.entries(CC).map(([k,v])=>[v.n,k]).sort((a,b)=>a[0].localeComp
 const byName=n=>{n=(n||'').trim().toLowerCase();const m=NAMES.find(x=>x[0].toLowerCase()===n);return m?m[1]:''};
 
 /* ---------- state ---------- */
-const S={trips:{},people:[],set:{before:[],home:'',lastBackup:''}};
+const S={trips:{},people:[],set:{before:[],yrs:{},lastBackup:''}};
 const PCOL=['var(--m1)','var(--m2)','var(--m3)','var(--m4)','var(--m5)','#ffe08a','#a7f0e8'];
 async function load(){await DB.loadBlobs();for(const[k,v]of await DB.all('docs')){
   if(k.startsWith('trip/'))S.trips[v.id]=v;else if(k==='people/main')S.people=v.list||[];else if(k==='settings/main')Object.assign(S.set,v)}}
@@ -286,29 +286,30 @@ function cellAt(e){const svg=$('#map'),r=svg.getBoundingClientRect();const c=Mat
   if(!CELL){CELL={};for(const[cc,v]of Object.entries(CC)){if(!v.p)continue;for(const seg of v.p.split(';')){const[rr,runs]=seg.split(':');for(const run of runs.split(',')){const[c0,l]=run.split('-').map(Number);for(let i=0;i<(l||1);i++)CELL[rr+','+(c0+i)]=cc}}}}
   // nearest land cell within a few cells, so small countries are tappable
   let best=null,bd=1e9;for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const cc=CELL[(w+dy)+','+(c+dx)];if(cc){const d=dx*dx+dy*dy;if(d<bd){bd=d;best=cc}}}return best}
-function paintMap(){const v=visited(),b=booked(),home=S.set.home;
-  $$('#map path').forEach(p=>{const c=p.dataset.cc;p.classList.toggle('home',c===home);p.classList.toggle('been',c!==home&&v.has(c));p.classList.toggle('booked',c!==home&&!v.has(c)&&b.has(c))})}
+function paintMap(){const v=visited(),b=booked();
+  $$('#map path').forEach(p=>{const c=p.dataset.cc;p.classList.toggle('been',v.has(c));p.classList.toggle('booked',!v.has(c)&&b.has(c))})}
+const yrOf=c=>(S.set.yrs||{})[c]||'';
 function tripsIn(cc){return Object.values(S.trips).filter(t=>t.kind!=='idea'&&tripCCs(t).includes(cc)).sort((a,b)=>(b.start||'').localeCompare(a.start||''))}
 function pastPage(){const v=visited(),past=Object.values(S.trips).filter(t=>phase(t)==='past').sort((a,b)=>(b.start||'').localeCompare(a.start||''));
   const pct=Math.round(v.size/195*100);
   let html=`<div class="stats"><div class="stat"><b>${v.size}</b><span>countries</span></div><div class="stat"><b>${pct}%</b><span>of the world</span></div><div class="stat"><b>${past.length}</b><span>trips logged</span></div></div>
   <div class="win"><div class="bar"><h2>world.map</h2><i></i><i></i></div><div class="body">${mapSVG()}
-  <div class="legend"><span><i style="background:var(--pink)"></i>been</span><span><i style="background:var(--aqua)"></i>booked</span>${S.set.home?'<span><i style="background:var(--ink)"></i>home</span>':''}<span>tap a country</span></div>
+  <div class="legend"><span><i style="background:var(--pink)"></i>been</span><span><i style="background:var(--aqua)"></i>booked</span><span>tap a country</span></div>
   <div id="pop" class="pop" hidden></div>
   <details style="margin-top:12px"><summary class="muted">countries from before this app</summary><div style="margin-top:10px">
-    <div class="row"><input type="text" id="befIn" list="cl" placeholder="type a country" style="flex:1"><button class="btn" id="befAdd">add</button></div>
-    <div class="row" style="margin-top:8px">${(S.set.before||[]).map(c=>`<button class="chip" data-unbef="${c}">${flag(c)} ${esc(cname(c))} ×</button>`).join('')}</div></div></details>
-  ${v.size?`<h3>been to</h3><ul class="clist">${[...v].sort((a,b)=>cname(a).localeCompare(cname(b))).map(c=>{const n=tripsIn(c).filter(t=>phase(t)!=='upcoming').length;return`<li>${flag(c)} <span>${esc(cname(c))}</span><small>${n?plural(n,'trip'):'before'}</small></li>`}).join('')}</ul>`:''}
+    <div class="row"><input type="text" id="befIn" list="cl" placeholder="country" style="flex:2"><input type="text" id="befY" inputmode="numeric" maxlength="4" placeholder="year" style="flex:1;width:auto"><button class="btn" id="befAdd">add</button></div>
+    <div class="row" style="margin-top:8px">${(S.set.before||[]).map(c=>`<button class="chip" data-unbef="${c}">${flag(c)} ${esc(cname(c))}${yrOf(c)?' · '+esc(yrOf(c)):''} ×</button>`).join('')}</div></div></details>
+  ${v.size?`<h3>been to</h3><ul class="clist">${[...v].sort((a,b)=>cname(a).localeCompare(cname(b))).map(c=>{const n=tripsIn(c).filter(t=>phase(t)!=='upcoming').length;return`<li>${flag(c)} <span>${esc(cname(c))}</span><small>${n?plural(n,'trip'):esc(yrOf(c))}</small></li>`}).join('')}</ul>`:''}
   </div></div>
   <div class="win"><div class="bar"><h2>past.trips</h2><button class="bb" data-add="past">+ past trip</button></div><div class="body">${past.length?`<div class="cards">${past.map(card).join('')}</div>`:'<div class="empty">trips move here once they\'re over. you can add old ones too.</div>'}</div></div>`;
   return html+countryList()}
 const countryList=()=>`<datalist id="cl">${NAMES.map(([n])=>`<option value="${esc(n)}">`).join('')}</datalist>`;
 function showPop(cc){const p=$('#pop');$$('#map path.sel').forEach(x=>x.classList.remove('sel'));if(!cc){p.hidden=true;return}
   $$(`#map path[data-cc="${cc}"]`).forEach(x=>x.classList.add('sel'));
-  const ts=tripsIn(cc),bef=(S.set.before||[]).includes(cc),home=S.set.home===cc;
+  const ts=tripsIn(cc),bef=(S.set.before||[]).includes(cc);
   p.innerHTML=`<b style="font-family:VT323,monospace;font-size:26px;font-weight:400">${flag(cc)} ${esc(cname(cc))}</b>
   ${ts.length?`<div class="row" style="margin:6px 0">${ts.map(t=>`<a class="btn sm" href="#trip/${t.id}">${esc(t.name)} · ${t.start?pd(t.start).getFullYear():''}</a>`).join('')}</div>`:''}
-  <div class="row" style="margin-top:6px">${home?'<span class="muted">home</span>':`<button class="btn sm" data-bef="${cc}">${bef?'unmark':'mark as been'}</button>`}</div>`;p.hidden=false}
+  <div class="row" style="margin-top:6px">${bef?`${yrOf(cc)?`<span class="muted">been in ${esc(yrOf(cc))}</span>`:''}<button class="btn sm" data-bef="${cc}">unmark</button>`:`<input type="text" id="popY" inputmode="numeric" maxlength="4" placeholder="year" style="width:6em"><button class="btn sm" data-bef="${cc}">mark as been</button>`}</div>`;p.hidden=false}
 
 /* ---------- trip page ---------- */
 function evEnd(it){const d=it.d2||it.d,t=it.d2?(it.t2||'23:59'):(it.t2||it.t||'23:59');return d?d+'T'+t:''}
@@ -370,8 +371,6 @@ function morePage(){const days=S.set.lastBackup?dayDiff(S.set.lastBackup.slice(0
   <p class="muted" style="margin-top:0">people you travel with. pick them on each trip.</p>
   ${S.people.length?`<div class="files">${S.people.map(p=>`<div class="file" style="grid-template-columns:auto 1fr auto"><span class="av" style="--c:${p.c}">${esc(p.name)}</span><span class="muted">${plural(Object.values(S.trips).filter(t=>(t.who||[]).includes(p.id)).length,'trip')}</span><button class="btn sm" data-delp="${p.id}">remove</button></div>`).join('')}</div>`:''}
   <div class="row" style="margin-top:10px"><input type="text" id="pIn" placeholder="name" style="flex:1"><button class="btn" id="pAdd">add</button></div></div></div>
-  <div class="win"><div class="bar"><h2>home.cfg</h2><i></i><i></i></div><div class="body">
-  <label class="f"><span>home (shown dark on the map, not counted)</span><input type="text" id="homeIn" list="cl" value="${esc(S.set.home?cname(S.set.home):'')}" placeholder="e.g. Guernsey"></label><button class="btn" id="homeSave">save</button></div></div>
   <div class="win"><div class="bar"><h2>backup</h2><i></i><i></i></div><div class="body">
   <p style="margin-top:0">Everything is stored only on this phone, tickets and photos included. Save a backup file now and then (to Files or Google Drive): clearing Chrome's data or changing phones would wipe the app.</p>
   <p class="muted">${days==null?'no backup made yet':days===0?'last backup today':'last backup '+plural(days,'day')+' ago'}</p>
@@ -460,7 +459,7 @@ function viewFile(id,title,extra=''){const b=BLOBS.get(id);if(!b)return;
   $('#viewT').textContent=title||'';$('#viewB').innerHTML=`<img src="${b.url}" alt="">${extra}`;$('#view').showModal()}
 
 /* ---------- events ---------- */
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-add],[data-edit],[data-additem],[data-item],[data-open],[data-pic],[data-deltrip],[data-happen],[data-bef],[data-unbef],[data-delp],[data-cover],[data-delpic],#befAdd,#pAdd,#homeSave,#saveBk');
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-add],[data-edit],[data-additem],[data-item],[data-open],[data-pic],[data-deltrip],[data-happen],[data-bef],[data-unbef],[data-delp],[data-cover],[data-delpic],#befAdd,#pAdd,#saveBk');
   if(!b){if(e.target.closest('#map'))showPop(cellAt(e));return}
   const d=b.dataset,cur=()=>S.trips[location.hash.split('/')[1]];
   if(d.add)tripForm(null,d.add);
@@ -475,11 +474,11 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-add]
     const ids=[...(t.photos||[]).map(p=>p.id),...allFiles(t).map(f=>f.id)];if(t.cover)ids.push(t.cover);for(const id of new Set(ids))await DB.delBlob(id);
     const back=navFor(t.id);delete S.trips[t.id];await DB.del('trip/'+t.id);location.hash=back}
   else if(d.happen)tripForm(S.trips[d.happen],'trip');
-  else if(d.bef||d.unbef){const c=d.bef||d.unbef;const s=new Set(S.set.before||[]);s.has(c)?s.delete(c):s.add(c);S.set.before=[...s];await saveSet();const keep=d.bef;route();if(keep)showPop(keep)}
-  else if(b.id==='befAdd'){const c=byName($('#befIn').value);if(!c){$('#befIn').value='';$('#befIn').placeholder='not found, try again';return}S.set.before=[...new Set([...(S.set.before||[]),c])];await saveSet();route();$('#map').closest('.win').querySelector('details').open=true}
+  else if(d.bef||d.unbef){const c=d.bef||d.unbef;const s=new Set(S.set.before||[]);S.set.yrs=S.set.yrs||{};
+    if(s.has(c)){s.delete(c);delete S.set.yrs[c]}else{s.add(c);const y=($('#popY')||{}).value||'';if(/^\d{4}$/.test(y.trim()))S.set.yrs[c]=y.trim()}S.set.before=[...s];await saveSet();const keep=d.bef;route();if(keep)showPop(keep)}
+  else if(b.id==='befAdd'){const c=byName($('#befIn').value);if(!c){$('#befIn').value='';$('#befIn').placeholder='not found, try again';return}S.set.before=[...new Set([...(S.set.before||[]),c])];const y=$('#befY').value.trim();S.set.yrs=S.set.yrs||{};if(/^\d{4}$/.test(y))S.set.yrs[c]=y;await saveSet();route();$('#map').closest('.win').querySelector('details').open=true}
   else if(d.delp){const p=person(d.delp);if(!await ask(`Remove ${p.name}? They'll be taken off their trips.`))return;S.people=S.people.filter(x=>x.id!==p.id);await savePeople();for(const t of Object.values(S.trips))if((t.who||[]).includes(p.id)){t.who=t.who.filter(x=>x!==p.id);await saveTrip(t)}route()}
   else if(b.id==='pAdd'){const n=$('#pIn').value.trim();if(!n)return;S.people.push({id:uid(),name:n,c:PCOL[S.people.length%PCOL.length]});await savePeople();route()}
-  else if(b.id==='homeSave'){S.set.home=byName($('#homeIn').value);await saveSet();b.textContent=S.set.home?'saved':'cleared'}
   else if(b.id==='saveBk')saveBackup()});
 document.addEventListener('click',async e=>{if(!e.target.closest('#sample'))return;
   const ad=(n)=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
