@@ -6,7 +6,7 @@
 <title>Travel log</title>
 <meta name="claude:search" content="A pixel-style travel planner with upcoming, potential and past trips. Add who is coming and when, build an itinerary timeline of flights, stays and activities that greys out as it passes, and keep tickets and photos. Past trips fill in a pixel world map of countries visited.">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#e0218a">
+<meta name="theme-color" content="#0a7f7a">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="color-scheme" content="light">
@@ -15,8 +15,8 @@
 <style>
 :root{color-scheme:light;
 --bg:#a3ece6;--bg2:#86dcd5;
---panel:#fff8fb;--ink:#2b0a1e;--soft:#6e4a63;
---pink:#e0218a;--hot:#ff69b4;--line:#2b0a1e;--aqua:#3cc8bd;--sea:#d9f6f3;
+--panel:#f7fffe;--ink:#0c2a2c;--soft:#46686a;
+--pink:#0a7f7a;--hot:#2fb5ad;--line:#0c2a2c;--aqua:#ceacf7;--sea:#d9f6f3;
 --m1:#fda296;--m2:#f6a0c1;--m3:#ceacf7;--m4:#86c3ff;--m5:#7ad4a5;
 }
 *{box-sizing:border-box;min-width:0}
@@ -116,7 +116,7 @@ label.f>span{display:block;font-size:13px;color:var(--soft);margin-bottom:3px}
 label.btn input{display:none}
 /* dialogs */
 dialog{border:1px solid var(--line);box-shadow:4px 4px 0 var(--line);padding:0;background:var(--panel);color:var(--ink);width:min(640px,100vw - 16px);max-height:calc(100vh - 24px)}
-dialog::backdrop{background:rgba(43,10,30,.45)}
+dialog::backdrop{background:rgba(12,42,44,.45)}
 dialog .body{overflow:auto;max-height:calc(100vh - 90px)}
 dialog.view{width:100vw;height:100vh;max-width:none;max-height:none;margin:0;border:0;box-shadow:none;background:#fff}
 dialog.view .body{height:calc(100vh - 44px);max-height:none;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;padding:10px}
@@ -132,7 +132,7 @@ dialog.view img{max-width:100%;max-height:calc(100vh - 140px);object-fit:contain
 .map path{fill:#fff;stroke:none}
 .map path.been{fill:var(--pink)}
 .map path.booked{fill:var(--aqua)}
-.map path.home{fill:#7d2933}
+.map path.home{fill:var(--ink)}
 .map path.sel{fill:var(--hot);stroke:var(--line);stroke-width:.3}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0;font-size:13px;color:var(--soft)}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:14px;height:14px;border:1px solid var(--line);display:inline-block}
 .pop{border:1px solid var(--line);background:#fff;padding:8px 10px;margin-top:8px}
@@ -293,7 +293,7 @@ function pastPage(){const v=visited(),past=Object.values(S.trips).filter(t=>phas
   const pct=Math.round(v.size/195*100);
   let html=`<div class="stats"><div class="stat"><b>${v.size}</b><span>countries</span></div><div class="stat"><b>${pct}%</b><span>of the world</span></div><div class="stat"><b>${past.length}</b><span>trips logged</span></div></div>
   <div class="win"><div class="bar"><h2>world.map</h2><i></i><i></i></div><div class="body">${mapSVG()}
-  <div class="legend"><span><i style="background:var(--pink)"></i>been</span><span><i style="background:var(--aqua)"></i>booked</span>${S.set.home?'<span><i style="background:#7d2933"></i>home</span>':''}<span>tap a country</span></div>
+  <div class="legend"><span><i style="background:var(--pink)"></i>been</span><span><i style="background:var(--aqua)"></i>booked</span>${S.set.home?'<span><i style="background:var(--ink)"></i>home</span>':''}<span>tap a country</span></div>
   <div id="pop" class="pop" hidden></div>
   <details style="margin-top:12px"><summary class="muted">countries from before this app</summary><div style="margin-top:10px">
     <div class="row"><input type="text" id="befIn" list="cl" placeholder="type a country" style="flex:1"><button class="btn" id="befAdd">add</button></div>
@@ -371,7 +371,7 @@ function morePage(){const days=S.set.lastBackup?dayDiff(S.set.lastBackup.slice(0
   ${S.people.length?`<div class="files">${S.people.map(p=>`<div class="file" style="grid-template-columns:auto 1fr auto"><span class="av" style="--c:${p.c}">${esc(p.name)}</span><span class="muted">${plural(Object.values(S.trips).filter(t=>(t.who||[]).includes(p.id)).length,'trip')}</span><button class="btn sm" data-delp="${p.id}">remove</button></div>`).join('')}</div>`:''}
   <div class="row" style="margin-top:10px"><input type="text" id="pIn" placeholder="name" style="flex:1"><button class="btn" id="pAdd">add</button></div></div></div>
   <div class="win"><div class="bar"><h2>home.cfg</h2><i></i><i></i></div><div class="body">
-  <label class="f"><span>home (shown in dark red on the map, not counted)</span><input type="text" id="homeIn" list="cl" value="${esc(S.set.home?cname(S.set.home):'')}" placeholder="e.g. Guernsey"></label><button class="btn" id="homeSave">save</button></div></div>
+  <label class="f"><span>home (shown dark on the map, not counted)</span><input type="text" id="homeIn" list="cl" value="${esc(S.set.home?cname(S.set.home):'')}" placeholder="e.g. Guernsey"></label><button class="btn" id="homeSave">save</button></div></div>
   <div class="win"><div class="bar"><h2>backup</h2><i></i><i></i></div><div class="body">
   <p style="margin-top:0">Everything is stored only on this phone, tickets and photos included. Save a backup file now and then (to Files or Google Drive): clearing Chrome's data or changing phones would wipe the app.</p>
   <p class="muted">${days==null?'no backup made yet':days===0?'last backup today':'last backup '+plural(days,'day')+' ago'}</p>
