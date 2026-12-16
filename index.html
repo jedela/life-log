@@ -647,9 +647,9 @@ const saveDay=(k,delay)=>save('days/'+k,{...D(k),k,updated:Date.now()},delay);
 const toggle=(arr,v)=>arr.includes(v)?arr.filter(x=>x!==v):[...arr,v];
 const chips=(list,sel,attr,em)=>list.map(v=>`<button class="chip" data-${attr}="${esc(v)}" aria-pressed="${sel.includes(v)}">${em?(em[v]||'✨')+' ':''}${esc(v)}</button>`).join('');
 function sface(n){
-  const m=n>=4?['x.....x','.x...x.','..xxx..']:n<=2?['..xxx..','.x...x.','x.....x']:['.......','xxxxxxx','.......'];
-  const g=['.x...x.','.x...x.','.......','.......',...m];let r='';
-  g.forEach((row,y)=>[...row].forEach((c,x)=>{if(c==='x')r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`}));
+  const m=n>=5?['xxxxxxx','.xxxxx.','..xxx..']:n>=4?['x.....x','.x...x.','..xxx..']:n<=2?['..xxx..','.x...x.','x.....x']:['.......','xxxxxxx','.......'];
+  const g=['.x...x.','.x...x.',n===1?'.t.....':'.......',n===1?'.t.....':'.......',...m];let r='';
+  g.forEach((row,y)=>[...row].forEach((c,x)=>{if(c==='x')r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`;if(c==='t')r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="#1f6fe0"/>`}));
   return`<svg viewBox="0 0 7 7" shape-rendering="crispEdges" fill="#2b0a1e" aria-hidden="true">${r}</svg>`}
 function face(n){
   const g=['..xxxxxx..','.xffffffx.','xffffffffx','xffffffffx','xffffffffx','xffffffffx','xffffffffx','xffffffffx','.xffffffx.','..xxxxxx..'];
