@@ -140,7 +140,7 @@ svg text{font-family:"Space Mono",monospace}
 .sess img{width:64px;height:64px;object-fit:cover;border:1px solid var(--line)}
 .grp{font-family:VT323,monospace;font-size:22px;color:var(--soft);margin:14px 0 6px}
 .proj details{margin-top:8px}
-.hofw{margin-top:18px}.hofy{font-family:var(--disp,inherit);font-size:24px;color:var(--pink);margin:14px 0 8px}
+.hofw{margin-top:0}#v-projects .grid[data-pp=on]{grid-template-columns:1fr}.hofy{font-family:var(--disp,inherit);font-size:24px;color:var(--pink);margin:14px 0 8px}
 .hofg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px;align-items:start}
 .hoft{all:unset;cursor:pointer;display:grid;gap:4px;border:1px solid var(--line);box-shadow:2px 2px 0 var(--line);background:var(--panel);padding:8px}
 .hoft[aria-expanded=true]{outline:2px solid var(--pink)}
@@ -151,6 +151,13 @@ svg text{font-family:"Space Mono",monospace}
 .pphotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:6px;margin-bottom:6px}.pphotos figure{margin:0}.pphotos img{width:100%;aspect-ratio:1/1;object-fit:cover;border:1px solid var(--line);display:block}.pphotos figcaption{font-size:11px;color:var(--soft)}
 .pnotes{width:100%;min-height:120px;font-size:15px}
 .shop{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px dashed var(--soft)}.shop label{flex:1;display:flex;gap:8px;align-items:center;min-height:36px}.shop.done span{text-decoration:line-through;color:var(--soft)}
+#projPad{position:fixed;inset:0;z-index:60;background:var(--panel);display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 0 0}
+#projPad .dpbar{padding:0 14px 8px;border-bottom:1px solid var(--line)}#ppBody{flex:1;overflow-y:auto;padding:12px 14px max(24px,env(safe-area-inset-bottom))}
+#ppBody .proj{border:0;box-shadow:none;padding:0;background:none}#ppBody .proj .top{grid-template-columns:1fr}#ppBody .cover{width:100%;aspect-ratio:auto;min-height:160px}#ppBody .cover img{height:auto;max-height:60vh;object-fit:contain}
+.prows{display:grid;gap:8px;margin-bottom:12px}.prow{all:unset;cursor:pointer;display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);box-shadow:2px 2px 0 var(--line);background:var(--panel);padding:6px 10px 6px 6px}
+.prow .ph{width:56px;height:56px;border:1px solid var(--line);background:var(--bg2);display:flex;align-items:center;justify-content:center;overflow:hidden}.prow img{width:100%;height:100%;object-fit:cover}.prow .pix{width:70%}
+.prow b{display:block;font-size:16px;line-height:1.2}.prow span{font-size:12px;color:var(--soft)}.prow i{font-style:normal;font-size:22px;color:var(--pink)}
+.psub{margin:12px 0 4px;font-size:14px}.psub .muted{font-weight:normal;font-size:12px}.swalt{display:grid;gap:2px;font-size:13px;margin-top:8px}.swalt textarea{min-height:70px}.proj form.slf{display:flex;flex-wrap:nowrap;gap:6px;margin-top:6px;align-items:stretch}.slf input{min-width:0;font-size:14px;padding:6px 8px;min-height:38px}.slf .btn{flex:none;min-height:38px;padding:0 12px}
 .hofx{grid-column:1/-1}#prList .hoft .ph.px{aspect-ratio:5/2}.hofx .proj .top{grid-template-columns:1fr}.hofx .cover{width:100%;aspect-ratio:auto;min-height:160px}.hofx .cover img{height:auto;max-height:80vh;object-fit:contain}.hofx .proj{margin-bottom:8px;box-shadow:2px 2px 0 var(--pink);border-color:var(--pink)}
 .proj summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-size:14px;text-decoration:underline}
 .proj form{display:grid;gap:8px;margin-top:6px}
@@ -430,7 +437,8 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 </section>
 
 <section id="v-projects" hidden>
-  <div class="grid">
+  <div class="seg" id="pTabs" role="tablist" style="margin-bottom:12px"><button role="tab" data-pt="on">ongoing</button><button role="tab" data-pt="hof">hall of fame</button></div>
+  <div class="grid" data-pp="on">
   <div class="win"><div class="bar"><h2>projects.exe</h2><i></i><i></i></div>
   <div class="body">
     <form id="prForm" class="row"><input type="text" id="prName" placeholder="new project, e.g. granny square blanket" aria-label="New project name" required style="flex:1 1 100%">
@@ -439,7 +447,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
       <button class="btn pri">add</button></form>
     <div id="prList" style="margin-top:12px"></div>
   </div></div>
-  <div>
+  <div hidden>
   <div class="win"><div class="bar"><h2>last 30 days</h2><i></i><i></i></div>
   <div class="body" id="prChart"></div></div>
   <div class="win" hidden><div class="bar"><h2>loose threads</h2><i></i><i></i></div>
@@ -447,7 +455,8 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
   <details id="thArchW" hidden style="margin-top:10px"><summary class="btn" style="display:inline-flex;align-items:center;cursor:pointer" id="thArchS"></summary><div id="thArch"></div></details></div></div>
   </div>
   </div>
-  <div class="win hofw"><div class="bar"><h2>hall_of_fame.exe</h2><i></i><i></i></div>
+  <div id="projPad" hidden><div class="dpbar"><button class="btn" data-hof="">‹ projects</button><span id="ppTitle"></span></div><div id="ppBody"></div></div>
+  <div class="win hofw" data-pp="hof"><div class="bar"><h2>hall_of_fame.exe</h2><i></i><i></i></div>
   <div class="body"><div id="hofSum" class="muted"></div><div id="hof"></div><div id="hofOpen"></div></div></div>
 </section>
 
@@ -1098,6 +1107,11 @@ const ago=d=>{if(!d)return'';const n=diffDays(d,today());return n===0?'last sess
 const took=p=>{if(!p.start||!p.end)return'';const n=diffDays(p.start,p.end)+1;return n<14?`took ${n} ${n===1?'day':'days'}`:n<70?`took ${Math.round(n/7)} weeks`:`took ${Math.round(n/30.4)} months`};
 const fd=(d,y)=>pd(d).toLocaleDateString('en-GB',y?{day:'numeric',month:'short',year:'numeric'}:{day:'numeric',month:'short'});
 const opts=(list,sel)=>list.map(x=>`<option${x===sel?' selected':''}>${esc(x)}</option>`).join('');
+const LIST=(p,k)=>k==='shop'?(p.shop=p.shop||[]):((p.sew=p.sew||{})[k]=p.sew[k]||[]);
+const toGet=p=>(p.shop||[]).filter(x=>!x.done).length+(p.medium==='sewing'?[...(p.sew?.fabric||[]),...(p.sew?.notions||[])].filter(x=>!x.done).length:0);
+function chkList(p,k,what){const L=(k==='shop'?p.shop:p.sew?.[k])||[],amt=k==='fabric';
+  return L.slice().sort((a,b)=>a.done-b.done).map(x=>`<div class="shop${x.done?' done':''}"><label><input type="checkbox" aria-label="${what}" data-slck="${k}:${esc(x.id)}"${x.done?' checked':''}> <span>${esc(x.t)}${x.amt?` <i class="muted">· ${esc(x.amt)}</i>`:''}</span></label><button class="x" data-slrm="${k}:${esc(x.id)}" aria-label="Remove">×</button></div>`).join('')+
+  `<form data-sl="${k}" class="row slf"><input type="text" name="t" placeholder="${k==='shop'?'add something to buy':k==='fabric'?'fabric, e.g. cotton lawn':'e.g. 22cm zip, 6 buttons'}" aria-label="Add ${k}" style="flex:2 1 0">${amt?'<input type="text" name="a" placeholder="amount" aria-label="Amount" style="flex:1 1 0">':''}<button class="btn">add</button></form>`}
 function projCard(p){
   const ss=(p.sessions||[]).slice().sort((a,b)=>a.d<b.d?1:-1),m=today().slice(0,7),mm=ss.filter(x=>x.d.slice(0,7)===m).reduce((a,x)=>a+(x.mins||0),0),tot=ss.reduce((a,x)=>a+(x.mins||0),0),st=stOf(p);
   const cov=p.cover||ss.find(x=>x.photo)?.photo;
@@ -1116,9 +1130,14 @@ function projCard(p){
   ${ss.length?`<div class="plog">${ss.map(x=>`<div class="sess">${x.photo?`<img src="${blobURL(x.photo)}" alt="Progress photo">`:''}<div><b>${esc(fd(x.d))}${x.mins?' · '+esc(fmtMins(x.mins)):''}</b>${x.note?'\n'+esc(x.note):''}</div><button class="x" data-srm="${esc(x.id)}" aria-label="Remove session">×</button></div>`).join('')}</div>`:'<p class="muted" style="font-size:13px">No sessions logged.</p>'}
   <h4 class="psec">notes</h4>
   <textarea data-pf="notes" class="pnotes" placeholder="pattern, yarn weight, ideas, links…" aria-label="Notes">${esc(p.notes||'')}</textarea>
-  <h4 class="psec">shopping list</h4>
-  ${(p.shop||[]).slice().sort((a,b)=>a.done-b.done).map(x=>`<div class="shop${x.done?' done':''}"><label><input type="checkbox" data-shopck="${esc(x.id)}"${x.done?' checked':''}> <span>${esc(x.t)}</span></label><button class="x" data-shoprm="${esc(x.id)}" aria-label="Remove">×</button></div>`).join('')}
-  <form data-shop class="row" style="display:flex;margin-top:6px"><input type="text" placeholder="add something to buy" aria-label="Add to shopping list" style="flex:1"><button class="btn">add</button></form>
+  ${p.medium==='sewing'?`<h4 class="psec">sewing details</h4>
+  <div class="edit-grid"><label>pattern<input type="text" data-sw="pattern" value="${esc(p.sew?.pattern||'')}" placeholder="e.g. Closet Core Cielo"></label>
+  <label>size<input type="text" data-sw="size" value="${esc(p.sew?.size||'')}" placeholder="e.g. 14, graded to 16 hip"></label>
+  <label>cost (£, optional)<input type="number" inputmode="decimal" step="0.01" min="0" data-sw="cost" value="${esc(p.sew?.cost??'')}"></label></div>
+  <label class="swalt">alterations<textarea data-sw="alt" placeholder="e.g. lengthened bodice 2cm, swayback adjustment">${esc(p.sew?.alt||'')}</textarea></label>
+  <h5 class="psub">fabric <span class="muted">tick what you have</span></h5>${chkList(p,'fabric','have')}
+  <h5 class="psub">notions <span class="muted">tick what you have</span></h5>${chkList(p,'notions','have')}`:''}
+  <h4 class="psec">shopping list</h4>${chkList(p,'shop','bought')}
   <details><summary>edit details</summary><div class="edit-grid">
     <label>name<input type="text" data-pf="name" value="${esc(p.name)}"></label>
     <label>medium<select data-pf="medium"><option value="">(none)</option>${opts([...new Set([...MEDS,p.medium].filter(Boolean))],p.medium)}</select></label>
@@ -1177,11 +1196,12 @@ $('#tsForm').addEventListener('submit',async e=>{e.preventDefault();if(!ready)re
 let hofK=null;
 const PIX={"paint": "....dddddd....ddwwwwwwd..dwwwwwwwwwddwppwwbbwwwddwppwwbbwyyddwwwwwwwwyyddwggwdddwwwddwggd...dwwd.dwwd...dvvd.dwwwdddwvvd..ddwwwwwwd.....dddddd..", "yarn": "....dddd......ddpllpdd...dpllpplppd..dlppllppllddpplppllpppddplppllpplpddlppllpplppddpllppllppd..dpplpplppd..ddpplpppdd...dddddddd..............", "hoop": "....dddd......ddssssdd...dsswwwwssd..dswwppwwsd.dswwpyypwwsddswwwppwwwsddswwwgwwwwsddswwwggwwwsd.dswwwgwwsd..dsswwwwssd...ddssssdd......dddd....", "spool": ".dddddddddd..dssssssssd...dddddddd....dpplpppd....dpppplpd....dplppppd....dppplppd....dpppppld....dddddddd...dssssssssd..dddddddddd.............", "pencil": "........ddd........dlvvd......dpvvvd.....dpppvd.....dpppvd.....dpppvd.....dpppvd.....dsppvd......dsssd......dddsd.......ddd.....................", "trophy": "..dddddddd..ddyyyyyyyydddydyyyywydyddydyyyywydyd.ddyyyyyydd...dyyyyyyd.....ddyydd........dd.........dyyd.......dddddd......dppppd......dddddd..."},PIXC={"d": "#3a0d24", "w": "#fff6fa", "p": "#e0218a", "l": "#fda4c8", "b": "#86c3ff", "y": "#ffd35c", "g": "#7ad4a5", "v": "#ceacf7", "s": "#d9a87a"};
 const pixArt=m=>{const a=PIX[{'oil painting':'paint','crochet':'yarn','knitting':'yarn','embroidery':'hoop','sewing':'spool','coloured pencil drawing':'pencil'}[m]||'trophy'],g={};[...a].forEach((c,i)=>{if(PIXC[c])(g[c]=g[c]||[]).push(`M${i%12} ${(i/12|0)}h1v1h-1z`)});return`<svg class="pix" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">${Object.entries(g).map(([c,d])=>`<path fill="${PIXC[c]}" d="${d.join('')}"/>`).join('')}</svg>`};
-function projTile(p){if(p.k===hofK)return`<div class="hofx">${projCard(p)}<button class="btn" data-hof="${esc(p.k)}">close</button></div>`;
+function projTile(p,small){
   const cov=p.cover||(p.sessions||[]).slice().sort((a,b)=>a.d<b.d?1:-1).find(x=>x.photo)?.photo,st=stOf(p),lw=lastWorked(p);
   const sub=st==='completed'?(p.end?'finished '+fd(p.end,true):''):[p.medium,lw?ago(lw):''].filter(Boolean).join(' · ');
-  const open=(p.shop||[]).filter(x=>!x.done).length;
-  return`<button class="hoft" data-hof="${esc(p.k)}" aria-expanded="false"><div class="ph${cov?'':' px'}">${cov?`<img src="${blobURL(cov)}" alt="">`:pixArt(p.medium)}</div><b>${esc(p.name)}</b><span>${esc(sub)}${open?` · ${open} to buy`:''}</span></button>`}
+  const open=toGet(p);
+  if(small)return`<button class="prow" data-hof="${esc(p.k)}"><div class="ph${cov?'':' px'}">${cov?`<img src="${blobURL(cov)}" alt="">`:pixArt(p.medium)}</div><div><b>${esc(p.name)}</b><span>${esc(sub)}${open?` · ${open} to get`:''}</span></div><i aria-hidden="true">›</i></button>`;
+  return`<button class="hoft" data-hof="${esc(p.k)}" aria-expanded="false"><div class="ph${cov?'':' px'}">${cov?`<img src="${blobURL(cov)}" alt="">`:pixArt(p.medium)}</div><b>${esc(p.name)}</b><span>${esc(sub)}${open?` · ${open} to get`:''}</span></button>`}
 function renderHof(done){
   done=done.slice().sort((a,b)=>(b.end||b.start||'')>(a.end||a.start||'')?1:-1);
   const yr=today().slice(0,4),thisY=done.filter(p=>(p.end||'').startsWith(yr)).length;
@@ -1190,13 +1210,19 @@ function renderHof(done){
   const tile=projTile;
   $('#hof').innerHTML=done.length?mo.map(y=>`<div class="hofy">${esc(y)} <span class="muted" style="font-size:16px">(${by[y].length})</span></div><div class="hofg">${by[y].map(tile).join('')}</div>`).join(''):'<div class="empty">Projects you mark completed go up here. Add past ones with the state set to completed and their dates.</div>';
 }
+let pTab='on';
+$('#pTabs').addEventListener('click',e=>{const b=e.target.closest('[data-pt]');if(!b)return;pTab=b.dataset.pt;renderProjects()});
+function renderPad(){const o=hofK&&S.projects[hofK],pad=$('#projPad');if(!o){if(!pad.hidden){pad.hidden=true;document.body.style.overflow=''}return}
+  const st=pad.hidden?0:$('#ppBody').scrollTop;$('#ppBody').innerHTML=projCard(o);$('#ppTitle').textContent=stOf(o);if(pad.hidden){pad.hidden=false;document.body.style.overflow='hidden';$('#ppBody').scrollTop=0}else $('#ppBody').scrollTop=st}
+window.addEventListener('popstate',()=>{if(hofK){hofK=null;renderPad()}});
 function renderProjects(){
   if(!$('#prMed').options.length){$('#prMed').innerHTML='<option value="">medium…</option>'+opts(MEDS,'');$('#prSt').innerHTML=opts(ST,'idea')}
   renderThList();
   const ps=Object.values(S.projects),sortL=(a,b)=>(lastWorked(b)||b.start||'')>(lastWorked(a)||a.start||'')?1:-1;
   const groups=['in progress','planned','idea'].map(g=>[g,ps.filter(p=>stOf(p)===g).sort(sortL)]).filter(([,l])=>l.length),done=ps.filter(p=>stOf(p)==='completed').sort(sortL);
-  $('#prList').innerHTML=groups.length?groups.map(([g,l])=>`<div class="grp">${esc(g)} (${l.length})</div><div class="hofg">${l.map(projTile).join('')}</div>`).join(''):'<div class="empty">Add the projects you have on the go, then log each time you work on one.</div>';
-  renderHof(done);
+  $('#prList').innerHTML=groups.length?groups.map(([g,l])=>`<div class="grp">${esc(g)} (${l.length})</div><div class="prows">${l.map(p=>projTile(p,1)).join('')}</div>`).join(''):'<div class="empty">Add the projects you have on the go, then log each time you work on one.</div>';
+  renderHof(done);renderPad();
+  document.querySelectorAll('#pTabs [data-pt]').forEach(b=>b.setAttribute('aria-selected',b.dataset.pt===pTab));document.querySelectorAll('#v-projects [data-pp]').forEach(x=>x.hidden=x.dataset.pp!==pTab);
   const since=addDays(today(),-29),rows=ps.map(p=>{const ss=(p.sessions||[]).filter(x=>x.d>=since);return[p.name,ss.reduce((a,x)=>a+(x.mins||0),0),ss.length]}).filter(r=>r[2]);
   const anyMins=rows.some(r=>r[1]);rows.sort((a,b)=>(anyMins?b[1]-a[1]:b[2]-a[2]));
   const bm={};ps.forEach(p=>{const k=p.medium||'no medium';bm[k]=(bm[k]||0)+(p.sessions||[]).filter(x=>x.d>=since).reduce((a,x)=>a+(anyMins?(x.mins||0):1),0)});
@@ -1206,7 +1232,7 @@ function renderProjects(){
 const saveProj=p=>{S.projects[p.k]=p;save('projects/'+p.k,p,0)};
 $('#prForm').addEventListener('submit',e=>{e.preventDefault();if(!ready)return;const n=$('#prName').value.trim();if(!n)return;
   const k='p'+Date.now().toString(36),st=$('#prSt').value,sd=$('#prS').value,ed=$('#prE').value;const np={k,name:n,medium:$('#prMed').value,status:st,start:st==='in progress'||st==='completed'?(sd||(st==='in progress'?today():'')):'',created:today(),sessions:[]};
-  if(st==='completed')np.end=ed||today();if(st==='completed')hofK=k;saveProj(np);
+  if(st==='completed')np.end=ed||today();if(st==='completed')pTab='hof';saveProj(np);
   e.target.reset();$('#prSt').value='idea';prDates();renderProjects()});
 const prDates=()=>{const st=$('#prSt').value;$('#prSW').hidden=!(st==='in progress'||st==='completed');$('#prEW').hidden=st!=='completed'};
 $('#prSt').addEventListener('change',prDates);
@@ -1221,11 +1247,13 @@ prRoot.addEventListener('change',async e=>{const el=e.target,c=el.closest('.proj
     if(f==='status'){if(v==='completed'&&!p.end)p.end=today();if(v!=='completed')delete p.end;if(v==='in progress'&&!p.start)p.start=today()}
     saveProj(p);if(f!=='name'&&f!=='notes')renderProjects()}
   else if(el.matches('[data-pcov]')&&el.files[0]&&assets){try{p.cover=(await assets.upload(await shrink(el.files[0]))).id;saveProj(p);renderProjects()}catch(err){banner('Picture not saved: '+(err&&err.message||err))}}});
-prRoot.addEventListener('click',e=>{const t=e.target.closest('[data-hof]');if(!t)return;hofK=hofK===t.dataset.hof?null:t.dataset.hof;renderProjects();const x=hofK&&$('.hofx');if(x)x.scrollIntoView({behavior:'smooth',block:'start'})});
-prRoot.addEventListener('submit',e=>{const f=e.target.closest('form[data-shop]');if(!f)return;e.preventDefault();if(!ready)return;const p=S.projects[f.closest('.proj').dataset.p],i=f.querySelector('input'),t=i.value.trim();if(!p||!t)return;
-  p.shop=[...(p.shop||[]),{id:'b'+Date.now().toString(36),t,done:false}];saveProj(p);renderProjects();const n=$(`.proj[data-p="${p.k}"] form[data-shop] input`);if(n)n.focus()});
-prRoot.addEventListener('change',e=>{const el=e.target;if(!el.matches('[data-shopck]')||!ready)return;const p=S.projects[el.closest('.proj').dataset.p];const x=(p.shop||[]).find(x=>x.id===el.dataset.shopck);if(!x)return;x.done=el.checked;saveProj(p);renderProjects()});
-prRoot.addEventListener('click',e=>{const b=e.target.closest('[data-shoprm]');if(!b||!ready)return;const p=S.projects[b.closest('.proj').dataset.p];p.shop=(p.shop||[]).filter(x=>x.id!==b.dataset.shoprm);saveProj(p);renderProjects()});
+prRoot.addEventListener('click',e=>{const t=e.target.closest('[data-hof]');if(!t)return;const k=t.dataset.hof;if(!k){if(history.state&&history.state.pp)history.back();else{hofK=null;renderPad()}return}hofK=k;history.pushState({pp:1},'');renderPad()});
+prRoot.addEventListener('submit',e=>{const f=e.target.closest('form[data-sl]');if(!f)return;e.preventDefault();if(!ready)return;const p=S.projects[f.closest('.proj').dataset.p],k=f.dataset.sl,t=f.t.value.trim();if(!p||!t)return;
+  const x={id:'b'+Date.now().toString(36),t,done:false};if(f.a&&f.a.value.trim())x.amt=f.a.value.trim();LIST(p,k).push(x);saveProj(p);renderProjects();const n=$(`#projPad form[data-sl="${k}"] input`);if(n)n.focus()});
+prRoot.addEventListener('change',e=>{const el=e.target;if(!ready)return;const c=el.closest('.proj');if(!c)return;const p=S.projects[c.dataset.p];if(!p)return;
+  if(el.matches('[data-slck]')){const[k,id]=el.dataset.slck.split(':');const x=LIST(p,k).find(x=>x.id===id);if(!x)return;x.done=el.checked;saveProj(p);renderProjects()}
+  else if(el.matches('[data-sw]')){p.sew=p.sew||{};const f=el.dataset.sw;if(f==='cost'){const v=parseFloat(el.value);if(isNaN(v))delete p.sew.cost;else p.sew.cost=Math.round(v*100)/100}else p.sew[f]=el.value;saveProj(p)}});
+prRoot.addEventListener('click',e=>{const b=e.target.closest('[data-slrm]');if(!b||!ready)return;const p=S.projects[b.closest('.proj').dataset.p],[k,id]=b.dataset.slrm.split(':');const L=LIST(p,k);L.splice(L.findIndex(x=>x.id===id),1);saveProj(p);renderProjects()});
 prRoot.addEventListener('focusout',e=>{if(e.target.matches('[data-pf=name]'))renderProjects()});
 prRoot.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!ready)return;const c=b.closest('.proj');if(!c)return;const p=S.projects[c.dataset.p];if(!p)return;
   if(b.dataset.srm!=null){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='delete?';b.style.minWidth='70px';return}
