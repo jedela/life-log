@@ -952,7 +952,7 @@ function cycLine(c,t){
   const bar=ds.map(([k,ph],i)=>`<i style="background:${PHC[ph]}"${i===0?' class="now"':''} title="${fmt(k)} · ${ph}">${ph==='ovulation'&&ds[i-1]?.[1]==='ovulation'&&ds[i+1]?.[1]==='ovulation'?`<b class="egg">${EGG}</b>`:''}</i>`).join('');
   const wk=[0,7,14,21,28,35].map(i=>`<span style="left:${i/N*100}%">${i?fmt(ds[i][0]):'today'}</span>`).join('');
   return`<h3>Coming up</h3><div class="cline">${bar}</div><div class="cticks">${wk}</div>`+
-    `<div class="cnext">${up.map(([k,ph])=>`<span><i style="background:${PHC[ph]}"></i>${ph==='ovulation'?`<b class="egg2">${EGG}</b>`:''}${ph} <b>${fmt(k)}</b></span>`).join('')}</div>`}
+    `<div class="cnext" hidden>${up.map(([k,ph])=>`<span><i style="background:${PHC[ph]}"></i>${ph==='ovulation'?`<b class="egg2">${EGG}</b>`:''}${ph} <b>${fmt(k)}</b></span>`).join('')}</div>`}
 function renderCycleForm(){
   const c=cycle(),p=phaseOf(day,c),open=pers().find(x=>!x.e&&x.s<=day),label=day===today()?'today':'on '+pd(day).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
   $('#cycNow').innerHTML=p?`<div class="big">day ${p.n}</div><p style="margin-top:0"><b>${esc(p.ph)}</b> phase${day===today()?`. Next period expected around <b>${esc(pd(p.nx).toLocaleDateString('en-GB',{day:'numeric',month:'short'}))}</b>`:''}.</p>`:'<p style="margin-top:0">Add your last period start below and this shows your cycle day and phase.</p>';
