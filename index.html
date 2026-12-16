@@ -322,13 +322,16 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 
   <div class="win" data-form="health" hidden><div class="bar"><h2>health.sys</h2><i></i><i></i></div>
   <div class="body">
-    <h3 style="margin-top:0">Anything going on today?</h3>
+    <ul class="logged" id="hLog" style="margin:0 0 10px"></ul>
+    <h3 style="margin-top:0" id="hHead">Log a symptom</h3>
+    <label class="muted" style="display:flex;gap:8px;align-items:center;margin-bottom:8px">time <input type="time" id="hT" style="width:auto"></label>
     <div class="row" id="syms"></div>
     <form class="row" id="symForm" style="margin-top:8px"><input type="text" id="symNew" placeholder="add another symptom" aria-label="Add a symptom"><button class="btn">add</button></form>
-    <h3>How bad overall?</h3>
+    <h3>How bad?</h3>
     <div class="moods" id="hSev"></div>
     <h3>Notes</h3>
-    <textarea id="hNote" aria-label="Health notes" placeholder="e.g. took an antihistamine at 9"></textarea>
+    <textarea id="hNote" aria-label="Note" placeholder="note, optional. e.g. after a big dinner"></textarea>
+    <div class="row" style="margin-top:8px;justify-content:space-between"><span class="muted" id="hMsg"></span><button class="btn pri" id="hGo">save</button></div>
   </div></div>
 
   <div class="win" data-form="proj" hidden><div class="bar"><h2>creative_session.log</h2><i></i><i></i></div>
@@ -625,7 +628,18 @@ function face(n){
   F.d.forEach(([x,y])=>r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="#2b0a1e"/>`);
   (F.t||[]).forEach(([x,y])=>r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="#3fb6ff"/>`);
   return`<svg viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`}
-function allSyms(){const s=new Set(SYMS);Object.values(S.days).forEach(d=>(d.syms||[]).forEach(a=>s.add(a)));return[...s]}
+let hD=null;
+function hlog(d){if(!d.hlog){d.hlog=[];if((d.syms||[]).length||d.sev||(d.hNote||'').trim())d.hlog.push({id:'h0',t:'',syms:d.syms||[],sev:d.sev||null,note:d.hNote||''})}return d.hlog}
+function syncH(d){const L=hlog(d);d.syms=[...new Set(L.flatMap(x=>x.syms||[]))];const m=Math.max(0,...L.map(x=>x.sev||0));d.sev=m||null;delete d.hNote}
+const sbatt=n=>batt(n).replace('width="39" height="24"','width="26" height="16"').replace('<svg','<svg style="vertical-align:middle"');
+function renderHealthForm(d){if(!hD||hD.day!==day)hD={day,id:null,t:day===today()?hhmm():'',syms:[],sev:null,note:''};
+  const L=hlog(d).slice().sort((a,b)=>(a.t||'')<(b.t||'')?-1:1);
+  $('#hLog').innerHTML=L.map(x=>`<li class="cr"><button class="edit" data-hedit="${esc(x.id)}">${esc(x.t||'all day')} · ${x.sev?sbatt(x.sev)+' ':''}${esc((x.syms||[]).join(', ')||'note')}${x.note?`<br><span class="muted" style="font-size:13px">${esc(x.note)}</span>`:''}</button><button class="x" data-hrm="${esc(x.id)}" aria-label="Remove">×</button></li>`).join('');
+  $('#hHead').textContent=hD.id?'Edit entry':L.length?'Log another':'Log a symptom';$('#hGo').textContent=hD.id?'update':'save';
+  if(document.activeElement!==$('#hT'))$('#hT').value=hD.t;if(document.activeElement!==$('#hNote'))$('#hNote').value=hD.note;
+  $('#hSev').innerHTML=SEV.map((l,i)=>`<button class="mood" data-sev="${i+1}" aria-pressed="${hD.sev===i+1}" style="${hD.sev===i+1?'background:var(--pink);color:#fff':''}"><span style="display:block;margin:4px 0 2px">${batt(i+1)}</span><span style="font-size:12px;letter-spacing:-.02em">${l}</span></button>`).join('');
+  $('#syms').innerHTML=chips(allSyms(),hD.syms,'sym');}
+function allSyms(){const s=new Set(SYMS);(hD?.syms||[]).forEach(a=>s.add(a));Object.values(S.days).forEach(d=>(d.syms||[]).forEach(a=>s.add(a)));return[...s]}
 function allActs(){const s=new Set(ACTS);Object.values(S.days).forEach(d=>(d.acts||[]).forEach(a=>s.add(a)));return[...s]}
 function renderToday(){
   const d=D(day),t=today();
@@ -650,9 +664,7 @@ function renderToday(){
   $('#stools').innerHTML=STOOL.map(([n,l])=>`<button class="stool${n===3||n===4?' ok':''}" data-stool="${n}"><b>type ${n}</b>${l}</button>`).join('');
   $('#stoolLog').innerHTML=(d.stools||[]).length?d.stools.map((s,i)=>`<li>${esc(s.t)} · type ${esc(s.type)} <button class="x" data-rm="${i}" aria-label="Remove">×</button></li>`).join(''):'<li style="border:0" class="muted">nothing logged for this day</li>';
   if(form==='cycle')renderCycleForm();
-  if(document.activeElement!==$('#hNote'))$('#hNote').value=d.hNote||'';
-  $('#hSev').innerHTML=SEV.map((l,i)=>`<button class="mood" data-sev="${i+1}" aria-pressed="${d.sev===i+1}" style="${d.sev===i+1?'background:var(--pink);color:#fff':''}"><span style="display:block;margin:4px 0 2px">${batt(i+1)}</span><span style="font-size:12px;letter-spacing:-.02em">${l}</span></button>`).join('');
-  $('#syms').innerHTML=chips(allSyms(),d.syms||[],'sym');
+  renderHealthForm(d);
   if(document.activeElement!==$('#note'))$('#note').value=d.note||'';
   const es=ents(d),E=es.find(x=>x.id===curE);
   $('#entryList').innerHTML=es.length?es.map(x=>`<button class="ecard" type="button" data-ent="${esc(x.id)}">${(x.photos||[]).length?`<div class="photos">${x.photos.map(p=>`<figure><img src="${blobURL(p.id)}" alt="Photo" loading="lazy"></figure>`).join('')}</div>`:''}<b>${esc(x.title||'untitled')}</b><em>${esc([x.t,(x.loc??DLOC)?'at '+(x.loc??DLOC):'',x.geo?'pinned':''].filter(Boolean).join(' · '))}</em><span>${esc((x.text||'').trim()||'…')}</span></button>`).join(''):'<p class="muted" style="margin-top:0">No entries yet today.</p>';
@@ -688,8 +700,12 @@ function onDayClick(e){
   else if(b.dataset.act)d.acts=toggle(d.acts||[],b.dataset.act);
   else if(b.dataset.stool){const now=new Date();d.stools=[...(d.stools||[]),{t:pad(now.getHours())+':'+pad(now.getMinutes()),type:+b.dataset.stool}].sort((a,b)=>a.t<b.t?-1:1)}
   else if(b.dataset.rm){d.stools=d.stools.filter((_,i)=>i!==+b.dataset.rm)}
-  else if(b.dataset.sev){const n=+b.dataset.sev;d.sev=d.sev===n?null:n}
-  else if(b.dataset.sym)d.syms=toggle(d.syms||[],b.dataset.sym);
+  else if(b.dataset.sev){const n=+b.dataset.sev;hD.sev=hD.sev===n?null:n;renderHealthForm(d);return}
+  else if(b.dataset.sym){hD.syms=toggle(hD.syms,b.dataset.sym);renderHealthForm(d);return}
+  else if(b.dataset.hedit){const x=hlog(d).find(x=>x.id===b.dataset.hedit);if(!x)return;hD={day,id:x.id,t:x.t||'',syms:[...(x.syms||[])],sev:x.sev||null,note:x.note||''};renderHealthForm(d);$('#hHead').scrollIntoView({behavior:'smooth',block:'center'});return}
+  else if(b.dataset.hrm){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='delete?';b.style.minWidth='70px';return}d.hlog=hlog(d).filter(x=>x.id!==b.dataset.hrm);if(hD.id===b.dataset.hrm)hD=null;syncH(d)}
+  else if(b.id==='hGo'){if(!hD.syms.length&&!hD.note.trim()){$('#hMsg').textContent='pick a symptom or add a note';return}
+    const L=hlog(d),x={id:hD.id||'h'+Date.now().toString(36),t:hD.t,syms:hD.syms,sev:hD.sev,note:hD.note.trim()},i=L.findIndex(y=>y.id===x.id);if(i>=0)L[i]=x;else L.push(x);syncH(d);hD=null;$('#hMsg').textContent='saved'}
   else if(b.dataset.ent){openDiary(b.dataset.ent);return}
   else if(b.dataset.ph){
     if(!ready||!assets)return;
@@ -766,8 +782,8 @@ $('#actForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#actNe
 $('#prev').onclick=()=>{day=addDays(day,-1);cd=null;renderToday()};
 $('#next').onclick=()=>{if(day<today()){day=addDays(day,1);cd=null;renderToday()}};
 $('#dayPick').onchange=e=>{if(e.target.value&&e.target.value<=today()){day=e.target.value;cd=null;renderToday()}};
-$('#hNote').addEventListener('input',e=>{if(!ready)return;D(day).hNote=e.target.value;saveDay(day,900)});
-$('#symForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#symNew').value.trim().toLowerCase();if(!v||!ready)return;const d=D(day);d.syms=d.syms||[];if(!d.syms.includes(v))d.syms=[...d.syms,v];$('#symNew').value='';saveDay(day,300);renderToday()});
+$('#hNote').addEventListener('input',e=>{if(hD)hD.note=e.target.value});$('#hT').addEventListener('input',e=>{if(hD)hD.t=e.target.value});
+$('#symForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#symNew').value.trim().toLowerCase();if(!v||!ready)return;if(hD&&!hD.syms.includes(v))hD.syms=[...hD.syms,v];$('#symNew').value='';renderHealthForm(D(day))});
 $('[data-form=cycle]').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(!ready&&b.type!=='submit'){$('#perMsg').textContent='Still loading, so that was not saved.';return}
