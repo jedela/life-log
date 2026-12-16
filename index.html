@@ -1130,15 +1130,15 @@ const ago=d=>{if(!d)return'';const n=diffDays(d,today());return n===0?'last sess
 const took=p=>{if(!p.start||!p.end)return'';const n=diffDays(p.start,p.end)+1;return n<14?`took ${n} ${n===1?'day':'days'}`:n<70?`took ${Math.round(n/7)} weeks`:`took ${Math.round(n/30.4)} months`};
 const fd=(d,y)=>pd(d).toLocaleDateString('en-GB',y?{day:'numeric',month:'short',year:'numeric'}:{day:'numeric',month:'short'});
 const opts=(list,sel)=>list.map(x=>`<option${x===sel?' selected':''}>${esc(x)}</option>`).join('');
-const LIST=(p,k)=>k==='shop'?(p.shop=p.shop||[]):((p.sew=p.sew||{})[k]=p.sew[k]||[]);
+const LIST=(p,k)=>k==='shop'||k==='tasks'?(p[k]=p[k]||[]):((p.sew=p.sew||{})[k]=p.sew[k]||[]);
 const toGet=p=>(p.shop||[]).filter(x=>!x.done).length+(p.medium==='sewing'?[...(p.sew?.fabric||[]),...(p.sew?.notions||[])].filter(x=>!x.done).length:0);
 const gbp2=v=>'£'+(+v).toFixed(2);
 function sewCost(p){const w=p.sew||{},items=[...(w.fabric||[]),...(w.notions||[])];const t=(+w.patPrice||0)+items.reduce((a,x)=>a+(+x.price||0),0);return t||+w.cost||0}
 function sewTotal(p){const w=p.sew||{},items=[...(w.fabric||[]),...(w.notions||[])],t=sewCost(p),left=items.filter(x=>!x.done).reduce((a,x)=>a+(+x.price||0),0);
   return t?`<b>garment cost ${gbp2(t)}</b>${left?`<span class="muted"> · ${gbp2(left)} still to buy</span>`:''}`:'<span class="muted">add prices to see the garment cost</span>'}
-function chkList(p,k,what){const L=(k==='shop'?p.shop:p.sew?.[k])||[],amt=k==='fabric';
-  return L.slice().sort((a,b)=>a.done-b.done).map(x=>`<div class="shop${x.done?' done':''}"><label><input type="checkbox" aria-label="${what}" data-slck="${k}:${esc(x.id)}"${x.done?' checked':''}> <span>${esc(x.t)}${x.amt?` <i class="muted">· ${esc(x.amt)}</i>`:''}</span></label>${k!=='shop'?`<input class="iprice" type="number" inputmode="decimal" step="0.01" min="0" placeholder="£" aria-label="Price" data-slp="${k}:${esc(x.id)}" value="${esc(x.price??'')}">`:''}<button class="x" data-slrm="${k}:${esc(x.id)}" aria-label="Remove">×</button></div>`).join('')+
-  `<form data-sl="${k}" class="row slf"><input type="text" name="t" placeholder="${k==='shop'?'add something to buy':k==='fabric'?'fabric, e.g. cotton lawn':'e.g. 22cm zip, 6 buttons'}" aria-label="Add ${k}" style="flex:2 1 0">${amt?'<input type="text" name="a" placeholder="amount" aria-label="Amount" style="flex:1 1 0">':''}${k!=='shop'?'<input type="number" inputmode="decimal" step="0.01" min="0" name="pr" placeholder="£" aria-label="Price" style="flex:0 0 64px">':''}<button class="btn">add</button></form>`}
+function chkList(p,k,what){const L=(k==='shop'||k==='tasks'?p[k]:p.sew?.[k])||[],amt=k==='fabric';
+  return L.slice().sort((a,b)=>a.done-b.done).map(x=>`<div class="shop${x.done?' done':''}"><label><input type="checkbox" aria-label="${what}" data-slck="${k}:${esc(x.id)}"${x.done?' checked':''}> <span>${esc(x.t)}${x.amt?` <i class="muted">· ${esc(x.amt)}</i>`:''}</span></label>${k!=='shop'&&k!=='tasks'?`<input class="iprice" type="number" inputmode="decimal" step="0.01" min="0" placeholder="£" aria-label="Price" data-slp="${k}:${esc(x.id)}" value="${esc(x.price??'')}">`:''}<button class="x" data-slrm="${k}:${esc(x.id)}" aria-label="Remove">×</button></div>`).join('')+
+  `<form data-sl="${k}" class="row slf"><input type="text" name="t" placeholder="${k==='tasks'?'add a task, e.g. cut out pieces':k==='shop'?'add something to buy':k==='fabric'?'fabric, e.g. cotton lawn':'e.g. 22cm zip, 6 buttons'}" aria-label="Add ${k}" style="flex:2 1 0">${amt?'<input type="text" name="a" placeholder="amount" aria-label="Amount" style="flex:1 1 0">':''}${k!=='shop'&&k!=='tasks'?'<input type="number" inputmode="decimal" step="0.01" min="0" name="pr" placeholder="£" aria-label="Price" style="flex:0 0 64px">':''}<button class="btn">add</button></form>`}
 function projCard(p){
   const ss=(p.sessions||[]).slice().sort((a,b)=>a.d<b.d?1:-1),m=today().slice(0,7),mm=ss.filter(x=>x.d.slice(0,7)===m).reduce((a,x)=>a+(x.mins||0),0),tot=ss.reduce((a,x)=>a+(x.mins||0),0),st=stOf(p);
   const cov=p.cover||ss.find(x=>x.photo)?.photo;
@@ -1147,6 +1147,7 @@ function projCard(p){
   <div class="top"><label class="cover file" aria-label="Picture for ${esc(p.name)}">${cov?`<img src="${blobURL(cov)}" alt="">`:`<span class="pixph">${pixArt(p.medium)}<small>add a picture</small></span>`}${assets?'<input type="file" accept="image/*" data-pcov>':''}</label>
   <div><h3>${esc(p.name)}</h3><div style="margin:4px 0"><span class="tag">${esc(st)}</span></div><div class="muted">${meta}</div></div></div>
   ${(()=>{const bits=[st==='completed'?took(p):'',ss.length?ago(lastWorked(p)):'',ss.length?ss.length+(ss.length===1?' session':' sessions')+(tot?' · '+fmtMins(tot)+' total':'')+(mm?', '+fmtMins(mm)+' this month':''):''].filter(Boolean);return bits.length?`<div class="muted" style="margin-top:8px">${esc(bits.join(' · '))}</div>`:''})()}
+  <h4 class="psec">tasks${(p.tasks||[]).length?` <span class="muted" style="text-transform:none;letter-spacing:0">${p.tasks.filter(x=>x.done).length}/${p.tasks.length} done</span>`:''}</h4>${chkList(p,'tasks','done')}
   <h4 class="psec">progress</h4>
   ${ss.some(x=>x.photo)?`<div class="pphotos">${ss.filter(x=>x.photo).map(x=>`<figure><img src="${blobURL(x.photo)}" alt="Progress photo" loading="lazy"><figcaption>${esc(fd(x.d))}</figcaption></figure>`).join('')}</div>`:''}
   <details${p.k===openLog?' open':''}><summary>+ log a session</summary><form data-plog>
@@ -1228,7 +1229,7 @@ function projTile(p,small){
   const cov=p.cover||(p.sessions||[]).slice().sort((a,b)=>a.d<b.d?1:-1).find(x=>x.photo)?.photo,st=stOf(p),lw=lastWorked(p);
   const sub=st==='completed'?(p.end?'finished '+fd(p.end,true):''):[p.medium,lw?ago(lw):''].filter(Boolean).join(' · ');
   const open=toGet(p);
-  if(small)return`<button class="prow" data-hof="${esc(p.k)}"><div class="ph${cov?'':' px'}">${cov?`<img src="${blobURL(cov)}" alt="">`:pixArt(p.medium)}</div><div><b>${esc(p.name)}</b><span>${esc(sub)}${open?` · ${open} to get`:''}</span></div><i aria-hidden="true">›</i></button>`;
+  if(small)return`<button class="prow" data-hof="${esc(p.k)}"><div class="ph${cov?'':' px'}">${cov?`<img src="${blobURL(cov)}" alt="">`:pixArt(p.medium)}</div><div><b>${esc(p.name)}</b><span>${esc(sub)}${(p.tasks||[]).length?` · ${p.tasks.filter(x=>x.done).length}/${p.tasks.length} tasks`:''}${open?` · ${open} to get`:''}</span></div><i aria-hidden="true">›</i></button>`;
   return`<button class="hoft" data-hof="${esc(p.k)}" aria-expanded="false"><div class="ph${cov?'':' px'}">${cov?`<img src="${blobURL(cov)}" alt="">`:pixArt(p.medium)}</div><b>${esc(p.name)}</b><span>${esc(sub)}${open?` · ${open} to get`:''}</span></button>`}
 function renderHof(done){
   done=done.slice().sort((a,b)=>(b.end||b.start||'')>(a.end||a.start||'')?1:-1);
