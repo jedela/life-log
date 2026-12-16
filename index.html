@@ -112,7 +112,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
 .cell.p{box-shadow:inset 0 -6px 0 #b0003a}
 .cell .n{font-family:VT323,monospace;font-size:20px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 12px;font-size:13px;color:var(--soft)}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:16px;height:16px;border:1px solid var(--line);display:inline-block}
-.cell.fut{opacity:.35}.cell .cf{align-self:center;width:52%;max-width:26px;line-height:0;margin-bottom:2px}.cell .cf svg{width:100%;height:auto;display:block}.legend i.lf{padding:3px;width:18px;height:18px;box-sizing:border-box;line-height:0}.legend i.lf svg{width:100%;height:100%;display:block}
+.cell.fut{opacity:.35}.cline{display:flex;height:26px;border:1px solid var(--line);margin-top:6px}.cline i{flex:1}.cline i.now{box-shadow:inset 0 0 0 2px var(--ink)}.cticks{position:relative;height:18px;font-size:11px;color:var(--soft)}.cticks span{position:absolute;top:3px;white-space:nowrap}.cticks span+span{transform:translateX(-50%)}.cnext{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 4px;font-size:13px}.cnext span{display:inline-flex;align-items:center;gap:6px}.cnext i{width:14px;height:14px;border:1px solid var(--line);display:inline-block}.cell .cf{align-self:center;width:52%;max-width:26px;line-height:0;margin-bottom:2px}.cell .cf svg{width:100%;height:auto;display:block}.legend i.lf{padding:3px;width:18px;height:18px;box-sizing:border-box;line-height:0}.legend i.lf svg{width:100%;height:100%;display:block}
 .cell.dk{color:#fff}.cell.ink{color:#2b0a1e}
 .big{font-family:VT323,monospace;font-size:clamp(52px,10vw,84px);line-height:.95;color:var(--pink)}
 .scroll{overflow-x:auto}
@@ -937,6 +937,21 @@ function phaseOf(k,c){
   const nx=c.starts.find(x=>x>k)||addDays(s,c.avg),ov=addDays(nx,-14),left=diffDays(k,nx);
   const ph=inPeriod(k)?'period':k<addDays(ov,-1)?'follicular':k<=addDays(ov,1)?'ovulation':'luteal';
   return{n,ph,left,nx}}
+const PHC={period:'#b0003a',follicular:'var(--m5)',ovulation:'var(--m3)',luteal:'var(--m1)'};
+function cycLine(c,t){
+  const done=pers().filter(x=>x.e).map(x=>diffDays(x.s,x.e)+1).slice(-6),plen=done.length?Math.round(done.reduce((a,b)=>a+b,0)/done.length):5;
+  const N=42,ds=[];let s=c.last,nx=c.next;while(nx<=t){s=nx;nx=addDays(nx,c.avg)}
+  for(let i=0;i<N;i++){const k=addDays(t,i);if(k>=nx){s=nx;nx=addDays(nx,c.avg)}
+    const ov=addDays(nx,-14),n=diffDays(s,k)+1;
+    const lp=s===c.last?pers().find(x=>x.s===c.last):null,inP=lp&&lp.e?k<=lp.e:n<=plen;
+    const ph=(inPeriod(k)||inP)?'period':k<addDays(ov,-1)?'follicular':k<=addDays(ov,1)?'ovulation':'luteal';
+    ds.push([k,ph])}
+  const fmt=k=>pd(k).toLocaleDateString('en-GB',{day:'numeric',month:'short'}).toLowerCase();
+  const up=ds.filter(([k,ph],i)=>i>0&&ph!==ds[i-1][1]).slice(0,4);
+  const bar=ds.map(([k,ph],i)=>`<i style="background:${PHC[ph]}"${i===0?' class="now"':''} title="${fmt(k)} · ${ph}"></i>`).join('');
+  const wk=[0,7,14,21,28,35].map(i=>`<span style="left:${i/N*100}%">${i?fmt(ds[i][0]):'today'}</span>`).join('');
+  return`<h3>Coming up</h3><div class="cline">${bar}</div><div class="cticks">${wk}</div>`+
+    `<div class="cnext">${up.map(([k,ph])=>`<span><i style="background:${PHC[ph]}"></i>${ph} <b>${fmt(k)}</b></span>`).join('')}</div>`}
 function renderCycleForm(){
   const c=cycle(),p=phaseOf(day,c),open=pers().find(x=>!x.e&&x.s<=day),label=day===today()?'today':'on '+pd(day).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
   $('#cycNow').innerHTML=p?`<div class="big">day ${p.n}</div><p style="margin-top:0"><b>${esc(p.ph)}</b> phase${day===today()?`. Next period expected around <b>${esc(pd(p.nx).toLocaleDateString('en-GB',{day:'numeric',month:'short'}))}</b>`:''}.</p>`:'<p style="margin-top:0">Add your last period start below and this shows your cycle day and phase.</p>';
@@ -1000,7 +1015,7 @@ function renderTrends(){
     const ph={period:[],follicular:[],ovulation:[],luteal:[]};
     Object.values(S.days).forEach(d=>{if(!d.mood)return;const p=phaseOf(d.k,c);if(p)ph[p.ph].push(d.mood)});const pn=phaseOf(t,c);
     const rows=Object.entries(ph).map(([k,v])=>[k,v.length?v.reduce((a,b)=>a+b,0)/v.length:0,v.length?(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1):'–']);
-    $('#cycleBox').innerHTML=`<div class="big">${pn?'day '+pn.n:'–'}</div><p>${pn?esc(pn.ph)+' · ':''}next around <b>${pd(pn?pn.nx:c.next).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</b></p><h3>Mood by phase</h3>${hbars(rows,5)}`;
+    $('#cycleBox').innerHTML=`<div class="big">${pn?'day '+pn.n:'–'}</div><p>${pn?esc(pn.ph)+' · ':''}next around <b>${pd(pn?pn.nx:c.next).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</b></p>${cycLine(c,t)}<h3>Mood by phase</h3>${hbars(rows,5)}`;
   }
   const am={};Object.values(S.days).forEach(d=>{if(!d.mood)return;(d.acts||[]).forEach(a=>(am[a]=am[a]||[]).push(d.mood))});
   const ar=Object.entries(am).filter(([,v])=>v.length>=2).map(([a,v])=>[a,v.reduce((x,y)=>x+y,0)/v.length,(v.reduce((x,y)=>x+y,0)/v.length).toFixed(1)+' ('+v.length+')']).sort((a,b)=>b[1]-a[1]).slice(0,10);
