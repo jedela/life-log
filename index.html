@@ -133,6 +133,7 @@ svg text{font-family:"Space Mono",monospace}
 .proj h3{margin:0;font-size:28px;color:var(--pink)}
 .proj .top{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:start}
 .cover{width:96px;aspect-ratio:1/1;border:1px solid var(--line);background:var(--bg2);display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:12px;color:var(--soft);text-align:center;padding:0}
+.pix{width:62%;height:auto;display:block}.pixph{display:grid;justify-items:center;gap:2px}.pixph .pix{width:52px}.pixph small{font-size:10px}
 .cover img{width:100%;height:100%;object-fit:cover;display:block}
 .proj .edit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:8px;margin-top:6px}
 .proj .edit-grid label{display:grid;font-size:13px;gap:2px}
@@ -1096,7 +1097,7 @@ function projCard(p){
   const cov=p.cover||ss.find(x=>x.photo)?.photo;
   const meta=[p.medium,p.start?'started '+fd(p.start,true):'',st==='completed'&&p.end?'finished '+fd(p.end,true):''].filter(Boolean).map(esc).join(' · ');
   return`<div class="proj" data-p="${esc(p.k)}">
-  <div class="top"><label class="cover file" aria-label="Picture for ${esc(p.name)}">${cov?`<img src="${blobURL(cov)}" alt="">`:'add a picture'}${assets?'<input type="file" accept="image/*" data-pcov>':''}</label>
+  <div class="top"><label class="cover file" aria-label="Picture for ${esc(p.name)}">${cov?`<img src="${blobURL(cov)}" alt="">`:`<span class="pixph">${pixArt(p.medium)}<small>add a picture</small></span>`}${assets?'<input type="file" accept="image/*" data-pcov>':''}</label>
   <div><h3>${esc(p.name)}</h3><div style="margin:4px 0"><span class="tag">${esc(st)}</span></div><div class="muted">${meta}</div></div></div>
   ${p.notes?`<p class="entry muted" style="font-size:14px">${esc(p.notes.length>200?p.notes.slice(0,200)+'…':p.notes)}</p>`:''}
   ${(()=>{const bits=[st==='completed'?took(p):'',ss.length?ago(lastWorked(p)):'',ss.length?ss.length+(ss.length===1?' session':' sessions')+(tot?' · '+fmtMins(tot)+' total':'')+(mm?', '+fmtMins(mm)+' this month':''):''].filter(Boolean);return bits.length?`<div class="muted" style="margin-top:8px">${esc(bits.join(' · '))}</div>`:''})()}
@@ -1163,13 +1164,14 @@ $('#tsForm').addEventListener('submit',async e=>{e.preventDefault();if(!ready)re
   p.sessions=[...(p.sessions||[]),x];if(!p.start)p.start=day;if(stOf(p)==='idea'||stOf(p)==='planned')p.status='in progress';saveProj(p);
   $('#tsM').value='';$('#tsN').value='';$('#tsPh').value='';msg.textContent='saved';renderToday()});
 let hofK=null;
-const MEDI={'oil painting':'🎨','crochet':'🧶','knitting':'🧶','embroidery':'🪡','sewing':'🧵','coloured pencil drawing':'✏️'};
+const PIX={"paint": "....dddddd....ddwwwwwwd..dwwwwwwwwwddwppwwbbwwwddwppwwbbwyyddwwwwwwwwyyddwggwdddwwwddwggd...dwwd.dwwd...dvvd.dwwwdddwvvd..ddwwwwwwd.....dddddd..", "yarn": "....dddd......ddpllpdd...dpllpplppd..dlppllppllddpplppllpppddplppllpplpddlppllpplppddpllppllppd..dpplpplppd..ddpplpppdd...dddddddd..............", "hoop": "....dddd......ddssssdd...dsswwwwssd..dswwppwwsd.dswwpyypwwsddswwwppwwwsddswwwgwwwwsddswwwggwwwsd.dswwwgwwsd..dsswwwwssd...ddssssdd......dddd....", "spool": ".dddddddddd..dssssssssd...dddddddd....dpplpppd....dpppplpd....dplppppd....dppplppd....dpppppld....dddddddd...dssssssssd..dddddddddd.............", "pencil": "........ddd........dlvvd......dpvvvd.....dpppvd.....dpppvd.....dpppvd.....dpppvd.....dsppvd......dsssd......dddsd.......ddd.....................", "trophy": "..dddddddd..ddyyyyyyyydddydyyyywydyddydyyyywydyd.ddyyyyyydd...dyyyyyyd.....ddyydd........dd.........dyyd.......dddddd......dppppd......dddddd..."},PIXC={"d": "#3a0d24", "w": "#fff6fa", "p": "#e0218a", "l": "#fda4c8", "b": "#86c3ff", "y": "#ffd35c", "g": "#7ad4a5", "v": "#ceacf7", "s": "#d9a87a"};
+const pixArt=m=>{const a=PIX[{'oil painting':'paint','crochet':'yarn','knitting':'yarn','embroidery':'hoop','sewing':'spool','coloured pencil drawing':'pencil'}[m]||'trophy'],g={};[...a].forEach((c,i)=>{if(PIXC[c])(g[c]=g[c]||[]).push(`M${i%12} ${(i/12|0)}h1v1h-1z`)});return`<svg class="pix" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">${Object.entries(g).map(([c,d])=>`<path fill="${PIXC[c]}" d="${d.join('')}"/>`).join('')}</svg>`};
 function renderHof(done){
   done=done.slice().sort((a,b)=>(b.end||b.start||'')>(a.end||a.start||'')?1:-1);
   const yr=today().slice(0,4),thisY=done.filter(p=>(p.end||'').startsWith(yr)).length;
   $('#hofSum').textContent=done.length?`${done.length} finished ${done.length===1?'project':'projects'}${thisY?`, ${thisY} of them in ${yr}`:''}. Tap one to see it.`:'';
   const by={};done.forEach(p=>{const y=(p.end||p.start||'').slice(0,4)||'undated';(by[y]=by[y]||[]).push(p)});
-  const tile=p=>{const cov=p.cover||(p.sessions||[]).find(x=>x.photo)?.photo;return`<button class="hoft" data-hof="${esc(p.k)}" aria-expanded="${p.k===hofK}"><div class="ph">${cov?`<img src="${blobURL(cov)}" alt="">`:(MEDI[p.medium]||'🏆')}</div><b>${esc(p.name)}</b><span>${esc([p.medium,p.end?fd(p.end,true):''].filter(Boolean).join(' · '))}</span></button>`};
+  const tile=p=>{const cov=p.cover||(p.sessions||[]).find(x=>x.photo)?.photo;return`<button class="hoft" data-hof="${esc(p.k)}" aria-expanded="${p.k===hofK}"><div class="ph">${cov?`<img src="${blobURL(cov)}" alt="">`:pixArt(p.medium)}</div><b>${esc(p.name)}</b><span>${esc([p.medium,p.end?fd(p.end,true):''].filter(Boolean).join(' · '))}</span></button>`};
   $('#hof').innerHTML=done.length?Object.keys(by).sort().reverse().map(y=>`<div class="hofy">${esc(y)}</div><div class="hofg">${by[y].map(tile).join('')}</div>`).join(''):'<div class="empty">Projects you mark completed go up here. Add past ones with the state set to completed and their dates.</div>';
   const o=hofK&&S.projects[hofK];$('#hofOpen').innerHTML=o&&stOf(o)==='completed'?projCard(o):'';
 }
