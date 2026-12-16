@@ -165,6 +165,7 @@ svg text{font-family:"Space Mono",monospace}
 .prow b{display:block;font-size:16px;line-height:1.2}.prow span{font-size:12px;color:var(--soft)}.prow i{font-style:normal;font-size:22px;color:var(--pink)}
 .proj .shop .iprice{width:84px;flex:none;font-size:14px;padding:4px 6px;min-height:34px}.ptotal{margin:12px 0 4px;padding:8px 10px;border:1px solid var(--line);background:var(--bg2);font-size:15px}
 .sledit{all:unset;cursor:pointer;font-size:12px;color:var(--pink);text-decoration:underline;padding:0 6px;min-height:36px;display:inline-flex;align-items:center}.slep{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:4px 0 8px 28px;font-size:13px}.slep label{display:grid;gap:2px}.slep input{width:110px}
+.proj form.slf:has(select[data-stfab]),.stf{flex-wrap:wrap!important}
 .sladd{all:unset;cursor:pointer;display:inline-flex;align-items:center;min-height:40px;padding:0 12px;margin-top:6px;border:1px dashed var(--pink);color:var(--pink);font-size:14px}.sladd[hidden],form.slf[hidden]{display:none!important}
 .psub{margin:12px 0 4px;font-size:14px}.psub .muted{font-weight:normal;font-size:12px}.swalt{display:grid;gap:2px;font-size:13px;margin-top:8px}.swalt textarea{min-height:70px}.proj form.slf{display:flex;flex-wrap:nowrap;gap:6px;margin-top:6px;align-items:stretch}.slf input{min-width:0;font-size:14px;padding:6px 8px;min-height:38px}.slf .btn{flex:none;min-height:38px;padding:0 12px}
 #cropper{position:fixed;inset:0;z-index:100;background:var(--panel);display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));gap:10px}
@@ -465,7 +466,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 </section>
 
 <section id="v-projects" hidden>
-  <div class="seg" id="pTabs" role="tablist" style="margin-bottom:12px"><button role="tab" data-pt="on">ongoing</button><button role="tab" data-pt="hof">hall of fame</button></div>
+  <div class="seg" id="pTabs" role="tablist" style="margin-bottom:12px"><button role="tab" data-pt="on">ongoing</button><button role="tab" data-pt="hof">hall of fame</button><button role="tab" data-pt="stash">stash</button></div>
   <div class="grid" data-pp="on">
   <div class="win"><div class="bar"><h2>projects.exe</h2><i></i><i></i></div>
   <div class="body">
@@ -484,6 +485,8 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
   </div>
   </div>
   <div id="projPad" hidden><div class="dpbar"><button class="btn" data-hof="">‹ projects</button><span id="ppTitle"></span></div><div id="ppBody"></div></div>
+  <div class="win" data-pp="stash" hidden><div class="bar"><h2>stash.dir</h2><i></i><i></i></div>
+  <div class="body"><h3 style="margin-top:0">patterns</h3><div id="stPat"></div><h3>fabrics</h3><div id="stFab"></div></div></div>
   <div class="win hofw" data-pp="hof"><div class="bar"><h2>hall_of_fame.exe</h2><i></i><i></i></div>
   <div class="body"><div id="hofSum" class="muted"></div><div id="hof"></div><div id="hofOpen"></div></div></div>
 </section>
@@ -1253,7 +1256,7 @@ function sewTotal(p){const w=p.sew||{},items=[...(w.fabric||[]),...(w.notions||[
 let slOpen=null,slEdit=null;
 function chkList(p,k,what){const L=(k==='shop'||k==='tasks'?p[k]:p.sew?.[k])||[],amt=k==='fabric';
   const hv=what==='have';return(hv?L.slice():L.slice().sort((a,b)=>a.done-b.done)).map(x=>`<div class="shop${x.done?(hv?' have':' done'):''}"><label><input type="checkbox" aria-label="${what}" data-slck="${k}:${esc(x.id)}"${x.done?' checked':''}> <span>${esc(x.t)}${x.amt?` <i class="muted">· ${esc(x.amt)}</i>`:''}${x.price!=null&&x.price!==''?` <i class="muted">· ${esc(gbp2(x.price))}</i>`:''}</span></label>${k!=='shop'&&k!=='tasks'?`<button type="button" class="sledit" data-sledit="${k}:${esc(x.id)}" aria-label="Edit amount and price">edit</button>`:''}<button class="x" data-slrm="${k}:${esc(x.id)}" aria-label="Remove">×</button></div>${slEdit===k+':'+x.id?`<div class="slep">${amt?`<label>amount<input type="text" data-sla="${k}:${esc(x.id)}" value="${esc(x.amt||'')}" placeholder="e.g. 1.5m"></label>`:''}<label>price (£)<input type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" data-slp="${k}:${esc(x.id)}" value="${esc(x.price??'')}"></label><button type="button" class="btn" data-sledit="">done</button></div>`:''}`).join('')+
-  `<button type="button" class="sladd" data-sladd="${k}"${slOpen===k?' hidden':''}>+ add</button><form data-sl="${k}" class="row slf"${slOpen===k?'':' hidden'}><input type="text" name="t" placeholder="${k==='tasks'?'add a task, e.g. cut out pieces':k==='shop'?'add something to buy':k==='fabric'?'fabric, e.g. cotton lawn':'e.g. 22cm zip, 6 buttons'}" aria-label="Add ${k}" style="flex:2 1 0">${amt?'<input type="text" name="a" placeholder="amount" aria-label="Amount" style="flex:1 1 0">':''}${k!=='shop'&&k!=='tasks'?'<input type="number" inputmode="decimal" step="0.01" min="0" name="pr" placeholder="£" aria-label="Price" style="flex:0 0 64px">':''}<button class="btn">add</button></form>`}
+  `<button type="button" class="sladd" data-sladd="${k}"${slOpen===k?' hidden':''}>+ add</button><form data-sl="${k}" class="row slf"${slOpen===k?'':' hidden'}>${k==='fabric'&&STASH('fabs').length?`<select data-stfab aria-label="From your stash" style="flex:1 1 100%"><option value="">from your stash…</option>${STASH('fabs').map(x=>`<option value="${esc(x.id)}">${esc(x.name)}${x.amt?' · '+esc(x.amt):''}</option>`).join('')}</select>`:''}<input type="text" name="t" placeholder="${k==='tasks'?'add a task, e.g. cut out pieces':k==='shop'?'add something to buy':k==='fabric'?'fabric, e.g. cotton lawn':'e.g. 22cm zip, 6 buttons'}" aria-label="Add ${k}" style="flex:2 1 0">${amt?'<input type="text" name="a" placeholder="amount" aria-label="Amount" style="flex:1 1 0">':''}${k!=='shop'&&k!=='tasks'?'<input type="number" inputmode="decimal" step="0.01" min="0" name="pr" placeholder="£" aria-label="Price" style="flex:0 0 64px">':''}<button class="btn">add</button></form>`}
 let psOpen=new Set();try{psOpen=new Set(JSON.parse(localStorage.getItem('ll-psec')||'[]'))}catch(e){}
 const so=k=>`<details class="psd" data-sec="${k}"${psOpen.has(k)?' open':''}><summary class="psec">`;
 document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matches('details.psd'))return;d.open?psOpen.add(d.dataset.sec):psOpen.delete(d.dataset.sec);try{localStorage.setItem('ll-psec',JSON.stringify([...psOpen]))}catch(err){}},true);
@@ -1278,7 +1281,7 @@ function projCard(p){
   ${so('notes')}notes</summary>
   <textarea data-pf="notes" class="pnotes" placeholder="pattern, yarn weight, ideas, links…" aria-label="Notes">${esc(p.notes||'')}</textarea></details>
   ${p.medium==='sewing'?`${so('sewing')}sewing details</summary>
-  <div class="edit-grid"><label>pattern<input type="text" data-sw="pattern" value="${esc(p.sew?.pattern||'')}" placeholder="e.g. Closet Core Cielo"></label>
+  <div class="edit-grid"><label>pattern<select data-swpat aria-label="Pattern"><option value="">choose a pattern…</option>${STASH('pats').slice().sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<option value="${esc(x.id)}"${p.sew?.patId===x.id?' selected':''}>${esc(x.name)}${x.brand?' · '+esc(x.brand):''}</option>`).join('')}${p.sew?.pattern&&!STASH('pats').some(x=>x.id===p.sew.patId)?`<option value="__cur" selected>${esc(p.sew.pattern)}</option>`:''}<option value="__new">+ add a new pattern</option></select></label>
   <label>size<input type="text" data-sw="size" value="${esc(p.sew?.size||'')}" placeholder="e.g. 14, graded to 16 hip"></label>
   <label>pattern price (£)<input type="number" inputmode="decimal" step="0.01" min="0" data-sw="patPrice" value="${esc(p.sew?.patPrice??'')}" placeholder="0.00"></label></div>
   <label class="swalt">alterations<textarea data-sw="alt" placeholder="e.g. lengthened bodice 2cm, swayback adjustment">${esc(p.sew?.alt||'')}</textarea></label>
@@ -1358,7 +1361,27 @@ function renderHof(done){
   const tile=p=>projTile(p);
   $('#hof').innerHTML=done.length?mo.map(y=>`<div class="hofy">${esc(y)} <span class="muted" style="font-size:16px">(${by[y].length})</span></div><div class="hofg">${by[y].map(tile).join('')}</div>`).join(''):'<div class="empty">Projects you mark completed go up here. Add past ones with the state set to completed and their dates.</div>';
 }
-let pTab='on';
+let pTab='on',stOpen=null;
+const STASH=k=>(S.prefs[k]=S.prefs[k]||[]);
+const saveStash=()=>save('prefs/main',S.prefs,0);
+function stRow(k,x){const bits=k==='pats'?[x.brand,x.price!=null?gbp2(x.price):'']:[x.amt?x.amt+' in stash':'',x.price!=null?gbp2(x.price)+(x.per?' '+x.per:''):''];
+  const used=Object.values(S.projects).filter(p=>k==='pats'?p.sew?.patId===x.id:(p.sew?.fabric||[]).some(f=>f.stashId===x.id)).map(p=>p.name);
+  return`<div class="shop"><label><span><b>${esc(x.name)}</b>${bits.filter(Boolean).map(b=>` <i class="muted">· ${esc(b)}</i>`).join('')}${used.length?`<br><i class="muted" style="font-size:12px">used in ${esc(used.join(', '))}</i>`:''}</span></label><button class="x" data-strm="${k}:${esc(x.id)}" aria-label="Remove">×</button></div>`}
+function renderStash(){[['pats','#stPat','no patterns yet'],['fabs','#stFab','no fabrics yet']].forEach(([k,sel,none])=>{const L=STASH(k).slice().sort((a,b)=>a.name.localeCompare(b.name));
+  $(sel).innerHTML=(L.length?L.map(x=>stRow(k,x)).join(''):`<p class="muted" style="font-size:13px;margin:4px 0">${none}</p>`)+
+  `<button type="button" class="sladd" data-stopen="${k}"${stOpen===k?' hidden':''}>+ add</button><form data-stadd="${k}" class="row slf stf"${stOpen===k?'':' hidden'}><input type="text" name="n" placeholder="${k==='pats'?'pattern name, e.g. Cielo top':'fabric, e.g. sage linen'}" aria-label="Name" required style="flex:1 1 100%">${k==='pats'?'<input type="text" name="b" placeholder="designer" aria-label="Designer" style="flex:2 1 0">':'<input type="text" name="a" placeholder="how much, e.g. 2m" aria-label="Amount in stash" style="flex:2 1 0">'}<input type="number" inputmode="decimal" step="0.01" min="0" name="pr" placeholder="£${k==='fabs'?' /m':''}" aria-label="Price" style="flex:1 1 0"><button class="btn">add</button></form>`})}
+const prRoot0=$('#v-projects');
+prRoot0.addEventListener('click',e=>{const o=e.target.closest('[data-stopen]'),r=e.target.closest('[data-strm]');
+  if(o){stOpen=o.dataset.stopen;renderStash();const i=$(`form[data-stadd="${stOpen}"] input`);if(i)i.focus()}
+  else if(r){if(r.dataset.sure!=='1'){r.dataset.sure='1';r.textContent='sure?';return}const[k,id]=r.dataset.strm.split(':');S.prefs[k]=STASH(k).filter(x=>x.id!==id);saveStash();renderStash()}});
+prRoot0.addEventListener('submit',e=>{const f=e.target.closest('form[data-stadd]');if(!f)return;e.preventDefault();if(!ready)return;const k=f.dataset.stadd,n=f.n.value.trim();if(!n)return;
+  const x={id:'x'+Date.now().toString(36),name:n};if(f.b&&f.b.value.trim())x.brand=f.b.value.trim();if(f.a&&f.a.value.trim())x.amt=f.a.value.trim();const v=parseFloat(f.pr.value);if(!isNaN(v)){x.price=Math.round(v*100)/100;if(k==='fabs')x.per='/m'}
+  STASH(k).push(x);saveStash();renderStash();const i=$(`form[data-stadd="${k}"] input`);if(i)i.focus()});
+prRoot0.addEventListener('change',e=>{const el=e.target;if(!ready)return;
+  if(el.matches('[data-swpat]')){const p=S.projects[el.closest('.proj').dataset.p];if(!p)return;p.sew=p.sew||{};const v=el.value;
+    if(v==='__new'){stOpen='pats';pTab='stash';history.back();setTimeout(()=>{renderProjects();const i=$('form[data-stadd="pats"] input');if(i)i.focus()},60);return}
+    if(v==='__cur')return;const x=STASH('pats').find(x=>x.id===v);if(x){p.sew.patId=x.id;p.sew.pattern=x.name;if(x.price!=null&&p.sew.patPrice==null)p.sew.patPrice=x.price}else{delete p.sew.patId;p.sew.pattern=''}saveProj(p);renderProjects()}
+  else if(el.matches('[data-stfab]')){const f=el.closest('form');const x=STASH('fabs').find(x=>x.id===el.value);if(!x)return;f.t.value=x.name;if(x.price!=null)f.pr.value=x.price;f.dataset.stash=x.id;if(f.a)f.a.focus()}});
 $('#pTabs').addEventListener('click',e=>{const b=e.target.closest('[data-pt]');if(!b)return;pTab=b.dataset.pt;renderProjects()});
 function renderPad(){const o=hofK&&S.projects[hofK],pad=$('#projPad');if(!o){if(!pad.hidden){pad.hidden=true;document.body.style.overflow=''}return}
   if(pad.hidden)slOpen=null;const st=pad.hidden?0:$('#ppBody').scrollTop;$('#ppBody').innerHTML=projCard(o);$('#ppTitle').textContent=stOf(o);if(pad.hidden){pad.hidden=false;document.body.style.overflow='hidden';$('#ppBody').scrollTop=0}else $('#ppBody').scrollTop=st}
@@ -1369,7 +1392,7 @@ function renderProjects(){
   const ps=Object.values(S.projects),sortL=(a,b)=>(lastWorked(b)||b.start||'')>(lastWorked(a)||a.start||'')?1:-1;
   const groups=['in progress','planned','idea'].map(g=>[g,ps.filter(p=>stOf(p)===g).sort(sortL)]).filter(([,l])=>l.length),done=ps.filter(p=>stOf(p)==='completed').sort(sortL);
   $('#prList').innerHTML=groups.length?groups.map(([g,l])=>`<div class="grp">${esc(g)} (${l.length})</div><div class="prows">${l.map(p=>projTile(p,1)).join('')}</div>`).join(''):'<div class="empty">Add the projects you have on the go, then log each time you work on one.</div>';
-  renderHof(done);renderPad();
+  renderHof(done);renderStash();renderPad();
   document.querySelectorAll('#pTabs [data-pt]').forEach(b=>b.setAttribute('aria-selected',b.dataset.pt===pTab));document.querySelectorAll('#v-projects [data-pp]').forEach(x=>x.hidden=x.dataset.pp!==pTab);
   const since=addDays(today(),-29),rows=ps.map(p=>{const ss=(p.sessions||[]).filter(x=>x.d>=since);return[p.name,ss.reduce((a,x)=>a+(x.mins||0),0),ss.length]}).filter(r=>r[2]);
   const anyMins=rows.some(r=>r[1]);rows.sort((a,b)=>(anyMins?b[1]-a[1]:b[2]-a[2]));
@@ -1399,7 +1422,7 @@ prRoot.addEventListener('click',e=>{const t=e.target.closest('[data-hof]');if(!t
 prRoot.addEventListener('click',e=>{const b=e.target.closest('[data-sledit]');if(!b)return;e.preventDefault();const v=b.dataset.sledit;slEdit=v&&v!==slEdit?v:null;renderProjects();const i=v&&$('#projPad .slep input');if(i)i.focus()});
 prRoot.addEventListener('click',e=>{const b=e.target.closest('[data-sladd]');if(!b)return;slOpen=b.dataset.sladd;document.querySelectorAll('#projPad [data-sladd]').forEach(x=>x.hidden=x===b);document.querySelectorAll('#projPad form[data-sl]').forEach(f=>f.hidden=f.dataset.sl!==slOpen);const i=$(`#projPad form[data-sl="${slOpen}"] input`);if(i)i.focus()});
 prRoot.addEventListener('submit',e=>{const f=e.target.closest('form[data-sl]');if(!f)return;e.preventDefault();if(!ready)return;const p=S.projects[f.closest('.proj').dataset.p],k=f.dataset.sl,t=f.t.value.trim();if(!p||!t)return;
-  const x={id:'b'+Date.now().toString(36),t,done:false};if(f.a&&f.a.value.trim())x.amt=f.a.value.trim();if(f.pr&&f.pr.value!==''&&!isNaN(parseFloat(f.pr.value)))x.price=Math.round(parseFloat(f.pr.value)*100)/100;LIST(p,k).push(x);saveProj(p);renderProjects();const n=$(`#projPad form[data-sl="${k}"] input`);if(n)n.focus()});
+  const x={id:'b'+Date.now().toString(36),t,done:false};if(f.a&&f.a.value.trim())x.amt=f.a.value.trim();if(f.pr&&f.pr.value!==''&&!isNaN(parseFloat(f.pr.value)))x.price=Math.round(parseFloat(f.pr.value)*100)/100;if(f.dataset.stash){const sx=STASH('fabs').find(z=>z.id===f.dataset.stash);if(sx&&sx.name===t){x.stashId=sx.id;x.done=true;const mm=(x.amt||'').match(/([\d.]+)\s*m\b/);if(mm&&sx.per&&x.price===sx.price)x.price=Math.round(sx.price*parseFloat(mm[1])*100)/100}delete f.dataset.stash}LIST(p,k).push(x);saveProj(p);renderProjects();const n=$(`#projPad form[data-sl="${k}"] input`);if(n)n.focus()});
 prRoot.addEventListener('change',e=>{const el=e.target;if(!ready)return;const c=el.closest('.proj');if(!c)return;const p=S.projects[c.dataset.p];if(!p)return;
   if(el.matches('[data-slck]')){const[k,id]=el.dataset.slck.split(':');const x=LIST(p,k).find(x=>x.id===id);if(!x)return;x.done=el.checked;saveProj(p);renderProjects()}
   else if(el.matches('[data-sla]')){const[k,id]=el.dataset.sla.split(':');const x=LIST(p,k).find(x=>x.id===id);if(!x)return;const v=el.value.trim();if(v)x.amt=v;else delete x.amt;saveProj(p)}
