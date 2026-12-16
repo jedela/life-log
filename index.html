@@ -509,6 +509,7 @@ const FEELS=['calm','happy','energetic','focused','social','motivated','tired','
 const ACTS=['work','gym','walk','run','yoga','friends','family','date','cooked','reading','creative','cleaning','rest day','travel'];
 const STOOL=[[1,'separate hard lumps'],[2,'lumpy sausage'],[3,'cracked sausage'],[4,'smooth, soft sausage'],[5,'soft blobs'],[6,'mushy, ragged'],[7,'watery']];
 const FLOW=['none','spotting','light','medium','heavy'];
+const SYME={'bloating':'🎈','allergies':'🤧','hay fever':'🌾','hangover':'🥴','headache':'🤕','migraine':'⚡','cramps':'😣','stomach ache':'😖','nausea':'🤢','cold or flu':'🤒','sore throat':'😷','tired':'😴','poor sleep':'🌙','back pain':'🦴','acne':'🫧','tender breasts':'💗','cravings':'🍫'};
 const SYMS=['bloating','allergies','hay fever','hangover','headache','migraine','cramps','stomach ache','nausea','cold or flu','sore throat','tired','poor sleep','back pain','acne','tender breasts','cravings'];
 const SEV=['barely','mild','noticeable','bad','awful'];
 const TREE=[['Food & drink',['Groceries','Eating out','Drinks','Coffee & snacks']],['Fun',['Events & tickets','Culture','Games & activities']],['Hobbies',['Craft supplies','Books','Classes']],
@@ -602,7 +603,7 @@ function renderCry(d){
 }
 const saveDay=(k,delay)=>save('days/'+k,{...D(k),k,updated:Date.now()},delay);
 const toggle=(arr,v)=>arr.includes(v)?arr.filter(x=>x!==v):[...arr,v];
-const chips=(list,sel,attr)=>list.map(v=>`<button class="chip" data-${attr}="${esc(v)}" aria-pressed="${sel.includes(v)}">${esc(v)}</button>`).join('');
+const chips=(list,sel,attr,em)=>list.map(v=>`<button class="chip" data-${attr}="${esc(v)}" aria-pressed="${sel.includes(v)}">${em?(em[v]||'✨')+' ':''}${esc(v)}</button>`).join('');
 function face(n){
   const g=['..xxxxxx..','.xffffffx.','xffffffffx','xffffffffx','xffffffffx','xffffffffx','xffffffffx','xffffffffx','.xffffffx.','..xxxxxx..'];
   const F={1:{d:[[2,3],[3,3],[6,3],[7,3],[3,7],[4,6],[5,6],[6,7]],t:[[2,4],[2,5],[2,6],[7,4],[7,5],[7,6]]},
@@ -641,7 +642,7 @@ function renderToday(){
   if(form==='cycle')renderCycleForm();
   if(document.activeElement!==$('#hNote'))$('#hNote').value=d.hNote||'';
   $('#hSev').innerHTML=SEV.map((l,i)=>`<button class="mood" data-sev="${i+1}" aria-pressed="${d.sev===i+1}" style="${d.sev===i+1?'background:var(--pink);color:#fff':''}"><b>${i+1}</b>${l}</button>`).join('');
-  $('#syms').innerHTML=chips(allSyms(),d.syms||[],'sym');
+  $('#syms').innerHTML=chips(allSyms(),d.syms||[],'sym',SYME);
   if(document.activeElement!==$('#note'))$('#note').value=d.note||'';
   const es=ents(d),E=es.find(x=>x.id===curE);
   $('#entryList').innerHTML=es.length?es.map(x=>`<button class="ecard" type="button" data-ent="${esc(x.id)}">${(x.photos||[]).length?`<div class="photos">${x.photos.map(p=>`<figure><img src="${blobURL(p.id)}" alt="Photo" loading="lazy"></figure>`).join('')}</div>`:''}<b>${esc(x.title||'untitled')}</b><em>${esc([x.t,(x.loc??DLOC)?'at '+(x.loc??DLOC):'',x.geo?'pinned':''].filter(Boolean).join(' · '))}</em><span>${esc((x.text||'').trim()||'…')}</span></button>`).join(''):'<p class="muted" style="margin-top:0">No entries yet today.</p>';
