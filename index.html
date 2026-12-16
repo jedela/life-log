@@ -159,6 +159,12 @@ svg text{font-family:"Space Mono",monospace}
 .prow b{display:block;font-size:16px;line-height:1.2}.prow span{font-size:12px;color:var(--soft)}.prow i{font-style:normal;font-size:22px;color:var(--pink)}
 .proj .shop .iprice{width:84px;flex:none;font-size:14px;padding:4px 6px;min-height:34px}.ptotal{margin:12px 0 4px;padding:8px 10px;border:1px solid var(--line);background:var(--bg2);font-size:15px}
 .psub{margin:12px 0 4px;font-size:14px}.psub .muted{font-weight:normal;font-size:12px}.swalt{display:grid;gap:2px;font-size:13px;margin-top:8px}.swalt textarea{min-height:70px}.proj form.slf{display:flex;flex-wrap:nowrap;gap:6px;margin-top:6px;align-items:stretch}.slf input{min-width:0;font-size:14px;padding:6px 8px;min-height:38px}.slf .btn{flex:none;min-height:38px;padding:0 12px}
+#cropper{position:fixed;inset:0;z-index:100;background:var(--panel);display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));gap:10px}
+#cropper .cbar{font-family:VT323,monospace;font-size:22px;color:var(--hot)}#cropper .cbar .muted{font-family:inherit;font-size:15px}
+#cropper .cstage{position:relative;flex:1;overflow:hidden;background:var(--bg2);touch-action:none}#cropper canvas{position:absolute}
+#cropper .cbox{position:absolute;border:2px solid #fff;outline:1px solid var(--line);box-shadow:0 0 0 9999px rgba(58,13,36,.5);cursor:move;touch-action:none}
+#cropper .cbox i{position:absolute;width:22px;height:22px;background:#fff;border:1px solid var(--line)}#cropper .cbox i[data-h=nw]{left:-11px;top:-11px}#cropper .cbox i[data-h=ne]{right:-11px;top:-11px}#cropper .cbox i[data-h=sw]{left:-11px;bottom:-11px}#cropper .cbox i[data-h=se]{right:-11px;bottom:-11px}
+#cropper .cbtns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .hofx{grid-column:1/-1}#prList .hoft .ph.px{aspect-ratio:5/2}.hofx .proj .top{grid-template-columns:1fr}.hofx .cover{width:100%;aspect-ratio:auto;min-height:160px}.hofx .cover img{height:auto;max-height:80vh;object-fit:contain}.hofx .proj{margin-bottom:8px;box-shadow:2px 2px 0 var(--pink);border-color:var(--pink)}
 .proj summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-size:14px;text-decoration:underline}
 .proj form{display:grid;gap:8px;margin-top:6px}
@@ -751,10 +757,32 @@ $('#diaryDone').onclick=closeDiary;$('#entryNew').onclick=()=>openDiary(null);
 $('#entryDel').onclick=()=>{const b=$('#entryDel');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='tap again to delete';return}
   const d=D(day),E=curEnt();if(!E)return;d.entries=ents(d).filter(x=>x.id!==E.id);if(ready){saveDay(day,0);if(assets)(E.photos||[]).forEach(p=>assets.delete(p.id).catch(()=>{}))}closeDiary()};
 $('#foodText').addEventListener('input',e=>{if(!ready)return;const d=D(day);d.foodText=e.target.value;saveDay(day,900);if(d.food)renderFood(d)});
+function cropUI(bm){return new Promise(res=>{
+  const ov=document.createElement('div');ov.id='cropper';
+  ov.innerHTML='<div class="cbar">crop photo <span class="muted">drag the box or its corners</span></div><div class="cstage"><canvas></canvas><div class="cbox"><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div><div class="cbtns"><button class="btn" data-c="sq">square</button><button class="btn" data-c="full">use whole photo</button><button class="btn pri" data-c="ok">crop</button></div>';
+  document.body.appendChild(ov);
+  const st=ov.querySelector('.cstage'),cv=ov.querySelector('canvas'),box=ov.querySelector('.cbox');
+  const W=st.clientWidth,H=st.clientHeight,sc=Math.min(W/bm.width,H/bm.height),dw=bm.width*sc,dh=bm.height*sc,ox=(W-dw)/2,oy=(H-dh)/2;
+  cv.width=Math.round(dw*(devicePixelRatio||1));cv.height=Math.round(dh*(devicePixelRatio||1));Object.assign(cv.style,{left:ox+'px',top:oy+'px',width:dw+'px',height:dh+'px'});
+  cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);
+  let r={x:dw*.08,y:dh*.08,w:dw*.84,h:dh*.84};const MIN=40;
+  const draw=()=>Object.assign(box.style,{left:ox+r.x+'px',top:oy+r.y+'px',width:r.w+'px',height:r.h+'px'});draw();
+  let drag=null;
+  box.addEventListener('pointerdown',e=>{e.preventDefault();box.setPointerCapture(e.pointerId);drag={h:e.target.dataset.h||'move',sx:e.clientX,sy:e.clientY,r:{...r}}});
+  box.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy,o=drag.r;let{x,y,w,h}=o;
+    if(drag.h==='move'){x=Math.min(Math.max(0,o.x+dx),dw-o.w);y=Math.min(Math.max(0,o.y+dy),dh-o.h)}
+    else{if(drag.h.includes('w')){x=Math.min(Math.max(0,o.x+dx),o.x+o.w-MIN);w=o.x+o.w-x}if(drag.h.includes('e'))w=Math.min(Math.max(MIN,o.w+dx),dw-o.x);
+      if(drag.h.includes('n')){y=Math.min(Math.max(0,o.y+dy),o.y+o.h-MIN);h=o.y+o.h-y}if(drag.h.includes('s'))h=Math.min(Math.max(MIN,o.h+dy),dh-o.y)}
+    r={x,y,w,h};draw()});
+  const up=()=>drag=null;box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
+  ov.querySelector('.cbtns').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;
+    if(c==='sq'){const m=Math.min(dw,dh)*.9;r={x:(dw-m)/2,y:(dh-m)/2,w:m,h:m};draw();return}
+    ov.remove();res(c==='full'?null:{x:r.x/sc,y:r.y/sc,w:r.w/sc,h:r.h/sc})});
+})}
 async function shrink(f){
-  try{const bm=await createImageBitmap(f,{imageOrientation:'from-image'});const sc=Math.min(1,1600/Math.max(bm.width,bm.height));
-    const c=document.createElement('canvas');c.width=Math.round(bm.width*sc);c.height=Math.round(bm.height*sc);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
-    return await new Promise(r=>c.toBlob(b=>r(b||f),'image/jpeg',.85))}catch(e){return f}}
+  try{const bm=await createImageBitmap(f,{imageOrientation:'from-image'});const r=(await cropUI(bm))||{x:0,y:0,w:bm.width,h:bm.height};const sc=Math.min(1,1600/Math.max(r.w,r.h));
+    const c=document.createElement('canvas');c.width=Math.max(1,Math.round(r.w*sc));c.height=Math.max(1,Math.round(r.h*sc));c.getContext('2d').drawImage(bm,r.x,r.y,r.w,r.h,0,0,c.width,c.height);
+    return await new Promise(res=>c.toBlob(b=>res(b||f),'image/jpeg',.85))}catch(e){return f}}
 $('#photoIn').addEventListener('change',async e=>{
   const files=[...e.target.files];e.target.value='';if(!assets||!ready||!files.length)return;
   const k=day,eid=curE,msg=$('#photoMsg');let ok=0;
