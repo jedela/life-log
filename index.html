@@ -147,7 +147,11 @@ svg text{font-family:"Space Mono",monospace}
 .hoft .ph{border:1px solid var(--line);background:var(--bg2);display:flex;align-items:center;justify-content:center;overflow:hidden}.hoft .ph.px{aspect-ratio:4/3}.hoft .ph.px .pix{width:40%}
 .hoft img{width:100%;height:auto;max-height:70vh;object-fit:contain;display:block}
 .hoft b{font-size:17px;line-height:1.2}.hoft span{font-size:12px;color:var(--soft)}
-.hofx{grid-column:1/-1}.hofx .proj .top{grid-template-columns:1fr}.hofx .cover{width:100%;aspect-ratio:auto;min-height:160px}.hofx .cover img{height:auto;max-height:80vh;object-fit:contain}.hofx .proj{margin-bottom:8px;box-shadow:2px 2px 0 var(--pink);border-color:var(--pink)}
+.psec{margin:16px 0 6px;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--pink);border-bottom:1px dashed var(--soft);padding-bottom:4px}
+.pphotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:6px;margin-bottom:6px}.pphotos figure{margin:0}.pphotos img{width:100%;aspect-ratio:1/1;object-fit:cover;border:1px solid var(--line);display:block}.pphotos figcaption{font-size:11px;color:var(--soft)}
+.pnotes{width:100%;min-height:120px;font-size:15px}
+.shop{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px dashed var(--soft)}.shop label{flex:1;display:flex;gap:8px;align-items:center;min-height:36px}.shop.done span{text-decoration:line-through;color:var(--soft)}
+.hofx{grid-column:1/-1}#prList .hoft .ph.px{aspect-ratio:5/2}.hofx .proj .top{grid-template-columns:1fr}.hofx .cover{width:100%;aspect-ratio:auto;min-height:160px}.hofx .cover img{height:auto;max-height:80vh;object-fit:contain}.hofx .proj{margin-bottom:8px;box-shadow:2px 2px 0 var(--pink);border-color:var(--pink)}
 .proj summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-size:14px;text-decoration:underline}
 .proj form{display:grid;gap:8px;margin-top:6px}
 .proj textarea{min-height:70px}
@@ -1099,21 +1103,26 @@ function projCard(p){
   return`<div class="proj" data-p="${esc(p.k)}">
   <div class="top"><label class="cover file" aria-label="Picture for ${esc(p.name)}">${cov?`<img src="${blobURL(cov)}" alt="">`:`<span class="pixph">${pixArt(p.medium)}<small>add a picture</small></span>`}${assets?'<input type="file" accept="image/*" data-pcov>':''}</label>
   <div><h3>${esc(p.name)}</h3><div style="margin:4px 0"><span class="tag">${esc(st)}</span></div><div class="muted">${meta}</div></div></div>
-  ${p.notes?`<p class="entry muted" style="font-size:14px">${esc(p.notes.length>200?p.notes.slice(0,200)+'…':p.notes)}</p>`:''}
   ${(()=>{const bits=[st==='completed'?took(p):'',ss.length?ago(lastWorked(p)):'',ss.length?ss.length+(ss.length===1?' session':' sessions')+(tot?' · '+fmtMins(tot)+' total':'')+(mm?', '+fmtMins(mm)+' this month':''):''].filter(Boolean);return bits.length?`<div class="muted" style="margin-top:8px">${esc(bits.join(' · '))}</div>`:''})()}
-  <details${p.k===openLog?' open':''}><summary>log a creative session</summary><form data-plog>
+  <h4 class="psec">progress</h4>
+  ${ss.some(x=>x.photo)?`<div class="pphotos">${ss.filter(x=>x.photo).map(x=>`<figure><img src="${blobURL(x.photo)}" alt="Progress photo" loading="lazy"><figcaption>${esc(fd(x.d))}</figcaption></figure>`).join('')}</div>`:''}
+  <details${p.k===openLog?' open':''}><summary>+ log a session</summary><form data-plog>
     <div class="row"><input type="date" name="d" value="${today()}" aria-label="Date"><input type="number" name="m" min="0" step="5" placeholder="minutes" aria-label="Minutes spent" style="width:9em"></div>
     <textarea name="n" placeholder="what did you do?" aria-label="What did you do"></textarea>
     ${assets?'<label class="row muted" style="gap:8px">progress photo <input type="file" name="ph" accept="image/*" aria-label="Progress photo"></label>':''}
     <div class="row"><button class="btn pri">save session</button><span class="muted" data-pmsg></span></div></form></details>
-  ${ss.length?`<details><summary>history (${ss.length})</summary>${ss.map(x=>`<div class="sess">${x.photo?`<img src="${blobURL(x.photo)}" alt="Progress photo">`:''}<div><b>${esc(fd(x.d))}${x.mins?' · '+esc(fmtMins(x.mins)):''}</b>${x.note?'\n'+esc(x.note):''}</div><button class="x" data-srm="${esc(x.id)}" aria-label="Remove session">×</button></div>`).join('')}</details>`:''}
+  ${ss.length?`<div class="plog">${ss.map(x=>`<div class="sess">${x.photo?`<img src="${blobURL(x.photo)}" alt="Progress photo">`:''}<div><b>${esc(fd(x.d))}${x.mins?' · '+esc(fmtMins(x.mins)):''}</b>${x.note?'\n'+esc(x.note):''}</div><button class="x" data-srm="${esc(x.id)}" aria-label="Remove session">×</button></div>`).join('')}</div>`:'<p class="muted" style="font-size:13px">No sessions logged.</p>'}
+  <h4 class="psec">notes</h4>
+  <textarea data-pf="notes" class="pnotes" placeholder="pattern, yarn weight, ideas, links…" aria-label="Notes">${esc(p.notes||'')}</textarea>
+  <h4 class="psec">shopping list</h4>
+  ${(p.shop||[]).slice().sort((a,b)=>a.done-b.done).map(x=>`<div class="shop${x.done?' done':''}"><label><input type="checkbox" data-shopck="${esc(x.id)}"${x.done?' checked':''}> <span>${esc(x.t)}</span></label><button class="x" data-shoprm="${esc(x.id)}" aria-label="Remove">×</button></div>`).join('')}
+  <form data-shop class="row" style="display:flex;margin-top:6px"><input type="text" placeholder="add something to buy" aria-label="Add to shopping list" style="flex:1"><button class="btn">add</button></form>
   <details><summary>edit details</summary><div class="edit-grid">
     <label>name<input type="text" data-pf="name" value="${esc(p.name)}"></label>
     <label>medium<select data-pf="medium"><option value="">(none)</option>${opts([...new Set([...MEDS,p.medium].filter(Boolean))],p.medium)}</select></label>
     <label>state<select data-pf="status">${opts(ST,st)}</select></label>
     <label>start date<input type="date" data-pf="start" value="${esc(p.start||'')}"></label>
     ${st==='completed'?`<label>finished date<input type="date" data-pf="end" value="${esc(p.end||'')}"></label>`:''}
-    <label style="grid-column:1/-1">notes<textarea data-pf="notes">${esc(p.notes||'')}</textarea></label>
   </div><div class="row" style="margin-top:10px">${p.cover?'<button class="btn" data-pcovrm>remove picture</button>':''}<button class="btn" data-pdel>delete project</button></div></details>
   </div>`}
 let openLog=null;
@@ -1166,12 +1175,17 @@ $('#tsForm').addEventListener('submit',async e=>{e.preventDefault();if(!ready)re
 let hofK=null;
 const PIX={"paint": "....dddddd....ddwwwwwwd..dwwwwwwwwwddwppwwbbwwwddwppwwbbwyyddwwwwwwwwyyddwggwdddwwwddwggd...dwwd.dwwd...dvvd.dwwwdddwvvd..ddwwwwwwd.....dddddd..", "yarn": "....dddd......ddpllpdd...dpllpplppd..dlppllppllddpplppllpppddplppllpplpddlppllpplppddpllppllppd..dpplpplppd..ddpplpppdd...dddddddd..............", "hoop": "....dddd......ddssssdd...dsswwwwssd..dswwppwwsd.dswwpyypwwsddswwwppwwwsddswwwgwwwwsddswwwggwwwsd.dswwwgwwsd..dsswwwwssd...ddssssdd......dddd....", "spool": ".dddddddddd..dssssssssd...dddddddd....dpplpppd....dpppplpd....dplppppd....dppplppd....dpppppld....dddddddd...dssssssssd..dddddddddd.............", "pencil": "........ddd........dlvvd......dpvvvd.....dpppvd.....dpppvd.....dpppvd.....dpppvd.....dsppvd......dsssd......dddsd.......ddd.....................", "trophy": "..dddddddd..ddyyyyyyyydddydyyyywydyddydyyyywydyd.ddyyyyyydd...dyyyyyyd.....ddyydd........dd.........dyyd.......dddddd......dppppd......dddddd..."},PIXC={"d": "#3a0d24", "w": "#fff6fa", "p": "#e0218a", "l": "#fda4c8", "b": "#86c3ff", "y": "#ffd35c", "g": "#7ad4a5", "v": "#ceacf7", "s": "#d9a87a"};
 const pixArt=m=>{const a=PIX[{'oil painting':'paint','crochet':'yarn','knitting':'yarn','embroidery':'hoop','sewing':'spool','coloured pencil drawing':'pencil'}[m]||'trophy'],g={};[...a].forEach((c,i)=>{if(PIXC[c])(g[c]=g[c]||[]).push(`M${i%12} ${(i/12|0)}h1v1h-1z`)});return`<svg class="pix" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">${Object.entries(g).map(([c,d])=>`<path fill="${PIXC[c]}" d="${d.join('')}"/>`).join('')}</svg>`};
+function projTile(p){if(p.k===hofK)return`<div class="hofx">${projCard(p)}<button class="btn" data-hof="${esc(p.k)}">close</button></div>`;
+  const cov=p.cover||(p.sessions||[]).slice().sort((a,b)=>a.d<b.d?1:-1).find(x=>x.photo)?.photo,st=stOf(p),lw=lastWorked(p);
+  const sub=st==='completed'?(p.end?'finished '+fd(p.end,true):''):[p.medium,lw?ago(lw):''].filter(Boolean).join(' · ');
+  const open=(p.shop||[]).filter(x=>!x.done).length;
+  return`<button class="hoft" data-hof="${esc(p.k)}" aria-expanded="false"><div class="ph${cov?'':' px'}">${cov?`<img src="${blobURL(cov)}" alt="">`:pixArt(p.medium)}</div><b>${esc(p.name)}</b><span>${esc(sub)}${open?` · ${open} to buy`:''}</span></button>`}
 function renderHof(done){
   done=done.slice().sort((a,b)=>(b.end||b.start||'')>(a.end||a.start||'')?1:-1);
   const yr=today().slice(0,4),thisY=done.filter(p=>(p.end||'').startsWith(yr)).length;
   $('#hofSum').textContent=done.length?`${done.length} finished ${done.length===1?'project':'projects'}${thisY?`, ${thisY} of them in ${yr}`:''}. Tap one to see it.`:'';
   const by={};done.forEach(p=>{const m=p.medium||'other';(by[m]=by[m]||[]).push(p)});const mo=Object.keys(by).sort((a,b)=>by[b].length-by[a].length||((MEDS.indexOf(a)+99)%99)-((MEDS.indexOf(b)+99)%99));
-  const tile=p=>{if(p.k===hofK)return`<div class="hofx">${projCard(p)}<button class="btn" data-hof="${esc(p.k)}">close</button></div>`;const cov=p.cover||(p.sessions||[]).find(x=>x.photo)?.photo;return`<button class="hoft" data-hof="${esc(p.k)}" aria-expanded="${p.k===hofK}"><div class="ph${cov?'':' px'}">${cov?`<img src="${blobURL(cov)}" alt="">`:pixArt(p.medium)}</div><b>${esc(p.name)}</b><span>${esc(p.end?'finished '+fd(p.end,true):'')}</span></button>`};
+  const tile=projTile;
   $('#hof').innerHTML=done.length?mo.map(y=>`<div class="hofy">${esc(y)} <span class="muted" style="font-size:16px">(${by[y].length})</span></div><div class="hofg">${by[y].map(tile).join('')}</div>`).join(''):'<div class="empty">Projects you mark completed go up here. Add past ones with the state set to completed and their dates.</div>';
 }
 function renderProjects(){
@@ -1179,7 +1193,7 @@ function renderProjects(){
   renderThList();
   const ps=Object.values(S.projects),sortL=(a,b)=>(lastWorked(b)||b.start||'')>(lastWorked(a)||a.start||'')?1:-1;
   const groups=['in progress','planned','idea'].map(g=>[g,ps.filter(p=>stOf(p)===g).sort(sortL)]).filter(([,l])=>l.length),done=ps.filter(p=>stOf(p)==='completed').sort(sortL);
-  $('#prList').innerHTML=groups.length?groups.map(([g,l])=>`<div class="grp">${esc(g)} (${l.length})</div>`+l.map(projCard).join('')).join(''):'<div class="empty">Add the projects you have on the go, then log each time you work on one.</div>';
+  $('#prList').innerHTML=groups.length?groups.map(([g,l])=>`<div class="grp">${esc(g)} (${l.length})</div><div class="hofg">${l.map(projTile).join('')}</div>`).join(''):'<div class="empty">Add the projects you have on the go, then log each time you work on one.</div>';
   renderHof(done);
   const since=addDays(today(),-29),rows=ps.map(p=>{const ss=(p.sessions||[]).filter(x=>x.d>=since);return[p.name,ss.reduce((a,x)=>a+(x.mins||0),0),ss.length]}).filter(r=>r[2]);
   const anyMins=rows.some(r=>r[1]);rows.sort((a,b)=>(anyMins?b[1]-a[1]:b[2]-a[2]));
@@ -1206,6 +1220,10 @@ prRoot.addEventListener('change',async e=>{const el=e.target,c=el.closest('.proj
     saveProj(p);if(f!=='name'&&f!=='notes')renderProjects()}
   else if(el.matches('[data-pcov]')&&el.files[0]&&assets){try{p.cover=(await assets.upload(await shrink(el.files[0]))).id;saveProj(p);renderProjects()}catch(err){banner('Picture not saved: '+(err&&err.message||err))}}});
 prRoot.addEventListener('click',e=>{const t=e.target.closest('[data-hof]');if(!t)return;hofK=hofK===t.dataset.hof?null:t.dataset.hof;renderProjects();const x=hofK&&$('.hofx');if(x)x.scrollIntoView({behavior:'smooth',block:'start'})});
+prRoot.addEventListener('submit',e=>{const f=e.target.closest('form[data-shop]');if(!f)return;e.preventDefault();if(!ready)return;const p=S.projects[f.closest('.proj').dataset.p],i=f.querySelector('input'),t=i.value.trim();if(!p||!t)return;
+  p.shop=[...(p.shop||[]),{id:'b'+Date.now().toString(36),t,done:false}];saveProj(p);renderProjects();const n=$(`.proj[data-p="${p.k}"] form[data-shop] input`);if(n)n.focus()});
+prRoot.addEventListener('change',e=>{const el=e.target;if(!el.matches('[data-shopck]')||!ready)return;const p=S.projects[el.closest('.proj').dataset.p];const x=(p.shop||[]).find(x=>x.id===el.dataset.shopck);if(!x)return;x.done=el.checked;saveProj(p);renderProjects()});
+prRoot.addEventListener('click',e=>{const b=e.target.closest('[data-shoprm]');if(!b||!ready)return;const p=S.projects[b.closest('.proj').dataset.p];p.shop=(p.shop||[]).filter(x=>x.id!==b.dataset.shoprm);saveProj(p);renderProjects()});
 prRoot.addEventListener('focusout',e=>{if(e.target.matches('[data-pf=name]'))renderProjects()});
 prRoot.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!ready)return;const c=b.closest('.proj');if(!c)return;const p=S.projects[c.dataset.p];if(!p)return;
   if(b.dataset.srm!=null){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='delete?';b.style.minWidth='70px';return}
