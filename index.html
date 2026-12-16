@@ -70,6 +70,12 @@ nav a[aria-current]{background:var(--pink);color:#fff}
 .quad[aria-pressed=false]{opacity:.7}
 .qwords{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;padding:10px;border:1px dashed var(--line)}
 .qwords .chip{border-radius:6px}
+.symths{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px}
+.symth{min-height:56px;text-align:left;padding:8px 10px;border:1px solid var(--line);background:var(--panel);box-shadow:2px 2px 0 var(--line);display:flex;flex-direction:column;justify-content:space-between;gap:2px}
+.symth b{font-family:VT323,monospace;font-size:21px;font-weight:400;line-height:1}.symth span{font-size:12px;color:var(--soft)}
+.symth.on{box-shadow:inset 0 0 0 2px var(--line),2px 2px 0 var(--line)}
+.symth[aria-expanded=true]{background:var(--pink);color:#fff}.symth[aria-expanded=true] span{color:#fff}
+.symd{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding:10px;border:1px dashed var(--line)}
 .mchip{background:var(--qc);color:#2b0a1e}
 .mchip[aria-pressed=true]{background:var(--qc);color:#2b0a1e;box-shadow:inset 0 0 0 2px var(--line)}
 .mchip[aria-pressed=false]{background:transparent}
@@ -166,6 +172,7 @@ svg text{font-family:"Space Mono",monospace}
 #cropper .cbox i{position:absolute;width:22px;height:22px;background:#fff;border:1px solid var(--line)}#cropper .cbox i[data-h=nw]{left:-11px;top:-11px}#cropper .cbox i[data-h=ne]{right:-11px;top:-11px}#cropper .cbox i[data-h=sw]{left:-11px;bottom:-11px}#cropper .cbox i[data-h=se]{right:-11px;bottom:-11px}
 #cropper .czoom{display:flex;align-items:center;gap:10px;font-size:14px}#cropper .czoom input{flex:1;accent-color:var(--pink)}
 #cropper .cbtns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.dnavr{display:flex;align-items:center;gap:6px;position:relative}.dnav{all:unset;cursor:pointer;font-size:26px;line-height:1;padding:2px 10px;color:var(--pink)}.dnav:disabled{opacity:.25;cursor:default}#dayLbl{font-family:VT323,monospace;font-size:24px;min-width:5.5em;text-align:center}.calbtn{all:unset;cursor:pointer;margin-left:auto;padding:4px;line-height:0}#dayPick{position:absolute;right:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
 .hofx{grid-column:1/-1}#prList .hoft .ph.px{aspect-ratio:5/2}.hofx .proj .top{grid-template-columns:1fr}.hofx .cover{width:100%;aspect-ratio:auto;min-height:160px}.hofx .cover img{height:auto;max-height:80vh;object-fit:contain}.hofx .proj{margin-bottom:8px;box-shadow:2px 2px 0 var(--pink);border-color:var(--pink)}
 .proj summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-size:14px;text-decoration:underline}
 .proj form{display:grid;gap:8px;margin-top:6px}
@@ -258,15 +265,13 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
   <a href="#today">today</a><a href="#trends">trends</a><a href="#money">money</a><a href="#projects">projects</a><a href="#import">import</a>
 </nav>
 <div id="banner" class="banner" hidden></div>
-<div class="stats" id="stats"></div>
 
 <section id="v-today">
   <div class="win"><div class="bar"><h2 id="dayTitle">today.log</h2><i></i><i></i></div>
   <div class="body">
-    <div class="row" style="justify-content:space-between">
-      <button class="btn" id="prev" aria-label="Previous day">&lt; prev</button>
-      <input type="date" id="dayPick" aria-label="Day">
-      <button class="btn" id="next" aria-label="Next day">next &gt;</button>
+    <div class="dnavr">
+      <button class="dnav" id="prev" aria-label="Previous day">‹</button><span id="dayLbl">today</span><button class="dnav" id="next" aria-label="Next day">›</button>
+      <button class="calbtn" id="calBtn" aria-label="Pick a day"><svg viewBox="0 0 12 11" width="30" height="28" shape-rendering="crispEdges" aria-hidden="true"><path fill="#3a0d24" d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM7 0h1v1h-1zM8 0h1v1h-1zM9 0h1v1h-1zM10 0h1v1h-1zM11 0h1v1h-1zM0 1h1v1h-1zM11 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM9 2h1v1h-1zM11 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM10 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM11 7h1v1h-1zM0 8h1v1h-1zM11 8h1v1h-1zM0 9h1v1h-1zM11 9h1v1h-1zM0 10h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM11 10h1v1h-1z"/><path fill="#e0218a" d="M1 1h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM10 1h1v1h-1zM1 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM10 2h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1z"/><path fill="#fff6fa" d="M1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM1 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM10 5h1v1h-1zM1 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM9 6h1v1h-1zM10 6h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM9 7h1v1h-1zM10 7h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM9 8h1v1h-1zM10 8h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM6 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1z"/></svg></button><input type="date" id="dayPick" aria-label="Day" tabindex="-1">
     </div>
     <div id="pickWrap">
       <h3>What are you tracking?</h3>
@@ -330,14 +335,21 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 
   <div class="win" data-form="health" hidden><div class="bar"><h2>health.sys</h2><i></i><i></i></div>
   <div class="body">
+    
+    
+    
     <ul class="logged" id="hLog" style="margin:0 0 10px"></ul>
     <h3 style="margin-top:0" id="hHead">Log a symptom</h3>
     <label class="muted" style="display:flex;gap:8px;align-items:center;margin-bottom:8px">time <input type="time" id="hT" style="width:auto"></label>
-    <div class="row" id="syms"></div>
-    <form class="row" id="symForm" style="margin-top:8px"><input type="text" id="symNew" placeholder="add another symptom" aria-label="Add a symptom"><button class="btn">add</button></form>
-    <div class="row" style="margin-top:6px;gap:8px"><button class="btn" type="button" id="symEd">edit list</button><button class="btn" type="button" id="symReset" hidden>restore defaults</button></div>
+    <p class="muted" style="margin-top:0">Pick an area, then what you're noticing.</p>
+    <div class="symths" id="syms"></div>
+    <div id="symDet"></div>
+    <div class="row" id="symPicked" style="margin-top:10px"></div>
     <h3>How bad?</h3>
     <div class="moods" id="hSev"></div>
+    <h3>Extenuating circumstances</h3>
+    <p class="muted" style="margin-top:0">Anything that throws the whole day off.</p>
+    <div class="row" id="extTags"></div>
     <h3>Notes</h3>
     <textarea id="hNote" aria-label="Note" placeholder="note, optional. e.g. after a big dinner"></textarea>
     <div class="row" style="margin-top:8px;justify-content:space-between"><span class="muted" id="hMsg"></span><button class="btn pri" id="hGo">save</button></div>
@@ -391,6 +403,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 </section>
 
 <section id="v-trends" hidden>
+  <div class="stats" id="stats"></div>
   <div class="win"><div class="bar"><h2>last five weeks</h2><i></i><i></i></div>
   <div class="body">
     <div class="legend" aria-label="Legend"><span><i style="background:var(--m1)"></i>awful</span><span><i style="background:var(--m2)"></i>low</span><span><i style="background:var(--m3)"></i>okay</span><span><i style="background:var(--m4)"></i>good</span><span><i style="background:var(--m5)"></i>great</span><span><i style="background:var(--panel);box-shadow:inset 0 -4px 0 #b0003a"></i>period</span></div>
@@ -498,6 +511,13 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
     <p class="muted">Deletes every entry and photo stored in this app on this phone. Save a backup first if you might want it back.</p>
     <button class="btn" id="wipeGo">erase it all</button></details>
   </div></div>
+  <div class="win"><div class="bar"><h2>symptoms.cfg</h2><i></i><i></i></div>
+  <div class="body" id="symCfg">
+    <p style="margin-top:0">The symptom list in the health tracker, grouped by body area. Tap one to remove it.</p>
+    <div id="symCfgList"></div>
+    <form id="symCfgForm" class="row" style="margin-top:12px"><select id="symCfgTh" aria-label="Area"></select><input type="text" id="symCfgNew" placeholder="add a symptom" aria-label="New symptom" style="flex:1 1 10em"><button class="btn">add</button></form>
+    <div class="row" style="margin-top:10px"><button class="btn" type="button" id="symReset">restore defaults</button></div>
+  </div></div>
   </div>
 </section>
 </div>
@@ -603,12 +623,12 @@ const WHY=['feeling overwhelmed or stressed','feeling hopeless, aimless or exist
 const ILAB=['a few tears','teary','crying','sobbing','can\'t stop'];
 let cd=null;
 const newDraft=()=>({id:null,t:day===today()?hhmm():'',i:null,why:[],note:''});
-const FORMS=[['mood','mood','rating, feelings, stress'],['cry','crying','time, intensity and why'],['cycle','cycle','period start and end'],['health','health','bloating, allergies, hangovers…'],['proj','project','log a creative session'],['thought','thoughts','post a quick thought'],['food','food','what you ate'],['diary','diary','entry and photos']];
+const FORMS=[['mood','mood','rating, feelings, stress'],['cry','crying','time, intensity and why'],['cycle','cycle','period start and end'],['health','health','track symptoms'],['proj','project','log a creative session'],['thought','thoughts','post a quick thought'],['food','food','what you ate'],['diary','diary','entry and photos']];
 function tileSum(k,d){
   if(k==='mood'){const w=(d.meter||[]).length?d.meter:(d.feels||[]);const bits=[d.mood?MOODS[d.mood-1][1]:'',w.slice(0,2).join(', '),d.stress?'stress '+STRESS[d.stress-1][1]:''].filter(Boolean);return bits.join(' · ')}
   if(k==='cry'){const n=(d.cries||[]).length;return n?n+(n===1?' cry':' cries'):''}
   if(k==='cycle'){const p=phaseOf(day,cycle());return p?'day '+p.n+' · '+p.ph:''}
-  if(k==='health')return(d.syms||[]).slice(0,3).join(', ')+((d.syms||[]).length>3?'…':'');
+  if(k==='health'){const a=[...(d.ext||[]),...(d.syms||[])];return a.slice(0,3).join(', ')+(a.length>3?'…':'')}
   if(k==='proj'){const n=Object.values(S.projects).reduce((a,p)=>a+(p.sessions||[]).filter(x=>x.d===day).length,0);return n?n+(n===1?' session':' sessions'):''}
   if(k==='thought'){const n=Object.values(S.thoughts).filter(x=>x.d===day).length;return n?n+(n===1?' thought':' thoughts'):''}
   if(k==='food')return (d.foodText||'').trim()?'written':'';
@@ -647,9 +667,33 @@ function renderHealthForm(d){if(!hD||hD.day!==day)hD={day,id:null,t:day===today(
   $('#hHead').textContent=hD.id?'Edit entry':L.length?'Log another':'Log a symptom';$('#hGo').textContent=hD.id?'update':'save';
   if(document.activeElement!==$('#hT'))$('#hT').value=hD.t;if(document.activeElement!==$('#hNote'))$('#hNote').value=hD.note;
   $('#hSev').innerHTML=SEV.map((l,i)=>`<button class="mood" data-sev="${i+1}" aria-pressed="${hD.sev===i+1}" style="${hD.sev===i+1?'background:var(--pink);color:#fff':''}"><span style="display:block;margin:4px 0 2px">${batt(i+1)}</span><span style="font-size:12px;letter-spacing:-.02em">${l}</span></button>`).join('');
-  $('#syms').innerHTML=symEdit?(S.prefs.syms||SYMS).map(v=>`<button class="chip" data-symdel="${esc(v)}">${esc(v)} ×</button>`).join(''):chips(allSyms(),hD.syms,'sym');
-  $('#symEd').textContent=symEdit?'done':'edit list';$('#symReset').hidden=!symEdit;$('#symNew').placeholder=symEdit?'add a symptom to your list':'add another symptom';}
-let symEdit=false;const saveSyms=l=>{S.prefs.syms=l;save('prefs/main',S.prefs,0)};
+  const TH=symThemes();if(symOpen&&!TH.some(t=>t[0]===symOpen))symOpen=null;
+  $('#syms').innerHTML=TH.map(([id,l,list])=>{const n=list.filter(x=>hD.syms.includes(x)).length;return`<button class="symth${n?' on':''}" data-symth="${id}" aria-expanded="${symOpen===id}"><b>${esc(l)}</b><span>${n?n+' picked':esc(list.slice(0,2).join(', ')+(list.length>2?'…':''))}</span></button>`}).join('');
+  const O=TH.find(t=>t[0]===symOpen);$('#symDet').innerHTML=O?`<div class="symd">${chips(O[2],hD.syms,'sym')}</div>`:'';
+  $('#extTags').innerHTML=chips(EXT,d.ext||[],'ext');
+  $('#symPicked').innerHTML=hD.syms.map(v=>`<button class="chip" data-sym="${esc(v)}" aria-pressed="true" aria-label="remove ${esc(v)}">${esc(v)} ×</button>`).join('');}
+let symOpen=null;
+const EXT=['hangover','traumatic event','acute illness','injury','bereavement','jet lag','medication change'];
+const SYMT=[['general','whole body',['tired','poor sleep','cold or flu','fever','chills','night sweats','hangover','low appetite']],
+['head','head & nerves',['headache','migraine','dizziness','brain fog','numbness or tingling']],
+['nose','nose & sinuses',['congestion','runny nose','post-nasal drip','sneezing','sinus pressure','allergies','hay fever']],
+['throat','throat & mouth',['sore throat','hoarse voice','swollen glands','mouth ulcer','dry mouth']],
+['eyes','eyes & ears',['itchy eyes','watery eyes','earache','blocked ears']],
+['chest','chest & breathing',['cough','wheezing','short of breath','chest tightness','racing heart']],
+['gut','stomach & gut',['bloating','stomach ache','nausea','heartburn','gas','constipation','diarrhoea']],
+['cycle','period & hormones',['cramps','tender breasts','cravings','spotting','pelvic pain']],
+['muscles','muscles & joints',['back pain','neck pain','joint pain','muscle aches','stiffness']],
+['skin','skin',['acne','rash','itching','hives','dry skin']],
+['other','other',[]]];
+const SYMDEF=SYMT.flatMap(t=>t[2]);
+const symCfg=()=>{const c=S.prefs.symCfg||{};return{hide:[...(c.hide||[])],add:{...(c.add||{})}}};
+const saveCfg=c=>{S.prefs.symCfg=c;save('prefs/main',S.prefs,0)};
+function symThemes(){const c=symCfg(),old=(S.prefs.syms||[]).filter(x=>!SYMDEF.includes(x));return SYMT.map(([id,l,list])=>{let L=[...list.filter(x=>!c.hide.includes(x)),...(c.add[id]||[])];if(id==='other')L=[...new Set([...L,...old])];return[id,l,L]}).filter(t=>t[2].length)}
+function addSym(v,th){if(symThemes().some(t=>t[2].includes(v)))return;const c=symCfg();if(c.hide.includes(v))c.hide=c.hide.filter(x=>x!==v);else c.add[th]=[...(c.add[th]||[]),v];saveCfg(c)}
+function delSym(v){const c=symCfg();if(SYMDEF.includes(v)&&!c.hide.includes(v))c.hide.push(v);Object.keys(c.add).forEach(k=>c.add[k]=c.add[k].filter(x=>x!==v));if(S.prefs.syms)S.prefs.syms=S.prefs.syms.filter(x=>x!==v);saveCfg(c)}
+function renderSymCfg(){const TH=symThemes();
+  $('#symCfgList').innerHTML=TH.map(([id,l,L])=>`<div class="grp">${esc(l)}</div><div class="row">${L.map(v=>`<button class="chip" data-symdel="${esc(v)}" aria-label="remove ${esc(v)}">${esc(v)} ×</button>`).join('')}</div>`).join('');
+  const cur=$('#symCfgTh').value||'other';$('#symCfgTh').innerHTML=SYMT.map(([id,l])=>`<option value="${id}"${id===cur?' selected':''}>${esc(l)}</option>`).join('')}
 function allSyms(){const s=new Set(S.prefs.syms||SYMS);(hD?.syms||[]).forEach(a=>s.add(a));return[...s];Object.values(S.days).forEach(d=>(d.syms||[]).forEach(a=>s.add(a)));return[...s]}
 function allActs(){const s=new Set(ACTS);Object.values(S.days).forEach(d=>(d.acts||[]).forEach(a=>s.add(a)));return[...s]}
 function renderToday(){
@@ -660,9 +704,9 @@ function renderToday(){
   if(form==='cry')renderCry(d);
   if(form==='proj')renderTs();
   if(form==='thought')renderTh();
-  $('#dayPick').value=day;
+  $('#dayPick').value=day;{const t0=today();$('#dayLbl').textContent=day===t0?'today':day===addDays(t0,-1)?'yesterday':pd(day).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).toLowerCase()}
   $('#dayTitle').textContent=day===t?'today.log':pd(day).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}).toLowerCase()+'.log';
-  $('#next').disabled=day>=t;
+  $('#next').disabled=day>=t;$('#next').style.visibility=day>=t?'hidden':'';
   $('#moods').innerHTML=MOODS.map(([n,l])=>`<button class="mood" data-mood="${n}" aria-pressed="${d.mood===n}" style="background:var(--m${n})">${face(n)}${l}</button>`).join('');
   $('#quads').innerHTML=QUADS.map(([id,l,h,c])=>`<button class="quad" data-quad="${id}" aria-pressed="${meterQ===id}" style="background:${c}"><b>${l}</b><span>${h}</span></button>`).join('');
   const Q=QUADS.find(q=>q[0]===meterQ),mw=d.meter||[];
@@ -707,15 +751,14 @@ function onDayClick(e){
   else if(b.dataset.mw)d.meter=toggle(d.meter||[],b.dataset.mw);
   else if(b.dataset.stress){const n=+b.dataset.stress;d.stress=d.stress===n?null:n}
   else if(b.dataset.stag)d.stTags=toggle(d.stTags||[],b.dataset.stag);
+  else if(b.dataset.ext)d.ext=toggle(d.ext||[],b.dataset.ext);
   else if(b.dataset.feel)d.feels=toggle(d.feels||[],b.dataset.feel);
   else if(b.dataset.act)d.acts=toggle(d.acts||[],b.dataset.act);
   else if(b.dataset.stool){const now=new Date();d.stools=[...(d.stools||[]),{t:pad(now.getHours())+':'+pad(now.getMinutes()),type:+b.dataset.stool}].sort((a,b)=>a.t<b.t?-1:1)}
   else if(b.dataset.rm){d.stools=d.stools.filter((_,i)=>i!==+b.dataset.rm)}
   else if(b.dataset.sev){const n=+b.dataset.sev;hD.sev=hD.sev===n?null:n;renderHealthForm(d);return}
   else if(b.dataset.sym){hD.syms=toggle(hD.syms,b.dataset.sym);renderHealthForm(d);return}
-  else if(b.dataset.symdel){saveSyms((S.prefs.syms||SYMS).filter(x=>x!==b.dataset.symdel));renderHealthForm(d);return}
-  else if(b.id==='symEd'){symEdit=!symEdit;renderHealthForm(d);return}
-  else if(b.id==='symReset'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='tap again to restore';return}saveSyms(SYMS.slice());renderHealthForm(d);return}
+  else if(b.dataset.symth){symOpen=symOpen===b.dataset.symth?null:b.dataset.symth;renderHealthForm(d);return}
   else if(b.dataset.hedit){const x=hlog(d).find(x=>x.id===b.dataset.hedit);if(!x)return;hD={day,id:x.id,t:x.t||'',syms:[...(x.syms||[])],sev:x.sev||null,note:x.note||''};renderHealthForm(d);$('#hHead').scrollIntoView({behavior:'smooth',block:'center'});return}
   else if(b.dataset.hrm){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='delete?';b.style.minWidth='70px';return}d.hlog=hlog(d).filter(x=>x.id!==b.dataset.hrm);if(hD.id===b.dataset.hrm)hD=null;syncH(d)}
   else if(b.id==='hGo'){if(!hD.syms.length&&!hD.note.trim()){$('#hMsg').textContent='pick a symptom or add a note';return}
@@ -830,9 +873,14 @@ ${txt}
 $('#actForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#actNew').value.trim().toLowerCase();if(!v||!ready)return;const d=D(day);if(!d.acts.includes(v))d.acts=[...d.acts,v];$('#actNew').value='';saveDay(day,300);renderToday()});
 $('#prev').onclick=()=>{day=addDays(day,-1);cd=null;renderToday()};
 $('#next').onclick=()=>{if(day<today()){day=addDays(day,1);cd=null;renderToday()}};
+$('#calBtn').onclick=()=>{const i=$('#dayPick');i.max=today();try{i.showPicker()}catch(e){i.focus();i.click()}};
 $('#dayPick').onchange=e=>{if(e.target.value&&e.target.value<=today()){day=e.target.value;cd=null;renderToday()}};
 $('#hNote').addEventListener('input',e=>{if(hD)hD.note=e.target.value});$('#hT').addEventListener('input',e=>{if(hD)hD.t=e.target.value});
-$('#symForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#symNew').value.trim().toLowerCase();if(!v||!ready)return;const L=S.prefs.syms||SYMS;if(!L.includes(v))saveSyms([...L,v]);if(hD&&!symEdit&&!hD.syms.includes(v))hD.syms=[...hD.syms,v];$('#symNew').value='';renderHealthForm(D(day))});
+
+$('#symCfg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!ready)return;
+  if(b.dataset.symdel){delSym(b.dataset.symdel);renderSymCfg();return}
+  if(b.id==='symReset'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='tap again to restore';return}b.dataset.sure='';b.textContent='restore defaults';S.prefs.syms=SYMS.slice();saveCfg({hide:[],add:{}});renderSymCfg()}});
+$('#symCfgForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#symCfgNew').value.trim().toLowerCase();if(!v||!ready)return;addSym(v,$('#symCfgTh').value);$('#symCfgNew').value='';renderSymCfg()});
 $('[data-form=cycle]').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(!ready&&b.type!=='submit'){$('#perMsg').textContent='Still loading, so that was not saved.';return}
@@ -923,8 +971,8 @@ function renderStats(){
   const hearts=av==null?'<b>–</b>':`<span class="lives" role="img" aria-label="mood ${av.toFixed(1)} out of 5" style="margin:6px 0 5px">${[0,1,2,3,4].map(i=>{const f=Math.max(0,Math.min(1,av-i));return`<svg viewBox="0 0 7 6" shape-rendering="crispEdges" aria-hidden="true"><g fill="#fff" opacity=".3">${HPS}</g>${f?`<clipPath id="shc${i}"><rect width="${(7*f).toFixed(2)}" height="6"/></clipPath><g fill="#fff" clip-path="url(#shc${i})">${HPS}</g>`:''}</svg>`}).join('')}</span>`;
   const nwd=[...new Set(Object.values(S.accts).flatMap(a=>(a.hist||[]).map(h=>h.d)))].filter(d=>d<=t).sort();
   let arrow='',nwLab='net worth';if(nwd.length>1){const pv=nwd[nwd.length-2],ch=netWorth(t)-netWorth(pv);if(ch){arrow=ch>0?' ▲':' ▼';nwLab=`net worth, ${ch>0?'up':'down'} since ${pd(pv).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}`}}
-  const m=t.slice(0,7),spent=(S.tx[m]?.rows||[]).filter(r=>r.amt<0&&!isT(r)).reduce((a,r)=>a-r.amt,0);
-  const items=[[hearts,'avg mood, 7 days',1],[pt?('day '+pt.n):'–',pt?(pt.ph+' phase'):'add a period to start'],[Object.keys(S.accts).length?gbp0.format(netWorth(t))+arrow:'–',nwLab],[gbp0.format(spent),'spent this month']];
+  const d3=pd(t);d3.setMonth(d3.getMonth()-3);const since3=ymd(d3),fin=Object.values(S.projects).filter(p=>stOf(p)==='completed'&&p.end&&p.end>=since3&&p.end<=t).length;
+  const items=[[hearts,'avg mood, 7 days',1],[pt?('day '+pt.n):'–',pt?(pt.ph+' phase'):'add a period to start'],[Object.keys(S.accts).length?gbp0.format(netWorth(t))+arrow:'–',nwLab],[String(fin),(fin===1?'project':'projects')+' finished, 3 months']];
   $('#stats').innerHTML=items.map(([b,s,raw])=>`<div class="stat">${raw?b:`<b>${esc(b)}</b>`}<span>${esc(s)}</span></div>`).join('');
 }
 
@@ -1300,7 +1348,7 @@ function renderProjects(){
   const mr=Object.entries(bm).filter(([,v])=>v).sort((a,b)=>b[1]-a[1]);
   $('#prChart').innerHTML=rows.length?hbars(rows.map(([n,m,c])=>[n,anyMins?m:c,(m?fmtMins(m)+' · ':'')+c+(c===1?' session':' sessions')]),Math.max(1,...rows.map(r=>anyMins?r[1]:r[2])))+(mr.length>1?'<h3>By medium</h3>'+hbars(mr.map(([k,v])=>[k,v,anyMins?fmtMins(v):v+'']),mr[0][1]):''):'<div class="empty">Sessions from the last 30 days show here.</div>';
 }
-const saveProj=p=>{S.projects[p.k]=p;save('projects/'+p.k,p,0)};
+const saveProj=p=>{S.projects[p.k]=p;save('projects/'+p.k,p,0);renderStats()};
 $('#prForm').addEventListener('submit',e=>{e.preventDefault();if(!ready)return;const n=$('#prName').value.trim();if(!n)return;
   const k='p'+Date.now().toString(36),st=$('#prSt').value,sd=$('#prS').value,ed=$('#prE').value;const np={k,name:n,medium:$('#prMed').value,status:st,start:st==='in progress'||st==='completed'?(sd||(st==='in progress'?today():'')):'',created:today(),sessions:[]};
   if(st==='completed')np.end=ed||today();if(st==='completed')pTab='hof';saveProj(np);
@@ -1337,7 +1385,7 @@ const VIEWS=['today','trends','money','projects','import'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'today';
   VIEWS.forEach(x=>{$('#v-'+x).hidden=x!==v});
   document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));
-  if(v==='today')renderToday();if(v==='trends')renderTrends();if(v==='money')renderMoney();if(v==='projects'){renderProjects()}}
+  if(v==='today')renderToday();if(v==='trends')renderTrends();if(v==='money')renderMoney();if(v==='projects'){renderProjects()}if(v==='import')renderSymCfg()}
 function renderAll(){renderStats();route()}
 addEventListener('hashchange',route);
 renderAll();boot();
