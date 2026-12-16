@@ -109,10 +109,10 @@ textarea{width:100%;min-height:90px;resize:vertical}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .cal .h{font-size:12px;text-align:center;color:var(--soft)}
 .cell{aspect-ratio:1/1;border:1px solid var(--line);padding:3px;font-size:12px;line-height:1.1;display:flex;flex-direction:column;justify-content:space-between;background:var(--panel);text-decoration:none;color:var(--ink)}
-.cell.p{box-shadow:inset 0 -6px 0 #b0003a}
+.cell.p{box-shadow:inset 0 5px 0 #b0003a}
 .cell .n{font-family:VT323,monospace;font-size:20px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 12px;font-size:13px;color:var(--soft)}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:16px;height:16px;border:1px solid var(--line);display:inline-block}
-.cell.fut{opacity:.35}.cline{display:flex;height:26px;border:1px solid var(--line);margin-top:6px}.cline i{flex:1}.cline i.now{box-shadow:inset 0 0 0 2px var(--ink)}.cticks{position:relative;height:18px;font-size:11px;color:var(--soft)}.cticks span{position:absolute;top:3px;white-space:nowrap}.cticks span+span{transform:translateX(-50%)}.cnext{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 4px;font-size:13px}.cnext span{display:inline-flex;align-items:center;gap:6px}.cnext i{width:14px;height:14px;border:1px solid var(--line);display:inline-block}.cell .cf{align-self:center;width:52%;max-width:26px;line-height:0;margin-bottom:2px}.cell .cf svg{width:100%;height:auto;display:block}.legend i.lf{padding:3px;width:18px;height:18px;box-sizing:border-box;line-height:0}.legend i.lf svg{width:100%;height:100%;display:block}
+.cell.fut{opacity:.35}.cline{display:flex;height:26px;border:1px solid var(--line);margin-top:6px}.cline i{flex:1}.cline i.now{box-shadow:inset 0 0 0 2px var(--ink)}.cticks{position:relative;height:18px;font-size:11px;color:var(--soft)}.cticks span{position:absolute;top:3px;white-space:nowrap}.cticks span+span{transform:translateX(-50%)}.cnext{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 4px;font-size:13px}.cnext span{display:inline-flex;align-items:center;gap:6px}.cnext i{width:14px;height:14px;border:1px solid var(--line);display:inline-block}.cell .cf{align-self:center;width:46%;max-width:24px;line-height:0;margin-bottom:2px}.cell .cf svg{width:100%;height:auto;display:block}.legend i.lf{padding:3px;width:18px;height:18px;box-sizing:border-box;line-height:0}.legend i.lf svg{width:100%;height:100%;display:block}
 .cell.dk{color:#fff}.cell.ink{color:#2b0a1e}
 .big{font-family:VT323,monospace;font-size:clamp(52px,10vw,84px);line-height:.95;color:var(--pink)}
 .scroll{overflow-x:auto}
@@ -406,7 +406,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
   <div class="stats" id="stats"></div>
   <div class="win"><div class="bar"><h2>last five weeks</h2><i></i><i></i></div>
   <div class="body">
-    <div class="legend" aria-label="Legend"><span><i style="background:var(--m1)"></i>awful</span><span><i style="background:var(--m2)"></i>low</span><span><i style="background:var(--m3)"></i>okay</span><span><i style="background:var(--m4)"></i>good</span><span><i style="background:var(--m5)"></i>great</span><span><i style="background:var(--panel);box-shadow:inset 0 -4px 0 #b0003a"></i>period</span></div>
+    <div class="legend" aria-label="Legend"><span><i style="background:var(--m1)"></i>awful</span><span><i style="background:var(--m2)"></i>low</span><span><i style="background:var(--m3)"></i>okay</span><span><i style="background:var(--m4)"></i>good</span><span><i style="background:var(--m5)"></i>great</span><span><i style="background:var(--panel);box-shadow:inset 0 4px 0 #b0003a"></i>period</span></div>
     <div class="cal" id="cal"></div>
   </div></div>
   <div class="grid">
