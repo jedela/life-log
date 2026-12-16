@@ -112,7 +112,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
 .cell.p{box-shadow:inset 0 -6px 0 #b0003a}
 .cell .n{font-family:VT323,monospace;font-size:20px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 12px;font-size:13px;color:var(--soft)}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:16px;height:16px;border:1px solid var(--line);display:inline-block}
-.cell.fut{opacity:.35}
+.cell.fut{opacity:.35}.cell .cf{align-self:flex-end;width:48%;max-width:24px;line-height:0}.cell .cf svg{width:100%;height:auto;display:block}.legend i.lf{padding:2px;width:18px;height:18px;box-sizing:border-box;line-height:0}.legend i.lf svg{width:100%;height:100%;display:block}
 .cell.dk{color:#fff}.cell.ink{color:#2b0a1e}
 .big{font-family:VT323,monospace;font-size:clamp(52px,10vw,84px);line-height:.95;color:var(--pink)}
 .scroll{overflow-x:auto}
@@ -982,8 +982,8 @@ function renderTrends(){
   const t=today(),td=pd(t),dow=(td.getDay()+6)%7,start=addDays(t,-dow-28);
   let h=['M','T','W','T','F','S','S'].map(x=>`<div class="h">${x}</div>`).join('');
   for(let i=0;i<35;i++){const k=addDays(start,i),d=S.days[k],fut=k>t,mo=d?.mood,st=(d?.stools||[]).map(s=>s.type);
-    h+=`<a href="#today" data-day="${k}" class="cell${fut?' fut':''}${inPeriod(k)&&!fut?' p':''}${mo?' ink':''}" style="${mo?`background:var(--m${mo})`:''}" aria-label="${k}${mo?', mood '+mo:''}"><span class="n">${pd(k).getDate()}</span><span>${st.length?'B'+st[st.length-1]:''}</span></a>`}
-  $('#cal').innerHTML=h;
+    h+=`<a href="#today" data-day="${k}" class="cell${fut?' fut':''}${inPeriod(k)&&!fut?' p':''}${mo?' ink':''}" style="${mo?`background:var(--m${mo})`:''}" aria-label="${k}${mo?', mood '+mo:''}"><span class="n">${pd(k).getDate()}</span><span class="cf">${mo&&!fut?face(mo):''}</span></a>`}
+  $('#cal').innerHTML=h;document.querySelectorAll('#v-trends .legend i').forEach((e,i)=>{if(i<5){e.innerHTML=face(i+1);e.classList.add('lf')}});
   const cnt=Array(8).fill(0);for(let i=0;i<30;i++)(S.days[addDays(t,-i)]?.stools||[]).forEach(s=>cnt[s.type]++);
   const tot=cnt.reduce((a,b)=>a+b,0),mx=Math.max(...cnt);
   $('#bristolDist').innerHTML=tot?`<p style="margin-top:0"><b>${Math.round((cnt[3]+cnt[4])/tot*100)}%</b> of ${tot} logged were type 3 or 4.</p>`+hbars(STOOL.map(([n,l])=>['type '+n,cnt[n]]),mx):'<div class="empty">Log a few on the today page and the spread shows here.</div>';
