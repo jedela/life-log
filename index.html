@@ -174,6 +174,7 @@ svg text{font-family:"Space Mono",monospace}
 #cropper .cbtns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .dnavr{display:flex;align-items:center;gap:6px;position:relative}.dnav{all:unset;cursor:pointer;font-size:26px;line-height:1;padding:2px 10px;color:var(--pink)}.dnav:disabled{opacity:.25;cursor:default}#dayLbl{font-family:VT323,monospace;font-size:24px;min-width:5.5em;text-align:center}.calbtn{all:unset;cursor:pointer;margin-left:auto;padding:4px;line-height:0}#dayPick{position:absolute;right:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
 .hofx{grid-column:1/-1}#prList .hoft .ph.px{aspect-ratio:5/2}.hofx .proj .top{grid-template-columns:1fr}.hofx .cover{width:100%;aspect-ratio:auto;min-height:160px}.hofx .cover img{height:auto;max-height:80vh;object-fit:contain}.hofx .proj{margin-bottom:8px;box-shadow:2px 2px 0 var(--pink);border-color:var(--pink)}
+.proj summary.psec{text-decoration:none;font-size:14px;list-style:none;display:flex;gap:8px;align-items:center;margin:2px 0 0;padding-bottom:2px;min-height:44px}.proj summary.psec::-webkit-details-marker{display:none}.proj summary.psec::before{content:'+';font-family:VT323,monospace;font-size:22px;width:14px;line-height:1}.proj details.psd[open]>summary.psec::before{content:'–'}.proj details.psd{padding-bottom:4px}
 .proj summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-size:14px;text-decoration:underline}
 .proj form{display:grid;gap:8px;margin-top:6px}
 .proj textarea{min-height:70px}
@@ -1250,6 +1251,9 @@ function sewTotal(p){const w=p.sew||{},items=[...(w.fabric||[]),...(w.notions||[
 function chkList(p,k,what){const L=(k==='shop'||k==='tasks'?p[k]:p.sew?.[k])||[],amt=k==='fabric';
   const hv=what==='have';return(hv?L.slice():L.slice().sort((a,b)=>a.done-b.done)).map(x=>`<div class="shop${x.done?(hv?' have':' done'):''}"><label><input type="checkbox" aria-label="${what}" data-slck="${k}:${esc(x.id)}"${x.done?' checked':''}> <span>${esc(x.t)}${x.amt?` <i class="muted">· ${esc(x.amt)}</i>`:''}</span></label>${k!=='shop'&&k!=='tasks'?`<input class="iprice" type="number" inputmode="decimal" step="0.01" min="0" placeholder="£" aria-label="Price" data-slp="${k}:${esc(x.id)}" value="${esc(x.price??'')}">`:''}<button class="x" data-slrm="${k}:${esc(x.id)}" aria-label="Remove">×</button></div>`).join('')+
   `<form data-sl="${k}" class="row slf"><input type="text" name="t" placeholder="${k==='tasks'?'add a task, e.g. cut out pieces':k==='shop'?'add something to buy':k==='fabric'?'fabric, e.g. cotton lawn':'e.g. 22cm zip, 6 buttons'}" aria-label="Add ${k}" style="flex:2 1 0">${amt?'<input type="text" name="a" placeholder="amount" aria-label="Amount" style="flex:1 1 0">':''}${k!=='shop'&&k!=='tasks'?'<input type="number" inputmode="decimal" step="0.01" min="0" name="pr" placeholder="£" aria-label="Price" style="flex:0 0 64px">':''}<button class="btn">add</button></form>`}
+let psOpen=new Set();try{psOpen=new Set(JSON.parse(localStorage.getItem('ll-psec')||'[]'))}catch(e){}
+const so=k=>`<details class="psd" data-sec="${k}"${psOpen.has(k)?' open':''}><summary class="psec">`;
+document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matches('details.psd'))return;d.open?psOpen.add(d.dataset.sec):psOpen.delete(d.dataset.sec);try{localStorage.setItem('ll-psec',JSON.stringify([...psOpen]))}catch(err){}},true);
 function projCard(p){
   const ss=(p.sessions||[]).slice().sort((a,b)=>a.d<b.d?1:-1),m=today().slice(0,7),mm=ss.filter(x=>x.d.slice(0,7)===m).reduce((a,x)=>a+(x.mins||0),0),tot=ss.reduce((a,x)=>a+(x.mins||0),0),st=stOf(p);
   const cov=p.cover||ss.find(x=>x.photo)?.photo;
@@ -1258,8 +1262,8 @@ function projCard(p){
   <div class="top"><label class="cover file" aria-label="Picture for ${esc(p.name)}">${cov?`<img src="${blobURL(cov)}" alt="">`:`<span class="pixph">${pixArt(p.medium)}<small>add a picture</small></span>`}${assets?'<input type="file" accept="image/*" data-pcov>':''}</label>
   <div><h3>${esc(p.name)}</h3><div style="margin:4px 0"><span class="tag">${esc(st)}</span></div><div class="muted">${meta}</div></div></div>
   ${(()=>{const bits=[st==='completed'?took(p):'',ss.length?ago(lastWorked(p)):'',ss.length?ss.length+(ss.length===1?' session':' sessions')+(tot?' · '+fmtMins(tot)+' total':'')+(mm?', '+fmtMins(mm)+' this month':''):''].filter(Boolean);return bits.length?`<div class="muted" style="margin-top:8px">${esc(bits.join(' · '))}</div>`:''})()}
-  <h4 class="psec">tasks${(p.tasks||[]).length?` <span class="muted" style="text-transform:none;letter-spacing:0">${p.tasks.filter(x=>x.done).length}/${p.tasks.length} done</span>`:''}</h4>${chkList(p,'tasks','done')}
-  <h4 class="psec">progress</h4>
+  ${so('tasks')}tasks${(p.tasks||[]).length?` <span class="muted" style="text-transform:none;letter-spacing:0">${p.tasks.filter(x=>x.done).length}/${p.tasks.length} done</span>`:''}</summary>${chkList(p,'tasks','done')}</details>
+  ${so('progress')}progress</summary>
   ${ss.some(x=>x.photo)?`<div class="pphotos">${ss.filter(x=>x.photo).map(x=>`<figure><img src="${blobURL(x.photo)}" alt="Progress photo" loading="lazy"><figcaption>${esc(fd(x.d))}</figcaption></figure>`).join('')}</div>`:''}
   <details${p.k===openLog?' open':''}><summary>+ log a session</summary><form data-plog>
     <div class="row"><input type="date" name="d" value="${today()}" aria-label="Date"><input type="number" name="m" min="0" step="5" placeholder="minutes" aria-label="Minutes spent" style="width:9em"></div>
@@ -1267,18 +1271,19 @@ function projCard(p){
     ${assets?'<label class="row muted" style="gap:8px">progress photo <input type="file" name="ph" accept="image/*" aria-label="Progress photo"></label>':''}
     <div class="row"><button class="btn pri">save session</button><span class="muted" data-pmsg></span></div></form></details>
   ${ss.length?`<div class="plog">${ss.map(x=>`<div class="sess">${x.photo?`<img src="${blobURL(x.photo)}" alt="Progress photo">`:''}<div><b>${esc(fd(x.d))}${x.mins?' · '+esc(fmtMins(x.mins)):''}</b>${x.note?'\n'+esc(x.note):''}</div><button class="x" data-srm="${esc(x.id)}" aria-label="Remove session">×</button></div>`).join('')}</div>`:'<p class="muted" style="font-size:13px">No sessions logged.</p>'}
-  <h4 class="psec">notes</h4>
-  <textarea data-pf="notes" class="pnotes" placeholder="pattern, yarn weight, ideas, links…" aria-label="Notes">${esc(p.notes||'')}</textarea>
-  ${p.medium==='sewing'?`<h4 class="psec">sewing details</h4>
+  </details>
+  ${so('notes')}notes</summary>
+  <textarea data-pf="notes" class="pnotes" placeholder="pattern, yarn weight, ideas, links…" aria-label="Notes">${esc(p.notes||'')}</textarea></details>
+  ${p.medium==='sewing'?`${so('sewing')}sewing details</summary>
   <div class="edit-grid"><label>pattern<input type="text" data-sw="pattern" value="${esc(p.sew?.pattern||'')}" placeholder="e.g. Closet Core Cielo"></label>
   <label>size<input type="text" data-sw="size" value="${esc(p.sew?.size||'')}" placeholder="e.g. 14, graded to 16 hip"></label>
   <label>pattern price (£)<input type="number" inputmode="decimal" step="0.01" min="0" data-sw="patPrice" value="${esc(p.sew?.patPrice??'')}" placeholder="0.00"></label></div>
   <label class="swalt">alterations<textarea data-sw="alt" placeholder="e.g. lengthened bodice 2cm, swayback adjustment">${esc(p.sew?.alt||'')}</textarea></label>
   <h5 class="psub">fabric <span class="muted">tick what you have</span></h5>${chkList(p,'fabric','have')}
   <h5 class="psub">notions <span class="muted">tick what you have</span></h5>${chkList(p,'notions','have')}
-  <div class="ptotal" id="sewTot">${sewTotal(p)}</div>`:''}
-  <h4 class="psec">shopping list</h4>${chkList(p,'shop','bought')}
-  <details><summary>edit details</summary><div class="edit-grid">
+  <div class="ptotal" id="sewTot">${sewTotal(p)}</div></details>`:''}
+  ${so('shop')}shopping list${(p.shop||[]).some(x=>!x.done)?` <span class="muted" style="text-transform:none;letter-spacing:0">${(p.shop||[]).filter(x=>!x.done).length} to get</span>`:''}</summary>${chkList(p,'shop','bought')}</details>
+  ${so('edit')}edit details</summary><div class="edit-grid">
     <label>name<input type="text" data-pf="name" value="${esc(p.name)}"></label>
     <label>medium<select data-pf="medium"><option value="">(none)</option>${opts([...new Set([...MEDS,p.medium].filter(Boolean))],p.medium)}</select></label>
     <label>state<select data-pf="status">${opts(ST,st)}</select></label>
