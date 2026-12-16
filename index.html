@@ -511,7 +511,7 @@ const STOOL=[[1,'separate hard lumps'],[2,'lumpy sausage'],[3,'cracked sausage']
 const FLOW=['none','spotting','light','medium','heavy'];
 const SYME={'bloating':'🎈','allergies':'🤧','hay fever':'🌾','hangover':'🥴','headache':'🤕','migraine':'⚡','cramps':'😣','stomach ache':'😖','nausea':'🤢','cold or flu':'🤒','sore throat':'😷','tired':'😴','poor sleep':'🌙','back pain':'🦴','acne':'🫧','tender breasts':'💗','cravings':'🍫'};
 const SYMS=['bloating','allergies','hay fever','hangover','headache','migraine','cramps','stomach ache','nausea','cold or flu','sore throat','tired','poor sleep','back pain','acne','tender breasts','cravings'];
-const SEV=['barely','mild','noticeable','bad','awful'];
+const SEV=['barely','mild','moderate','bad','awful'],SEVE=['🙂','😐','😕','😣','😫'];
 const TREE=[['Food & drink',['Groceries','Eating out','Drinks','Coffee & snacks']],['Fun',['Events & tickets','Culture','Games & activities']],['Hobbies',['Craft supplies','Books','Classes']],
 ['Pets',['Pet food','Dog shows','Vet & insurance']],['Shopping',['Clothes','Home','Other shopping']],['Transport',['Public transport','Taxis','Trains','Fuel & parking']],
 ['Travel',['Flights','Accommodation','Travel extras']],['Bills',['Phone','Utilities','Insurance','Rent']],['Subscriptions',['Music','Apps & software','TV & streaming']],
@@ -641,8 +641,8 @@ function renderToday(){
   $('#stoolLog').innerHTML=(d.stools||[]).length?d.stools.map((s,i)=>`<li>${esc(s.t)} · type ${esc(s.type)} <button class="x" data-rm="${i}" aria-label="Remove">×</button></li>`).join(''):'<li style="border:0" class="muted">nothing logged for this day</li>';
   if(form==='cycle')renderCycleForm();
   if(document.activeElement!==$('#hNote'))$('#hNote').value=d.hNote||'';
-  $('#hSev').innerHTML=SEV.map((l,i)=>`<button class="mood" data-sev="${i+1}" aria-pressed="${d.sev===i+1}" style="${d.sev===i+1?'background:var(--pink);color:#fff':''}"><b>${i+1}</b>${l}</button>`).join('');
-  $('#syms').innerHTML=chips(allSyms(),d.syms||[],'sym',SYME);
+  $('#hSev').innerHTML=SEV.map((l,i)=>`<button class="mood" data-sev="${i+1}" aria-pressed="${d.sev===i+1}" style="${d.sev===i+1?'background:var(--pink);color:#fff':''}"><b style="font-size:24px;line-height:1.2">${SEVE[i]}</b><span style="font-size:12px;letter-spacing:-.02em">${l}</span></button>`).join('');
+  $('#syms').innerHTML=chips(allSyms(),d.syms||[],'sym');
   if(document.activeElement!==$('#note'))$('#note').value=d.note||'';
   const es=ents(d),E=es.find(x=>x.id===curE);
   $('#entryList').innerHTML=es.length?es.map(x=>`<button class="ecard" type="button" data-ent="${esc(x.id)}">${(x.photos||[]).length?`<div class="photos">${x.photos.map(p=>`<figure><img src="${blobURL(p.id)}" alt="Photo" loading="lazy"></figure>`).join('')}</div>`:''}<b>${esc(x.title||'untitled')}</b><em>${esc([x.t,(x.loc??DLOC)?'at '+(x.loc??DLOC):'',x.geo?'pinned':''].filter(Boolean).join(' · '))}</em><span>${esc((x.text||'').trim()||'…')}</span></button>`).join(''):'<p class="muted" style="margin-top:0">No entries yet today.</p>';
