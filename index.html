@@ -157,6 +157,7 @@ svg text{font-family:"Space Mono",monospace}
 .prows{display:grid;gap:8px;margin-bottom:12px}.prow{all:unset;cursor:pointer;display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);box-shadow:2px 2px 0 var(--line);background:var(--panel);padding:6px 10px 6px 6px}
 .prow .ph{width:56px;height:56px;border:1px solid var(--line);background:var(--bg2);display:flex;align-items:center;justify-content:center;overflow:hidden}.prow img{width:100%;height:100%;object-fit:cover}.prow .pix{width:70%}
 .prow b{display:block;font-size:16px;line-height:1.2}.prow span{font-size:12px;color:var(--soft)}.prow i{font-style:normal;font-size:22px;color:var(--pink)}
+.proj .shop .iprice{width:84px;flex:none;font-size:14px;padding:4px 6px;min-height:34px}.ptotal{margin:12px 0 4px;padding:8px 10px;border:1px solid var(--line);background:var(--bg2);font-size:15px}
 .psub{margin:12px 0 4px;font-size:14px}.psub .muted{font-weight:normal;font-size:12px}.swalt{display:grid;gap:2px;font-size:13px;margin-top:8px}.swalt textarea{min-height:70px}.proj form.slf{display:flex;flex-wrap:nowrap;gap:6px;margin-top:6px;align-items:stretch}.slf input{min-width:0;font-size:14px;padding:6px 8px;min-height:38px}.slf .btn{flex:none;min-height:38px;padding:0 12px}
 .hofx{grid-column:1/-1}#prList .hoft .ph.px{aspect-ratio:5/2}.hofx .proj .top{grid-template-columns:1fr}.hofx .cover{width:100%;aspect-ratio:auto;min-height:160px}.hofx .cover img{height:auto;max-height:80vh;object-fit:contain}.hofx .proj{margin-bottom:8px;box-shadow:2px 2px 0 var(--pink);border-color:var(--pink)}
 .proj summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-size:14px;text-decoration:underline}
@@ -1131,9 +1132,13 @@ const fd=(d,y)=>pd(d).toLocaleDateString('en-GB',y?{day:'numeric',month:'short',
 const opts=(list,sel)=>list.map(x=>`<option${x===sel?' selected':''}>${esc(x)}</option>`).join('');
 const LIST=(p,k)=>k==='shop'?(p.shop=p.shop||[]):((p.sew=p.sew||{})[k]=p.sew[k]||[]);
 const toGet=p=>(p.shop||[]).filter(x=>!x.done).length+(p.medium==='sewing'?[...(p.sew?.fabric||[]),...(p.sew?.notions||[])].filter(x=>!x.done).length:0);
+const gbp2=v=>'£'+(+v).toFixed(2);
+function sewCost(p){const w=p.sew||{},items=[...(w.fabric||[]),...(w.notions||[])];const t=(+w.patPrice||0)+items.reduce((a,x)=>a+(+x.price||0),0);return t||+w.cost||0}
+function sewTotal(p){const w=p.sew||{},items=[...(w.fabric||[]),...(w.notions||[])],t=sewCost(p),left=items.filter(x=>!x.done).reduce((a,x)=>a+(+x.price||0),0);
+  return t?`<b>garment cost ${gbp2(t)}</b>${left?`<span class="muted"> · ${gbp2(left)} still to buy</span>`:''}`:'<span class="muted">add prices to see the garment cost</span>'}
 function chkList(p,k,what){const L=(k==='shop'?p.shop:p.sew?.[k])||[],amt=k==='fabric';
-  return L.slice().sort((a,b)=>a.done-b.done).map(x=>`<div class="shop${x.done?' done':''}"><label><input type="checkbox" aria-label="${what}" data-slck="${k}:${esc(x.id)}"${x.done?' checked':''}> <span>${esc(x.t)}${x.amt?` <i class="muted">· ${esc(x.amt)}</i>`:''}</span></label><button class="x" data-slrm="${k}:${esc(x.id)}" aria-label="Remove">×</button></div>`).join('')+
-  `<form data-sl="${k}" class="row slf"><input type="text" name="t" placeholder="${k==='shop'?'add something to buy':k==='fabric'?'fabric, e.g. cotton lawn':'e.g. 22cm zip, 6 buttons'}" aria-label="Add ${k}" style="flex:2 1 0">${amt?'<input type="text" name="a" placeholder="amount" aria-label="Amount" style="flex:1 1 0">':''}<button class="btn">add</button></form>`}
+  return L.slice().sort((a,b)=>a.done-b.done).map(x=>`<div class="shop${x.done?' done':''}"><label><input type="checkbox" aria-label="${what}" data-slck="${k}:${esc(x.id)}"${x.done?' checked':''}> <span>${esc(x.t)}${x.amt?` <i class="muted">· ${esc(x.amt)}</i>`:''}</span></label>${k!=='shop'?`<input class="iprice" type="number" inputmode="decimal" step="0.01" min="0" placeholder="£" aria-label="Price" data-slp="${k}:${esc(x.id)}" value="${esc(x.price??'')}">`:''}<button class="x" data-slrm="${k}:${esc(x.id)}" aria-label="Remove">×</button></div>`).join('')+
+  `<form data-sl="${k}" class="row slf"><input type="text" name="t" placeholder="${k==='shop'?'add something to buy':k==='fabric'?'fabric, e.g. cotton lawn':'e.g. 22cm zip, 6 buttons'}" aria-label="Add ${k}" style="flex:2 1 0">${amt?'<input type="text" name="a" placeholder="amount" aria-label="Amount" style="flex:1 1 0">':''}${k!=='shop'?'<input type="number" inputmode="decimal" step="0.01" min="0" name="pr" placeholder="£" aria-label="Price" style="flex:0 0 64px">':''}<button class="btn">add</button></form>`}
 function projCard(p){
   const ss=(p.sessions||[]).slice().sort((a,b)=>a.d<b.d?1:-1),m=today().slice(0,7),mm=ss.filter(x=>x.d.slice(0,7)===m).reduce((a,x)=>a+(x.mins||0),0),tot=ss.reduce((a,x)=>a+(x.mins||0),0),st=stOf(p);
   const cov=p.cover||ss.find(x=>x.photo)?.photo;
@@ -1155,10 +1160,11 @@ function projCard(p){
   ${p.medium==='sewing'?`<h4 class="psec">sewing details</h4>
   <div class="edit-grid"><label>pattern<input type="text" data-sw="pattern" value="${esc(p.sew?.pattern||'')}" placeholder="e.g. Closet Core Cielo"></label>
   <label>size<input type="text" data-sw="size" value="${esc(p.sew?.size||'')}" placeholder="e.g. 14, graded to 16 hip"></label>
-  <label>cost (£, optional)<input type="number" inputmode="decimal" step="0.01" min="0" data-sw="cost" value="${esc(p.sew?.cost??'')}"></label></div>
+  <label>pattern price (£)<input type="number" inputmode="decimal" step="0.01" min="0" data-sw="patPrice" value="${esc(p.sew?.patPrice??'')}" placeholder="0.00"></label></div>
   <label class="swalt">alterations<textarea data-sw="alt" placeholder="e.g. lengthened bodice 2cm, swayback adjustment">${esc(p.sew?.alt||'')}</textarea></label>
   <h5 class="psub">fabric <span class="muted">tick what you have</span></h5>${chkList(p,'fabric','have')}
-  <h5 class="psub">notions <span class="muted">tick what you have</span></h5>${chkList(p,'notions','have')}`:''}
+  <h5 class="psub">notions <span class="muted">tick what you have</span></h5>${chkList(p,'notions','have')}
+  <div class="ptotal" id="sewTot">${sewTotal(p)}</div>`:''}
   <h4 class="psec">shopping list</h4>${chkList(p,'shop','bought')}
   <details><summary>edit details</summary><div class="edit-grid">
     <label>name<input type="text" data-pf="name" value="${esc(p.name)}"></label>
@@ -1271,10 +1277,11 @@ prRoot.addEventListener('change',async e=>{const el=e.target,c=el.closest('.proj
   else if(el.matches('[data-pcov]')&&el.files[0]&&assets){try{p.cover=(await assets.upload(await shrink(el.files[0]))).id;saveProj(p);renderProjects()}catch(err){banner('Picture not saved: '+(err&&err.message||err))}}});
 prRoot.addEventListener('click',e=>{const t=e.target.closest('[data-hof]');if(!t)return;const k=t.dataset.hof;if(!k){if(history.state&&history.state.pp)history.back();else{hofK=null;renderPad()}return}hofK=k;history.pushState({pp:1},'');renderPad()});
 prRoot.addEventListener('submit',e=>{const f=e.target.closest('form[data-sl]');if(!f)return;e.preventDefault();if(!ready)return;const p=S.projects[f.closest('.proj').dataset.p],k=f.dataset.sl,t=f.t.value.trim();if(!p||!t)return;
-  const x={id:'b'+Date.now().toString(36),t,done:false};if(f.a&&f.a.value.trim())x.amt=f.a.value.trim();LIST(p,k).push(x);saveProj(p);renderProjects();const n=$(`#projPad form[data-sl="${k}"] input`);if(n)n.focus()});
+  const x={id:'b'+Date.now().toString(36),t,done:false};if(f.a&&f.a.value.trim())x.amt=f.a.value.trim();if(f.pr&&f.pr.value!==''&&!isNaN(parseFloat(f.pr.value)))x.price=Math.round(parseFloat(f.pr.value)*100)/100;LIST(p,k).push(x);saveProj(p);renderProjects();const n=$(`#projPad form[data-sl="${k}"] input`);if(n)n.focus()});
 prRoot.addEventListener('change',e=>{const el=e.target;if(!ready)return;const c=el.closest('.proj');if(!c)return;const p=S.projects[c.dataset.p];if(!p)return;
   if(el.matches('[data-slck]')){const[k,id]=el.dataset.slck.split(':');const x=LIST(p,k).find(x=>x.id===id);if(!x)return;x.done=el.checked;saveProj(p);renderProjects()}
-  else if(el.matches('[data-sw]')){p.sew=p.sew||{};const f=el.dataset.sw;if(f==='cost'){const v=parseFloat(el.value);if(isNaN(v))delete p.sew.cost;else p.sew.cost=Math.round(v*100)/100}else p.sew[f]=el.value;saveProj(p)}});
+  else if(el.matches('[data-slp]')){const[k,id]=el.dataset.slp.split(':');const x=LIST(p,k).find(x=>x.id===id);if(!x)return;const v=parseFloat(el.value);if(isNaN(v))delete x.price;else x.price=Math.round(v*100)/100;saveProj(p);$('#sewTot').innerHTML=sewTotal(p)}
+  else if(el.matches('[data-sw]')){p.sew=p.sew||{};const f=el.dataset.sw;if(f==='cost'||f==='patPrice'){const v=parseFloat(el.value);if(isNaN(v))delete p.sew[f];else p.sew[f]=Math.round(v*100)/100}else p.sew[f]=el.value;saveProj(p);if($('#sewTot'))$('#sewTot').innerHTML=sewTotal(p)}});
 prRoot.addEventListener('click',e=>{const b=e.target.closest('[data-slrm]');if(!b||!ready)return;const p=S.projects[b.closest('.proj').dataset.p],[k,id]=b.dataset.slrm.split(':');const L=LIST(p,k);L.splice(L.findIndex(x=>x.id===id),1);saveProj(p);renderProjects()});
 prRoot.addEventListener('focusout',e=>{if(e.target.matches('[data-pf=name]'))renderProjects()});
 prRoot.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!ready)return;const c=b.closest('.proj');if(!c)return;const p=S.projects[c.dataset.p];if(!p)return;
