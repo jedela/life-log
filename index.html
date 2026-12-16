@@ -141,12 +141,12 @@ svg text{font-family:"Space Mono",monospace}
 .grp{font-family:VT323,monospace;font-size:22px;color:var(--soft);margin:14px 0 6px}
 .proj details{margin-top:8px}
 .hofw{margin-top:18px}.hofy{font-family:var(--disp,inherit);font-size:24px;color:var(--pink);margin:14px 0 8px}
-.hofg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.hofg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px;align-items:start}
 .hoft{all:unset;cursor:pointer;display:grid;gap:4px;border:1px solid var(--line);box-shadow:2px 2px 0 var(--line);background:var(--panel);padding:8px}
 .hoft[aria-expanded=true]{outline:2px solid var(--pink)}
-.hoft .ph{aspect-ratio:1/1;border:1px solid var(--line);background:var(--bg2);display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:34px}
-.hoft img{width:100%;height:100%;object-fit:cover;display:block}
-.hoft b{font-size:15px;line-height:1.2}.hoft span{font-size:12px;color:var(--soft)}
+.hoft .ph{border:1px solid var(--line);background:var(--bg2);display:flex;align-items:center;justify-content:center;overflow:hidden}.hoft .ph.px{aspect-ratio:4/3}.hoft .ph.px .pix{width:40%}
+.hoft img{width:100%;height:auto;max-height:70vh;object-fit:contain;display:block}
+.hoft b{font-size:17px;line-height:1.2}.hoft span{font-size:12px;color:var(--soft)}
 #hofOpen .proj{margin-top:14px}
 .proj summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-size:14px;text-decoration:underline}
 .proj form{display:grid;gap:8px;margin-top:6px}
@@ -1170,9 +1170,9 @@ function renderHof(done){
   done=done.slice().sort((a,b)=>(b.end||b.start||'')>(a.end||a.start||'')?1:-1);
   const yr=today().slice(0,4),thisY=done.filter(p=>(p.end||'').startsWith(yr)).length;
   $('#hofSum').textContent=done.length?`${done.length} finished ${done.length===1?'project':'projects'}${thisY?`, ${thisY} of them in ${yr}`:''}. Tap one to see it.`:'';
-  const by={};done.forEach(p=>{const y=(p.end||p.start||'').slice(0,4)||'undated';(by[y]=by[y]||[]).push(p)});
-  const tile=p=>{const cov=p.cover||(p.sessions||[]).find(x=>x.photo)?.photo;return`<button class="hoft" data-hof="${esc(p.k)}" aria-expanded="${p.k===hofK}"><div class="ph">${cov?`<img src="${blobURL(cov)}" alt="">`:pixArt(p.medium)}</div><b>${esc(p.name)}</b><span>${esc([p.medium,p.end?fd(p.end,true):''].filter(Boolean).join(' · '))}</span></button>`};
-  $('#hof').innerHTML=done.length?Object.keys(by).sort().reverse().map(y=>`<div class="hofy">${esc(y)}</div><div class="hofg">${by[y].map(tile).join('')}</div>`).join(''):'<div class="empty">Projects you mark completed go up here. Add past ones with the state set to completed and their dates.</div>';
+  const by={};done.forEach(p=>{const m=p.medium||'other';(by[m]=by[m]||[]).push(p)});const mo=Object.keys(by).sort((a,b)=>by[b].length-by[a].length||((MEDS.indexOf(a)+99)%99)-((MEDS.indexOf(b)+99)%99));
+  const tile=p=>{const cov=p.cover||(p.sessions||[]).find(x=>x.photo)?.photo;return`<button class="hoft" data-hof="${esc(p.k)}" aria-expanded="${p.k===hofK}"><div class="ph${cov?'':' px'}">${cov?`<img src="${blobURL(cov)}" alt="">`:pixArt(p.medium)}</div><b>${esc(p.name)}</b><span>${esc(p.end?'finished '+fd(p.end,true):'')}</span></button>`};
+  $('#hof').innerHTML=done.length?mo.map(y=>`<div class="hofy">${esc(y)} <span class="muted" style="font-size:16px">(${by[y].length})</span></div><div class="hofg">${by[y].map(tile).join('')}</div>`).join(''):'<div class="empty">Projects you mark completed go up here. Add past ones with the state set to completed and their dates.</div>';
   const o=hofK&&S.projects[hofK];$('#hofOpen').innerHTML=o&&stOf(o)==='completed'?projCard(o):'';
 }
 function renderProjects(){
