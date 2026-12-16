@@ -112,7 +112,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
 .cell.p{box-shadow:inset 0 5px 0 #b0003a}
 .cell .n{font-family:VT323,monospace;font-size:20px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 12px;font-size:13px;color:var(--soft)}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:16px;height:16px;border:1px solid var(--line);display:inline-block}
-.cell.fut{opacity:.35}.cline{display:flex;height:26px;border:1px solid var(--line);margin-top:6px}.cline i{flex:1}.cline i.now{box-shadow:inset 0 0 0 2px var(--ink)}.cticks{position:relative;height:18px;font-size:11px;color:var(--soft)}.cticks span{position:absolute;top:3px;white-space:nowrap}.cticks span+span{transform:translateX(-50%)}.cnext{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 4px;font-size:13px}.cnext span{display:inline-flex;align-items:center;gap:6px}.cnext i{width:14px;height:14px;border:1px solid var(--line);display:inline-block}.cell .cf{align-self:center;width:46%;max-width:24px;line-height:0;margin-bottom:2px}.cell .cf svg{width:100%;height:auto;display:block}.legend i.lf{padding:3px;width:18px;height:18px;box-sizing:border-box;line-height:0}.legend i.lf svg{width:100%;height:100%;display:block}
+.cell.fut{opacity:.35}.cline{display:flex;height:26px;border:1px solid var(--line);margin-top:6px}.cline i{flex:1;position:relative;overflow:visible}.cline .egg{position:absolute;left:50%;top:50%;width:12px;height:16px;transform:translate(-50%,-50%);z-index:1}.egg svg,.egg2 svg{width:100%;height:100%;display:block}.cnext .egg2{width:10px;height:14px;display:inline-block;margin-right:-2px}.cline i.now{box-shadow:inset 0 0 0 2px var(--ink)}.cticks{position:relative;height:18px;font-size:11px;color:var(--soft)}.cticks span{position:absolute;top:3px;white-space:nowrap}.cticks span+span{transform:translateX(-50%)}.cnext{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 4px;font-size:13px}.cnext span{display:inline-flex;align-items:center;gap:6px}.cnext i{width:14px;height:14px;border:1px solid var(--line);display:inline-block}.cell .cf{align-self:center;width:46%;max-width:24px;line-height:0;margin-bottom:2px}.cell .cf svg{width:100%;height:auto;display:block}.legend i.lf{padding:3px;width:18px;height:18px;box-sizing:border-box;line-height:0}.legend i.lf svg{width:100%;height:100%;display:block}
 .cell.dk{color:#fff}.cell.ink{color:#2b0a1e}
 .big{font-family:VT323,monospace;font-size:clamp(52px,10vw,84px);line-height:.95;color:var(--pink)}
 .scroll{overflow-x:auto}
@@ -937,7 +937,8 @@ function phaseOf(k,c){
   const nx=c.starts.find(x=>x>k)||addDays(s,c.avg),ov=addDays(nx,-14),left=diffDays(k,nx);
   const ph=inPeriod(k)?'period':k<addDays(ov,-1)?'follicular':k<=addDays(ov,1)?'ovulation':'luteal';
   return{n,ph,left,nx}}
-const PHC={period:'#b0003a',follicular:'var(--m5)',ovulation:'var(--m3)',luteal:'var(--m1)'};
+const PHC={period:'#b0003a',follicular:'var(--m5)',ovulation:'var(--m4)',luteal:'var(--m1)'};
+const EGG=(()=>{const g=['..xx..','.xwwx.','.xhwx.','xwwwwx','xwwwwx','xwwwwx','.xwwx.','..xx..'];let r='';g.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.')r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${ch==='x'?'#2b0a1e':ch==='h'?'#fff':'#f6e3c4'}"/>`}));return`<svg viewBox="0 0 6 8" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`})();
 function cycLine(c,t){
   const done=pers().filter(x=>x.e).map(x=>diffDays(x.s,x.e)+1).slice(-6),plen=done.length?Math.round(done.reduce((a,b)=>a+b,0)/done.length):5;
   const N=42,ds=[];let s=c.last,nx=c.next;while(nx<=t){s=nx;nx=addDays(nx,c.avg)}
@@ -948,10 +949,10 @@ function cycLine(c,t){
     ds.push([k,ph])}
   const fmt=k=>pd(k).toLocaleDateString('en-GB',{day:'numeric',month:'short'}).toLowerCase();
   const up=ds.filter(([k,ph],i)=>i>0&&ph!==ds[i-1][1]).slice(0,4);
-  const bar=ds.map(([k,ph],i)=>`<i style="background:${PHC[ph]}"${i===0?' class="now"':''} title="${fmt(k)} · ${ph}"></i>`).join('');
+  const bar=ds.map(([k,ph],i)=>`<i style="background:${PHC[ph]}"${i===0?' class="now"':''} title="${fmt(k)} · ${ph}">${ph==='ovulation'&&ds[i-1]?.[1]==='ovulation'&&ds[i+1]?.[1]==='ovulation'?`<b class="egg">${EGG}</b>`:''}</i>`).join('');
   const wk=[0,7,14,21,28,35].map(i=>`<span style="left:${i/N*100}%">${i?fmt(ds[i][0]):'today'}</span>`).join('');
   return`<h3>Coming up</h3><div class="cline">${bar}</div><div class="cticks">${wk}</div>`+
-    `<div class="cnext">${up.map(([k,ph])=>`<span><i style="background:${PHC[ph]}"></i>${ph} <b>${fmt(k)}</b></span>`).join('')}</div>`}
+    `<div class="cnext">${up.map(([k,ph])=>`<span><i style="background:${PHC[ph]}"></i>${ph==='ovulation'?`<b class="egg2">${EGG}</b>`:''}${ph} <b>${fmt(k)}</b></span>`).join('')}</div>`}
 function renderCycleForm(){
   const c=cycle(),p=phaseOf(day,c),open=pers().find(x=>!x.e&&x.s<=day),label=day===today()?'today':'on '+pd(day).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
   $('#cycNow').innerHTML=p?`<div class="big">day ${p.n}</div><p style="margin-top:0"><b>${esc(p.ph)}</b> phase${day===today()?`. Next period expected around <b>${esc(pd(p.nx).toLocaleDateString('en-GB',{day:'numeric',month:'short'}))}</b>`:''}.</p>`:'<p style="margin-top:0">Add your last period start below and this shows your cycle day and phase.</p>';
