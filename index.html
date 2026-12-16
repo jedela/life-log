@@ -468,6 +468,9 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
     <details style="margin-top:8px"><summary class="btn" style="display:inline-flex;align-items:center;cursor:pointer">bring in data from the Claude version</summary>
     <p class="muted">In the Claude version, open import and tap "copy backup", then paste it here.</p>
     <textarea id="pasteBk" placeholder="paste the backup here"></textarea><button class="btn" id="pasteGo" style="margin-top:8px">bring it in</button></details>
+    <details style="margin-top:8px"><summary class="btn" style="display:inline-flex;align-items:center;cursor:pointer">erase everything on this phone</summary>
+    <p class="muted">Deletes every entry and photo stored in this app on this phone. Save a backup first if you might want it back.</p>
+    <button class="btn" id="wipeGo">erase it all</button></details>
   </div></div>
   </div>
 </section>
@@ -1074,6 +1077,8 @@ $('#pasteGo').onclick=async()=>{try{const v=JSON.parse($('#pasteBk').value);cons
   if(!Object.keys(docs).length)throw new Error('nothing found in that text');
   if(!confirm('Bring in '+Object.keys(docs).length+' records? They replace the same days here.'))return;
   await LL.importAll({docs});location.reload()}catch(err){$('#bkMsg').textContent='could not read that: '+(err&&err.message||err)}};
+$('#wipeGo').onclick=async()=>{if(!confirm('Erase every entry and photo in Life log on this phone?'))return;if(!confirm('Really? This cannot be undone.'))return;
+  try{await LL.tx('docs','readwrite',s=>s.clear());await LL.tx('blobs','readwrite',s=>s.clear());location.reload()}catch(err){$('#bkMsg').textContent='could not erase: '+(err&&err.message||err)}};
 
 /* ---------- routing ---------- */
 /* ---------- projects ---------- */
