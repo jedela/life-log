@@ -42,7 +42,7 @@ header .sub{color:var(--soft);font-size:14px}
 nav{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 14px}
 nav a{flex:1 1 0;text-align:center;padding:10px 8px;min-height:44px;background:var(--panel);border:1px solid var(--line);box-shadow:2px 2px 0 var(--line);text-decoration:none;color:var(--ink);font-family:VT323,monospace;font-size:24px;line-height:1}
 nav a[aria-current]{background:var(--pink);color:#fff}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}.stats .stat:last-child:nth-child(odd){grid-column:1/-1}
 .stat{background:var(--pink);color:#fff;border:1px solid var(--line);box-shadow:2px 2px 0 var(--line);padding:8px 12px}
 .stat b{display:block;font-family:VT323,monospace;font-size:34px;font-weight:400;line-height:1}
 .stat span{font-size:13px}
@@ -262,7 +262,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
   <h1><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z" fill="var(--pink)"/></svg> life_log.exe</h1>
 </header>
 <nav id="nav">
-  <a href="#today">today</a><a href="#trends">trends</a><a href="#money">money</a><a href="#projects">projects</a><a href="#import">import</a>
+  <a href="#today">today</a><a href="#trends">trends</a><a href="#money" style="display:none">money</a><a href="#projects">projects</a><a href="#import">import</a>
 </nav>
 <div id="banner" class="banner" hidden></div>
 
@@ -487,7 +487,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 
 <section id="v-import" hidden>
   <div class="grid">
-  <div class="win"><div class="bar"><h2>bank.csv</h2><i></i><i></i></div>
+  <div class="win" hidden><div class="bar"><h2>bank.csv</h2><i></i><i></i></div>
   <div class="body">
     <p style="margin-top:0">Export a month of transactions from your banking app as CSV and drop it here. Monzo, Starling, Barclays, HSBC, Nationwide and most others work; check the columns below before importing. Re-importing the same rows is safe, duplicates are skipped.</p>
     <input type="file" id="bankFile" accept=".csv,text/csv" aria-label="Bank CSV file">
@@ -993,7 +993,7 @@ function renderStats(){
   const nwd=[...new Set(Object.values(S.accts).flatMap(a=>(a.hist||[]).map(h=>h.d)))].filter(d=>d<=t).sort();
   let arrow='',nwLab='net worth';if(nwd.length>1){const pv=nwd[nwd.length-2],ch=netWorth(t)-netWorth(pv);if(ch){arrow=ch>0?' ▲':' ▼';nwLab=`net worth, ${ch>0?'up':'down'} since ${pd(pv).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}`}}
   const d3=pd(t);d3.setMonth(d3.getMonth()-3);const since3=ymd(d3),fin=Object.values(S.projects).filter(p=>stOf(p)==='completed'&&p.end&&p.end>=since3&&p.end<=t).length;
-  const items=[[hearts,'avg mood, 7 days',1],[pt?('day '+pt.n):'–',pt?(pt.ph+' phase'):'add a period to start'],[Object.keys(S.accts).length?gbp0.format(netWorth(t))+arrow:'–',nwLab],[String(fin),(fin===1?'project':'projects')+' finished, 3 months']];
+  const items=[[hearts,'avg mood, 7 days',1],[pt?('day '+pt.n):'–',pt?(pt.ph+' phase'):'add a period to start'],[String(fin),(fin===1?'project':'projects')+' finished, 3 months']];
   $('#stats').innerHTML=items.map(([b,s,raw])=>`<div class="stat">${raw?b:`<b>${esc(b)}</b>`}<span>${esc(s)}</span></div>`).join('');
 }
 
