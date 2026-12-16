@@ -1017,7 +1017,7 @@ function renderTrends(){
   const wk=[];for(let i=7;i>=0;i--){const ws=addDays(t,-dow-7*i);const we=addDays(ws,6);const rs=fits.filter(f=>f.d>=ws&&f.d<=we);wk.push([pd(ws).toLocaleDateString('en-GB',{day:'numeric',month:'short'}),rs.reduce((a,f)=>a+(f.mins||0),0),rs])}
   const mx2=Math.max(1,...wk.map(w=>w[1])),f8=fits.filter(f=>f.d>=from8),mins=f8.reduce((a,f)=>a+(f.mins||0),0),hrs=f8.filter(f=>f.hr),km=f8.reduce((a,f)=>a+(f.dist||0),0),stp=f8.reduce((a,f)=>a+(f.steps||0),0);
   const T=[[f8.length,'workouts'],[fmtMins(Math.round(mins/8)),'active a week'],stp?[Math.round(stp/56).toLocaleString('en-GB'),'steps a day']:km?[Math.round(km)+' km','distance']:null,hrs.length?[Math.round(hrs.reduce((a,f)=>a+f.hr,0)/hrs.length),'avg heart rate']:null].filter(Boolean);
-  $('#exBox').innerHTML=`<div class="tiles" style="margin-bottom:12px">${T.map(([b,l])=>`<div class="tile"><b>${esc(b)}</b><span>${esc(l)}</span></div>`).join('')}</div>`+hbars(wk.map(([l,v])=>[l,v,Math.round(v)+' min']),mx2)+symH;
+  $('#exBox').innerHTML=`<div class="tiles" style="margin-bottom:12px">${T.map(([b,l])=>`<div class="tile"><b>${esc(b)}</b><span>${esc(l)}</span></div>`).join('')}</div>`+symH;
 }
 function renderMeter(c){
   const days=Object.values(S.days).filter(d=>(d.meter||[]).length||d.stress||d.mood||(d.cries||[]).length);
