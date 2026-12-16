@@ -406,7 +406,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
   <div class="stats" id="stats"></div>
   <div class="win"><div class="bar"><h2>last five weeks</h2><i></i><i></i></div>
   <div class="body">
-    <div class="legend" aria-label="Legend"><span><i style="background:var(--m1)"></i>awful</span><span><i style="background:var(--m2)"></i>low</span><span><i style="background:var(--m3)"></i>okay</span><span><i style="background:var(--m4)"></i>good</span><span><i style="background:var(--m5)"></i>great</span><span><i style="background:var(--panel);box-shadow:inset 0 4px 0 #b0003a"></i>period</span></div>
+    <div class="legend" aria-label="Legend" hidden><span><i style="background:var(--m1)"></i>awful</span><span><i style="background:var(--m2)"></i>low</span><span><i style="background:var(--m3)"></i>okay</span><span><i style="background:var(--m4)"></i>good</span><span><i style="background:var(--m5)"></i>great</span><span><i style="background:var(--panel);box-shadow:inset 0 4px 0 #b0003a"></i>period</span></div>
     <div class="cal" id="cal"></div>
   </div></div>
   <div class="grid">
@@ -937,7 +937,7 @@ function phaseOf(k,c){
   const nx=c.starts.find(x=>x>k)||addDays(s,c.avg),ov=addDays(nx,-14),left=diffDays(k,nx);
   const ph=inPeriod(k)?'period':k<addDays(ov,-1)?'follicular':k<=addDays(ov,1)?'ovulation':'luteal';
   return{n,ph,left,nx}}
-const PHC={period:'#b0003a',follicular:'var(--m5)',ovulation:'var(--m4)',luteal:'var(--m1)'};
+const PHC={period:'#ffa3c4',follicular:'#bff0d4',ovulation:'#b5dcff',luteal:'#ffd9bd'};
 const EGG=(()=>{const g=['..xx..','.xwwx.','.xhwx.','xwwwwx','xwwwwx','xwwwwx','.xwwx.','..xx..'];let r='';g.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.')r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${ch==='x'?'#2b0a1e':ch==='h'?'#fff':'#f6e3c4'}"/>`}));return`<svg viewBox="0 0 6 8" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`})();
 function cycLine(c,t){
   const done=pers().filter(x=>x.e).map(x=>diffDays(x.s,x.e)+1).slice(-6),plen=done.length?Math.round(done.reduce((a,b)=>a+b,0)/done.length):5;
