@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Travel log</title>
+<meta name="claude:search" content="A pixel-style travel planner with upcoming, potential and past trips. Add who is coming and when, build an itinerary timeline of flights, stays and activities that greys out as it passes, and keep tickets and photos. Past trips fill in a pixel world map of countries visited.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#e0218a">
 <link rel="icon" href="icon-192.png">
@@ -147,8 +148,10 @@ dialog.view img{max-width:100%;max-height:calc(100vh - 140px);object-fit:contain
 <script>
 /* All data lives on this phone in IndexedDB. */
 (()=>{
-const op=new Promise((res,rej)=>{const r=indexedDB.open('travellog',1);r.onupgradeneeded=()=>{r.result.createObjectStore('docs');r.result.createObjectStore('blobs')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
-const tx=async(st,mode,fn)=>{const d=await op;return new Promise((res,rej)=>{const t=d.transaction(st,mode),o=t.objectStore(st);let out;Promise.resolve(fn(o)).then(v=>out=v);t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error)})};
+const op=new Promise((res,rej)=>{try{const r=indexedDB.open('travellog',1);r.onupgradeneeded=()=>{r.result.createObjectStore('docs');r.result.createObjectStore('blobs')};r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});
+const MEM={docs:new Map(),blobs:new Map()};
+const memStore=m=>({put:(v,k)=>m.set(k,v),delete:k=>m.delete(k),getAllKeys(){const q={result:[...m.keys()]};return q},getAll(){const q={result:[...m.values()]};setTimeout(()=>q.onsuccess&&q.onsuccess());return q}});
+const tx=async(st,mode,fn)=>{const d=await op;if(!d){window.NOSTORE=true;return fn(memStore(MEM[st]))}return new Promise((res,rej)=>{const t=d.transaction(st,mode),o=t.objectStore(st);let out;Promise.resolve(fn(o)).then(v=>out=v);t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error)})};
 const all=st=>tx(st,'readonly',o=>new Promise(r=>{const ks=o.getAllKeys(),vs=o.getAll();vs.onsuccess=()=>r(ks.result.map((k,i)=>[k,vs.result[i]]))}));
 window.BLOBS=new Map();
 window.DB={all,
@@ -174,6 +177,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 </div>
 
 <dialog id="dlg"><div class="bar"><h2 id="dlgT"></h2><button class="bb" id="dlgX" aria-label="close">close</button></div><div class="body" id="dlgB"></div></dialog>
+<dialog id="ask"><div class="bar"><h2>are you sure?</h2></div><div class="body"><p id="askT" style="margin-top:0"></p><div class="row"><button class="btn pri" id="askY">yes</button><button class="btn" id="askN">cancel</button></div></div></dialog>
 <dialog id="view" class="view"><div class="bar"><h2 id="viewT"></h2><button class="bb" id="viewX">close</button></div><div class="body" id="viewB"></div></dialog>
 
 <script>
@@ -372,10 +376,12 @@ function morePage(){const days=S.set.lastBackup?dayDiff(S.set.lastBackup.slice(0
   <p style="margin-top:0">Everything is stored only on this phone, tickets and photos included. Save a backup file now and then (to Files or Google Drive): clearing Chrome's data or changing phones would wipe the app.</p>
   <p class="muted">${days==null?'no backup made yet':days===0?'last backup today':'last backup '+plural(days,'day')+' ago'}</p>
   <div class="row"><button class="btn pri" id="saveBk">save backup file</button><label class="btn">restore from a backup<input type="file" id="loadBk" accept=".json,application/json"></label></div>
-  <p class="status" id="bkMsg"></p><p class="muted" id="useMsg"></p></div></div>`+countryList()}
+  <p class="status" id="bkMsg"></p><p class="muted" id="useMsg"></p></div></div>
+  ${Object.keys(S.trips).length?'':`<div class="win"><div class="bar"><h2>try.it</h2><i></i><i></i></div><div class="body"><p style="margin-top:0">want to see how it looks first? add a few made-up trips, then delete them when you're done.</p><button class="btn" id="sample">add sample trips</button></div></div>`}`+countryList()}
 
 /* ---------- forms ---------- */
 const dlg=$('#dlg');
+function ask(msg){const d=$('#ask');$('#askT').textContent=msg;d.showModal();return new Promise(r=>{$('#askY').onclick=()=>{d.close();r(true)};$('#askN').onclick=()=>{d.close();r(false)};d.oncancel=()=>r(false)})}
 function openDlg(title,html){$('#dlgT').textContent=title;$('#dlgB').innerHTML=html;dlg.showModal();$('#dlgB').scrollTop=0}
 $('#dlgX').onclick=()=>dlg.close();
 $('#viewX').onclick=()=>$('#view').close();
@@ -431,7 +437,7 @@ function itemForm(t,it){const isNew=!it;it=it?{...it}:{type:'flight',files:[]};l
   f.onclick=async e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.ty){keep();ty=b.dataset.ty;$$('#itf [data-ty]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#itb').innerHTML=body()}
     else if(b.dataset.rmf){files=files.filter(x=>x.id!==b.dataset.rmf);removed.push(b.dataset.rmf);b.closest('.file').remove()}
-    else if(b.id==='itDel'){if(!confirm('Delete this from the itinerary?'))return;for(const x of it.files||[])await DB.delBlob(x.id);t.items=t.items.filter(x=>x.id!==it.id);await saveTrip(t);dlg.close();route()}};
+    else if(b.id==='itDel'){if(!await ask('Delete this from the itinerary?'))return;for(const x of it.files||[])await DB.delBlob(x.id);t.items=t.items.filter(x=>x.id!==it.id);await saveTrip(t);dlg.close();route()}};
   $('#itFileIn').onchange=async e=>{for(const file of e.target.files){const id=await DB.addBlob(file);const o={id,name:file.name,type:file.type};files.push(o);added.push(id);$('#itFiles').insertAdjacentHTML('beforeend',fileRow(o,1))}e.target.value=''};
   dlg.onclose=async()=>{dlg.onclose=null;if(!f.dataset.saved)for(const id of added)await DB.delBlob(id)};
   f.onsubmit=async e=>{e.preventDefault();keep();const fd=new FormData(f);const o={id:it.id||uid(),type:ty,files};
@@ -464,17 +470,30 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-add]
   else if(d.open){const f=allFiles(cur()).find(x=>x.id===d.open);viewFile(d.open,f&&f.name)}
   else if(d.pic){viewFile(d.pic,'',`<div class="row"><button class="btn" data-cover="${d.pic}">set as cover</button><button class="btn" data-delpic="${d.pic}">delete</button></div>`)}
   else if(d.cover){const t=cur();t.cover=d.cover;await saveTrip(t);$('#view').close();route()}
-  else if(d.delpic){if(!confirm('Delete this photo?'))return;const t=cur();t.photos=t.photos.filter(p=>p.id!==d.delpic);if(t.cover===d.delpic)t.cover='';await DB.delBlob(d.delpic);await saveTrip(t);$('#view').close();route()}
-  else if(d.deltrip){const t=S.trips[d.deltrip];if(!confirm(`Delete "${t.name}" with its tickets and photos? This can't be undone.`))return;
+  else if(d.delpic){if(!await ask('Delete this photo?'))return;const t=cur();t.photos=t.photos.filter(p=>p.id!==d.delpic);if(t.cover===d.delpic)t.cover='';await DB.delBlob(d.delpic);await saveTrip(t);$('#view').close();route()}
+  else if(d.deltrip){const t=S.trips[d.deltrip];if(!await ask(`Delete "${t.name}" with its tickets and photos? This can't be undone.`))return;
     const ids=[...(t.photos||[]).map(p=>p.id),...allFiles(t).map(f=>f.id)];if(t.cover)ids.push(t.cover);for(const id of new Set(ids))await DB.delBlob(id);
     const back=navFor(t.id);delete S.trips[t.id];await DB.del('trip/'+t.id);location.hash=back}
   else if(d.happen)tripForm(S.trips[d.happen],'trip');
   else if(d.bef||d.unbef){const c=d.bef||d.unbef;const s=new Set(S.set.before||[]);s.has(c)?s.delete(c):s.add(c);S.set.before=[...s];await saveSet();const keep=d.bef;route();if(keep)showPop(keep)}
   else if(b.id==='befAdd'){const c=byName($('#befIn').value);if(!c){$('#befIn').value='';$('#befIn').placeholder='not found, try again';return}S.set.before=[...new Set([...(S.set.before||[]),c])];await saveSet();route();$('#map').closest('.win').querySelector('details').open=true}
-  else if(d.delp){const p=person(d.delp);if(!confirm(`Remove ${p.name}? They'll be taken off their trips.`))return;S.people=S.people.filter(x=>x.id!==p.id);await savePeople();for(const t of Object.values(S.trips))if((t.who||[]).includes(p.id)){t.who=t.who.filter(x=>x!==p.id);await saveTrip(t)}route()}
+  else if(d.delp){const p=person(d.delp);if(!await ask(`Remove ${p.name}? They'll be taken off their trips.`))return;S.people=S.people.filter(x=>x.id!==p.id);await savePeople();for(const t of Object.values(S.trips))if((t.who||[]).includes(p.id)){t.who=t.who.filter(x=>x!==p.id);await saveTrip(t)}route()}
   else if(b.id==='pAdd'){const n=$('#pIn').value.trim();if(!n)return;S.people.push({id:uid(),name:n,c:PCOL[S.people.length%PCOL.length]});await savePeople();route()}
   else if(b.id==='homeSave'){S.set.home=byName($('#homeIn').value);await saveSet();b.textContent=S.set.home?'saved':'cleared'}
   else if(b.id==='saveBk')saveBackup()});
+document.addEventListener('click',async e=>{if(!e.target.closest('#sample'))return;
+  const ad=(n)=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
+  const P=[{id:'s1',name:'Ellie',c:PCOL[3]},{id:'s2',name:'Sam',c:PCOL[4]}];for(const p of P)if(!person(p.id))S.people.push(p);await savePeople();
+  const mk=o=>Object.assign({items:[],photos:[],docs:[],created:new Date().toISOString(),who:[]},o);
+  const T=[mk({id:'x1',name:'Copenhagen markets',kind:'trip',start:ad(-1),end:ad(2),dests:[{place:'Copenhagen',cc:'DK'}],who:['s1'],items:[
+    {id:'a1',type:'flight',code:'EZY8471',from:'LGW',to:'CPH',d:ad(-1),t:'10:30',t2:'13:25',seat:'12C',ref:'XK2P9Q',files:[]},
+    {id:'a2',type:'stay',title:'Hotel by the canal',d:ad(-1),t:'15:00',d2:ad(2),t2:'11:00',files:[]},
+    {id:'a3',type:'see',title:'Tivoli Gardens',d:ad(0),t:'07:00',files:[]},{id:'a4',type:'food',title:'Smørrebrød lunch',d:ad(0),t:'13:00',files:[]},
+    {id:'a5',type:'see',title:'Canal boat tour',d:ad(1),t:'11:00',files:[]},{id:'a6',type:'flight',code:'EZY8472',from:'CPH',to:'LGW',d:ad(2),t:'14:05',t2:'15:00',files:[]}]}),
+   mk({id:'x2',name:'Lisbon with the girls',kind:'trip',start:ad(86),end:ad(90),dests:[{place:'Lisbon',cc:'PT'},{place:'Sintra',cc:'PT'}],who:['s1','s2']}),
+   mk({id:'x3',name:'Japan',kind:'idea',when:'spring 2028',dests:[{place:'Tokyo',cc:'JP'},{place:'Kyoto',cc:'JP'}]}),
+   mk({id:'x4',name:'Morocco',kind:'trip',start:ad(-430),end:ad(-423),dests:[{place:'Marrakech',cc:'MA'}]})];
+  for(const t of T){S.trips[t.id]=t;await saveTrip(t)}location.hash='upcoming';route()});
 
 function after(pg,id){
   if(pg==='past')paintMap();
@@ -490,12 +509,12 @@ function after(pg,id){
 async function saveBackup(){try{const j=await DB.exportAll();const b=new Blob([JSON.stringify(j)],{type:'application/json'});const f=new File([b],'travel-log-backup-'+today()+'.json',{type:'application/json'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Travel log backup'})}else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click()}
   S.set.lastBackup=new Date().toISOString();await saveSet();route();$('#bkMsg').textContent='backup made'}catch(e){if(e&&e.name!=='AbortError')$('#bkMsg').textContent='backup failed: '+(e&&e.message||e)}}
-async function loadBackup(e){const f=e.target.files[0];if(!f)return;if(!confirm('Restore this backup? Trips in it replace the same trips here.'))return;
+async function loadBackup(e){const f=e.target.files[0];if(!f)return;if(!await ask('Restore this backup? Trips in it replace the same trips here.'))return;
   try{await DB.importAll(JSON.parse(await f.text()));S.trips={};await load();route();$('#bkMsg').textContent='restored'}catch(err){$('#bkMsg').textContent='could not restore: '+(err.message||err)}}
 
 // refresh greying every minute while open
 setInterval(()=>{if(location.hash.startsWith('#trip/')&&!dlg.open&&!$('#view').open){const tb=$('#tlBody'),t=S.trips[location.hash.split('/')[1]];if(tb&&t)tb.innerHTML=timeline(t)}},60000);
-load().then(route);
+load().then(()=>{route();if(window.NOSTORE)document.querySelector('nav').insertAdjacentHTML('afterend','<p class="empty" style="margin:0 0 14px;background:var(--panel)">this preview can\'t save here: anything you add goes when you close it.</p>')});
 </script>
 </body>
 </html>
