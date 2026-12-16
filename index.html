@@ -144,8 +144,8 @@ svg text{font-family:"Space Mono",monospace}
 .hofg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px;align-items:start}
 .hoft{all:unset;cursor:pointer;display:grid;gap:4px;border:1px solid var(--line);box-shadow:2px 2px 0 var(--line);background:var(--panel);padding:8px}
 .hoft[aria-expanded=true]{outline:2px solid var(--pink)}
-.hoft .ph{border:1px solid var(--line);background:var(--bg2);display:flex;align-items:center;justify-content:center;overflow:hidden}.hoft .ph.px{aspect-ratio:4/3}.hoft .ph.px .pix{width:40%}
-.hoft img{width:100%;height:auto;max-height:70vh;object-fit:contain;display:block}
+.hoft .ph{border:1px solid var(--line);background:var(--bg2);display:flex;align-items:center;justify-content:center;overflow:hidden}.hoft .ph{aspect-ratio:4/5}.hoft .ph.px .pix{width:40%}
+.hoft img{width:100%;height:100%;object-fit:contain;display:block}
 .hoft b{font-size:17px;line-height:1.2}.hoft span{font-size:12px;color:var(--soft)}
 .psec{margin:16px 0 6px;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--pink);border-bottom:1px dashed var(--soft);padding-bottom:4px}
 .pphotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:6px;margin-bottom:6px}.pphotos figure{margin:0}.pphotos img{width:100%;aspect-ratio:1/1;object-fit:cover;border:1px solid var(--line);display:block}.pphotos figcaption{font-size:11px;color:var(--soft)}
@@ -327,6 +327,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
     <label class="muted" style="display:flex;gap:8px;align-items:center;margin-bottom:8px">time <input type="time" id="hT" style="width:auto"></label>
     <div class="row" id="syms"></div>
     <form class="row" id="symForm" style="margin-top:8px"><input type="text" id="symNew" placeholder="add another symptom" aria-label="Add a symptom"><button class="btn">add</button></form>
+    <div class="row" style="margin-top:6px;gap:8px"><button class="btn" type="button" id="symEd">edit list</button><button class="btn" type="button" id="symReset" hidden>restore defaults</button></div>
     <h3>How bad?</h3>
     <div class="moods" id="hSev"></div>
     <h3>Notes</h3>
@@ -550,7 +551,7 @@ const KW=[['Groceries','tesco sainsbury asda aldi lidl waitrose morrisons co-op 
 ['Transfers','transfer to pot savings pot transfer from']];
 const BANKCAT={groceries:'Groceries',eating_out:'Eating out',transport:'Transport',bills:'Bills',shopping:'Shopping',entertainment:'Fun',holidays:'Travel',personal_care:'Health & beauty',cash:'Cash',transfers:'Transfers',income:'Income',savings:'Transfers'};
 
-const S={days:{},accts:{},tx:{},fit:{},rules:{map:{}},cyc:{k:'main',periods:[]},projects:{},thoughts:{}};
+const S={days:{},accts:{},tx:{},fit:{},rules:{map:{}},cyc:{k:'main',periods:[]},projects:{},thoughts:{},prefs:{k:'main'}};
 let db=null,ready=false,day=today();
 const status=t=>{$('#status').textContent=t};
 
@@ -565,10 +566,10 @@ async function flush(p){
   busy[p]=0;if(p in pend)flush(p);
 }
 async function load(){
-  const cols=['days','accts','tx','fit','rules','cycle','projects','thoughts'];
+  const cols=['days','accts','tx','fit','rules','cycle','projects','thoughts','prefs'];
   const snaps=await Promise.all(cols.map(c=>db.collection(c).get()));
   cols.forEach((c,i)=>{for(const d of snaps[i].docs){const v=d.data();const k=v.k||d.id;if(!k)continue;
-    if(c==='rules')S.rules={map:{},...v};else if(c==='cycle')S.cyc={k:'main',periods:[],...JSON.parse(JSON.stringify(v))};else S[c][k]=JSON.parse(JSON.stringify(v))}});
+    if(c==='rules')S.rules={map:{},...v};else if(c==='prefs')S.prefs={k:'main',...JSON.parse(JSON.stringify(v))};else if(c==='cycle')S.cyc={k:'main',periods:[],...JSON.parse(JSON.stringify(v))};else S[c][k]=JSON.parse(JSON.stringify(v))}});
 }
 const banner=t=>{const b=$('#banner');b.textContent=t;b.hidden=!t};
 function boot(){
@@ -638,8 +639,10 @@ function renderHealthForm(d){if(!hD||hD.day!==day)hD={day,id:null,t:day===today(
   $('#hHead').textContent=hD.id?'Edit entry':L.length?'Log another':'Log a symptom';$('#hGo').textContent=hD.id?'update':'save';
   if(document.activeElement!==$('#hT'))$('#hT').value=hD.t;if(document.activeElement!==$('#hNote'))$('#hNote').value=hD.note;
   $('#hSev').innerHTML=SEV.map((l,i)=>`<button class="mood" data-sev="${i+1}" aria-pressed="${hD.sev===i+1}" style="${hD.sev===i+1?'background:var(--pink);color:#fff':''}"><span style="display:block;margin:4px 0 2px">${batt(i+1)}</span><span style="font-size:12px;letter-spacing:-.02em">${l}</span></button>`).join('');
-  $('#syms').innerHTML=chips(allSyms(),hD.syms,'sym');}
-function allSyms(){const s=new Set(SYMS);(hD?.syms||[]).forEach(a=>s.add(a));Object.values(S.days).forEach(d=>(d.syms||[]).forEach(a=>s.add(a)));return[...s]}
+  $('#syms').innerHTML=symEdit?(S.prefs.syms||SYMS).map(v=>`<button class="chip" data-symdel="${esc(v)}">${esc(v)} ×</button>`).join(''):chips(allSyms(),hD.syms,'sym');
+  $('#symEd').textContent=symEdit?'done':'edit list';$('#symReset').hidden=!symEdit;$('#symNew').placeholder=symEdit?'add a symptom to your list':'add another symptom';}
+let symEdit=false;const saveSyms=l=>{S.prefs.syms=l;save('prefs/main',S.prefs,0)};
+function allSyms(){const s=new Set(S.prefs.syms||SYMS);(hD?.syms||[]).forEach(a=>s.add(a));return[...s];Object.values(S.days).forEach(d=>(d.syms||[]).forEach(a=>s.add(a)));return[...s]}
 function allActs(){const s=new Set(ACTS);Object.values(S.days).forEach(d=>(d.acts||[]).forEach(a=>s.add(a)));return[...s]}
 function renderToday(){
   const d=D(day),t=today();
@@ -702,6 +705,9 @@ function onDayClick(e){
   else if(b.dataset.rm){d.stools=d.stools.filter((_,i)=>i!==+b.dataset.rm)}
   else if(b.dataset.sev){const n=+b.dataset.sev;hD.sev=hD.sev===n?null:n;renderHealthForm(d);return}
   else if(b.dataset.sym){hD.syms=toggle(hD.syms,b.dataset.sym);renderHealthForm(d);return}
+  else if(b.dataset.symdel){saveSyms((S.prefs.syms||SYMS).filter(x=>x!==b.dataset.symdel));renderHealthForm(d);return}
+  else if(b.id==='symEd'){symEdit=!symEdit;renderHealthForm(d);return}
+  else if(b.id==='symReset'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='tap again to restore';return}saveSyms(SYMS.slice());renderHealthForm(d);return}
   else if(b.dataset.hedit){const x=hlog(d).find(x=>x.id===b.dataset.hedit);if(!x)return;hD={day,id:x.id,t:x.t||'',syms:[...(x.syms||[])],sev:x.sev||null,note:x.note||''};renderHealthForm(d);$('#hHead').scrollIntoView({behavior:'smooth',block:'center'});return}
   else if(b.dataset.hrm){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='delete?';b.style.minWidth='70px';return}d.hlog=hlog(d).filter(x=>x.id!==b.dataset.hrm);if(hD.id===b.dataset.hrm)hD=null;syncH(d)}
   else if(b.id==='hGo'){if(!hD.syms.length&&!hD.note.trim()){$('#hMsg').textContent='pick a symptom or add a note';return}
@@ -783,7 +789,7 @@ $('#prev').onclick=()=>{day=addDays(day,-1);cd=null;renderToday()};
 $('#next').onclick=()=>{if(day<today()){day=addDays(day,1);cd=null;renderToday()}};
 $('#dayPick').onchange=e=>{if(e.target.value&&e.target.value<=today()){day=e.target.value;cd=null;renderToday()}};
 $('#hNote').addEventListener('input',e=>{if(hD)hD.note=e.target.value});$('#hT').addEventListener('input',e=>{if(hD)hD.t=e.target.value});
-$('#symForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#symNew').value.trim().toLowerCase();if(!v||!ready)return;if(hD&&!hD.syms.includes(v))hD.syms=[...hD.syms,v];$('#symNew').value='';renderHealthForm(D(day))});
+$('#symForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#symNew').value.trim().toLowerCase();if(!v||!ready)return;const L=S.prefs.syms||SYMS;if(!L.includes(v))saveSyms([...L,v]);if(hD&&!symEdit&&!hD.syms.includes(v))hD.syms=[...hD.syms,v];$('#symNew').value='';renderHealthForm(D(day))});
 $('[data-form=cycle]').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(!ready&&b.type!=='submit'){$('#perMsg').textContent='Still loading, so that was not saved.';return}
@@ -1105,7 +1111,7 @@ $('#loadBk').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(!confi
   try{$('#bkMsg').textContent='restoring…';await LL.importAll(JSON.parse(await f.text()));location.reload()}catch(err){$('#bkMsg').textContent='could not restore: '+(err&&err.message||err)}};
 $('#pasteGo').onclick=async()=>{try{const v=JSON.parse($('#pasteBk').value);const docs={};
   for(const c of ['days','accts','tx','fit','projects','thoughts'])for(const[k,o]of Object.entries(v[c]||{}))docs[c+'/'+k]={...o,k};
-  if(v.rules)docs['rules/main']={k:'main',map:v.rules.map||{}};if(v.cyc)docs['cycle/main']={...v.cyc,k:'main'};
+  if(v.rules)docs['rules/main']={k:'main',map:v.rules.map||{}};if(v.cyc)docs['cycle/main']={...v.cyc,k:'main'};if(v.prefs)docs['prefs/main']={...v.prefs,k:'main'};
   if(!Object.keys(docs).length)throw new Error('nothing found in that text');
   if(!confirm('Bring in '+Object.keys(docs).length+' records? They replace the same days here.'))return;
   await LL.importAll({docs});location.reload()}catch(err){$('#bkMsg').textContent='could not read that: '+(err&&err.message||err)}};
@@ -1223,7 +1229,7 @@ function renderHof(done){
   const yr=today().slice(0,4),thisY=done.filter(p=>(p.end||'').startsWith(yr)).length;
   $('#hofSum').textContent=done.length?`${done.length} finished ${done.length===1?'project':'projects'}${thisY?`, ${thisY} of them in ${yr}`:''}. Tap one to see it.`:'';
   const by={};done.forEach(p=>{const m=p.medium||'other';(by[m]=by[m]||[]).push(p)});const mo=Object.keys(by).sort((a,b)=>by[b].length-by[a].length||((MEDS.indexOf(a)+99)%99)-((MEDS.indexOf(b)+99)%99));
-  const tile=projTile;
+  const tile=p=>projTile(p);
   $('#hof').innerHTML=done.length?mo.map(y=>`<div class="hofy">${esc(y)} <span class="muted" style="font-size:16px">(${by[y].length})</span></div><div class="hofg">${by[y].map(tile).join('')}</div>`).join(''):'<div class="empty">Projects you mark completed go up here. Add past ones with the state set to completed and their dates.</div>';
 }
 let pTab='on';
