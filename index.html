@@ -147,7 +147,7 @@ svg text{font-family:"Space Mono",monospace}
 .hoft .ph{border:1px solid var(--line);background:var(--bg2);display:flex;align-items:center;justify-content:center;overflow:hidden}.hoft .ph.px{aspect-ratio:4/3}.hoft .ph.px .pix{width:40%}
 .hoft img{width:100%;height:auto;max-height:70vh;object-fit:contain;display:block}
 .hoft b{font-size:17px;line-height:1.2}.hoft span{font-size:12px;color:var(--soft)}
-#hofOpen .proj{margin-top:14px}
+.hofx{grid-column:1/-1}.hofx .proj .top{grid-template-columns:1fr}.hofx .cover{width:100%;aspect-ratio:auto;min-height:160px}.hofx .cover img{height:auto;max-height:80vh;object-fit:contain}.hofx .proj{margin-bottom:8px;box-shadow:2px 2px 0 var(--pink);border-color:var(--pink)}
 .proj summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-size:14px;text-decoration:underline}
 .proj form{display:grid;gap:8px;margin-top:6px}
 .proj textarea{min-height:70px}
@@ -1171,9 +1171,8 @@ function renderHof(done){
   const yr=today().slice(0,4),thisY=done.filter(p=>(p.end||'').startsWith(yr)).length;
   $('#hofSum').textContent=done.length?`${done.length} finished ${done.length===1?'project':'projects'}${thisY?`, ${thisY} of them in ${yr}`:''}. Tap one to see it.`:'';
   const by={};done.forEach(p=>{const m=p.medium||'other';(by[m]=by[m]||[]).push(p)});const mo=Object.keys(by).sort((a,b)=>by[b].length-by[a].length||((MEDS.indexOf(a)+99)%99)-((MEDS.indexOf(b)+99)%99));
-  const tile=p=>{const cov=p.cover||(p.sessions||[]).find(x=>x.photo)?.photo;return`<button class="hoft" data-hof="${esc(p.k)}" aria-expanded="${p.k===hofK}"><div class="ph${cov?'':' px'}">${cov?`<img src="${blobURL(cov)}" alt="">`:pixArt(p.medium)}</div><b>${esc(p.name)}</b><span>${esc(p.end?'finished '+fd(p.end,true):'')}</span></button>`};
+  const tile=p=>{if(p.k===hofK)return`<div class="hofx">${projCard(p)}<button class="btn" data-hof="${esc(p.k)}">close</button></div>`;const cov=p.cover||(p.sessions||[]).find(x=>x.photo)?.photo;return`<button class="hoft" data-hof="${esc(p.k)}" aria-expanded="${p.k===hofK}"><div class="ph${cov?'':' px'}">${cov?`<img src="${blobURL(cov)}" alt="">`:pixArt(p.medium)}</div><b>${esc(p.name)}</b><span>${esc(p.end?'finished '+fd(p.end,true):'')}</span></button>`};
   $('#hof').innerHTML=done.length?mo.map(y=>`<div class="hofy">${esc(y)} <span class="muted" style="font-size:16px">(${by[y].length})</span></div><div class="hofg">${by[y].map(tile).join('')}</div>`).join(''):'<div class="empty">Projects you mark completed go up here. Add past ones with the state set to completed and their dates.</div>';
-  const o=hofK&&S.projects[hofK];$('#hofOpen').innerHTML=o&&stOf(o)==='completed'?projCard(o):'';
 }
 function renderProjects(){
   if(!$('#prMed').options.length){$('#prMed').innerHTML='<option value="">medium…</option>'+opts(MEDS,'');$('#prSt').innerHTML=opts(ST,'idea')}
@@ -1206,7 +1205,7 @@ prRoot.addEventListener('change',async e=>{const el=e.target,c=el.closest('.proj
     if(f==='status'){if(v==='completed'&&!p.end)p.end=today();if(v!=='completed')delete p.end;if(v==='in progress'&&!p.start)p.start=today()}
     saveProj(p);if(f!=='name'&&f!=='notes')renderProjects()}
   else if(el.matches('[data-pcov]')&&el.files[0]&&assets){try{p.cover=(await assets.upload(await shrink(el.files[0]))).id;saveProj(p);renderProjects()}catch(err){banner('Picture not saved: '+(err&&err.message||err))}}});
-prRoot.addEventListener('click',e=>{const t=e.target.closest('[data-hof]');if(!t)return;hofK=hofK===t.dataset.hof?null:t.dataset.hof;renderProjects();if(hofK)$('#hofOpen').scrollIntoView({behavior:'smooth',block:'nearest'})});
+prRoot.addEventListener('click',e=>{const t=e.target.closest('[data-hof]');if(!t)return;hofK=hofK===t.dataset.hof?null:t.dataset.hof;renderProjects();const x=hofK&&$('.hofx');if(x)x.scrollIntoView({behavior:'smooth',block:'start'})});
 prRoot.addEventListener('focusout',e=>{if(e.target.matches('[data-pf=name]'))renderProjects()});
 prRoot.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!ready)return;const c=b.closest('.proj');if(!c)return;const p=S.projects[c.dataset.p];if(!p)return;
   if(b.dataset.srm!=null){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='delete?';b.style.minWidth='70px';return}
