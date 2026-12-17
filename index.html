@@ -1260,7 +1260,7 @@ const took=p=>{if(!p.start||!p.end)return'';const n=diffDays(p.start,p.end)+1;re
 const fd=(d,y)=>pd(d).toLocaleDateString('en-GB',y?{day:'numeric',month:'short',year:'numeric'}:{day:'numeric',month:'short'});
 const opts=(list,sel)=>list.map(x=>`<option${x===sel?' selected':''}>${esc(x)}</option>`).join('');
 const LIST=(p,k)=>k==='shop'||k==='tasks'?(p[k]=p[k]||[]):((p.sew=p.sew||{})[k]=p.sew[k]||[]);
-const toGet=p=>p.medium==='sewing'?sewItems(p).filter(m=>!m.sid).length:(p.shop||[]).filter(x=>!x.done).length;
+const toGet=p=>p.medium==='sewing'?sewItems(p).filter(m=>!m.sid).length:0;
 const gbp2=v=>'£'+(+v).toFixed(2);
 function MATS(p){const w=p.sew=p.sew||{};if(!w.mats){w.mats=[...(w.fabric||[]).map(x=>({id:x.id,t:x.t,k:'fabric',sid:x.stashId,amt:x.amt,price:x.price})),...(w.notions||[]).map(x=>({id:x.id,t:x.t,k:'notion',sid:x.stashId,amt:x.amt,price:x.price}))]}return w.mats}
 const matSrc=m=>m.sid?STASH(m.k==='fabric'?'fabs':'nots').find(z=>z.id===m.sid):null;
@@ -1316,7 +1316,7 @@ function projCard(p){
   <label class="swalt">alterations<textarea data-sw="alt" placeholder="e.g. lengthened bodice 2cm, swayback adjustment">${esc(p.sew?.alt||'')}</textarea></label></div></details>
   ${so('mats')}materials</summary>${matList(p)}</details>`:''}
   ${so('tasks')}steps</summary>${stepList(p)}</details>
-  ${p.medium!=='sewing'?`${so('shop')}shopping list${(p.shop||[]).some(x=>!x.done)?` <span class="muted" style="text-transform:none;letter-spacing:0">${(p.shop||[]).filter(x=>!x.done).length} to get</span>`:''}</summary>${chkList(p,'shop','bought')}</details>`:''}
+  ${false?`${so('shop')}shopping list${(p.shop||[]).some(x=>!x.done)?` <span class="muted" style="text-transform:none;letter-spacing:0">${(p.shop||[]).filter(x=>!x.done).length} to get</span>`:''}</summary>${chkList(p,'shop','bought')}</details>`:''}
   ${so('progress')}progress</summary>
   ${ss.some(x=>x.photo)?`<div class="pphotos">${ss.filter(x=>x.photo).map(x=>`<figure><img src="${blobURL(x.photo)}" alt="Progress photo" loading="lazy"><figcaption>${esc(fd(x.d))}</figcaption></figure>`).join('')}</div>`:''}
   <details${p.k===openLog?' open':''}><summary>+ log a session</summary><form data-plog>
