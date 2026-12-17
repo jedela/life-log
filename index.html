@@ -1426,7 +1426,7 @@ function projTile(p,small){
   const sub=st==='completed'?(p.end?'finished '+new Date(p.end+'T12:00').toLocaleDateString('en-GB',{month:'short',year:'numeric'}):''):[p.medium,lw?ago(lw):''].filter(Boolean).join(' · ');
   const open=toGet(p);
   if(small)return`<button class="prow" data-hof="${esc(p.k)}"><div class="ph${cov?'':' px'}">${cov?`<img src="${blobURL(cov)}" alt="">`:pixArt(p.medium)}</div><div><b>${esc(p.name)}</b>${p.medium?`<span>${esc(p.medium)}</span>`:''}</div><i aria-hidden="true">›</i></button>`;
-  return`<button class="hoft" data-hof="${esc(p.k)}" aria-expanded="false"><div class="ph fr${frN(p)}${cov?'':' px'}">${cov?`<img src="${blobURL(cov)}" alt="">`:pixArt(p.medium)}</div><b>${esc(p.name)}</b><span>${esc(sub)}${open?` · ${open} to get`:''}</span></button>`}
+  return`<button class="hoft" data-hof="${esc(p.k)}" aria-expanded="false"><div class="ph fr${frN(p)}${cov?'':' px'}">${cov?`<img src="${blobURL(cov)}" alt="">`:pixArt(p.medium)}</div><b>${esc(p.name)}</b><span>${esc(sub)}</span></button>`}
 function renderHof(done){
   done=done.slice().sort((a,b)=>(b.end||b.start||'')>(a.end||a.start||'')?1:-1);
   const yr=today().slice(0,4),thisY=done.filter(p=>(p.end||'').startsWith(yr)).length;
