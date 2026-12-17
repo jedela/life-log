@@ -179,7 +179,7 @@ ol.steps{margin:6px 0;padding-left:26px}ol.steps li{padding:4px 0;border-bottom:
 .psub{margin:12px 0 4px;font-size:14px}.psub .muted{font-weight:normal;font-size:12px}.swalt{display:grid;gap:2px;font-size:13px;margin-top:8px}.swalt textarea{min-height:70px}.proj form.slf{display:flex;flex-wrap:nowrap;gap:6px;margin-top:6px;align-items:stretch}.slf input{min-width:0;font-size:14px;padding:6px 8px;min-height:38px}.slf .btn{flex:none;min-height:38px;padding:0 12px}
 #cropper{position:fixed;inset:0;z-index:100;background:var(--panel);display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));gap:10px}
 #cropper .cbar{font-family:VT323,monospace;font-size:22px;color:var(--hot)}#cropper .cbar .muted{font-family:inherit;font-size:15px}
-#cropper .cstage{position:relative;flex:1;overflow:hidden;background:var(--bg2);touch-action:none}#cropper canvas{position:absolute}
+#cropper .cstage{position:relative;flex:1;overflow:hidden;background:var(--bg2);touch-action:none}#cropper .cquad{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}#cropper .cquad polygon{fill:rgba(224,33,138,.12);stroke:#e0218a;stroke-width:2;stroke-dasharray:6 4}#cropper .qh{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid #e0218a;background:rgba(255,255,255,.55);touch-action:none;cursor:grab;z-index:2}#cropper .qh::after{content:'';position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;background:#e0218a;border-radius:50%}#cropper canvas{position:absolute}
 #cropper .cbox{position:absolute;border:2px solid #fff;outline:1px solid var(--line);box-shadow:0 0 0 9999px rgba(58,13,36,.5);cursor:move;touch-action:none}
 #cropper .cbox i{position:absolute;width:22px;height:22px;background:#fff;border:1px solid var(--line)}#cropper .cbox i[data-h=nw]{left:-11px;top:-11px}#cropper .cbox i[data-h=ne]{right:-11px;top:-11px}#cropper .cbox i[data-h=sw]{left:-11px;bottom:-11px}#cropper .cbox i[data-h=se]{right:-11px;bottom:-11px}
 #cropper .czoom{display:flex;align-items:center;gap:10px;font-size:14px}#cropper .czoom input{flex:1;accent-color:var(--pink)}
@@ -823,13 +823,15 @@ $('#entryDel').onclick=()=>{const b=$('#entryDel');if(b.dataset.sure!=='1'){b.da
 $('#foodText').addEventListener('input',e=>{if(!ready)return;const d=D(day);d.foodText=e.target.value;saveDay(day,900);if(d.food)renderFood(d)});
 function cropUI(bm){return new Promise(res=>{
   const ov=document.createElement('div');ov.id='cropper';
-  ov.innerHTML='<div class="cbar">crop photo <span class="muted">pinch or slide to zoom, drag to move</span></div><div class="cstage"><canvas></canvas><div class="cbox"><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div><label class="czoom">zoom <input type="range" min="1" max="6" step="0.01" value="1" aria-label="Zoom"></label><div class="cbtns"><button class="btn" data-c="sq">square</button><button class="btn" data-c="full">use whole photo</button><button class="btn pri" data-c="ok">crop</button></div>';
+  ov.innerHTML='<div class="cbar">crop photo <span class="muted">pinch or slide to zoom, drag to move</span></div><div class="cstage"><canvas></canvas><div class="cbox"><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div><svg class="cquad" hidden><polygon/></svg><b class="qh" data-q="0" hidden></b><b class="qh" data-q="1" hidden></b><b class="qh" data-q="2" hidden></b><b class="qh" data-q="3" hidden></b></div><label class="czoom">zoom <input type="range" min="1" max="6" step="0.01" value="1" aria-label="Zoom"></label><div class="cbtns"><button class="btn" data-c="sq">square</button><button class="btn" data-c="persp">straighten</button><button class="btn" data-c="full">use whole photo</button><button class="btn pri" data-c="ok">crop</button></div>';
   document.body.appendChild(ov);
   const st=ov.querySelector('.cstage'),cv=ov.querySelector('canvas'),box=ov.querySelector('.cbox'),zr=ov.querySelector('.czoom input'),ctx=cv.getContext('2d'),dpr=devicePixelRatio||1;
   const W=st.clientWidth,H=st.clientHeight,sc=Math.min(W/bm.width,H/bm.height);
   cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);Object.assign(cv.style,{left:0,top:0,width:W+'px',height:H+'px'});
   let z=1,ix=(W-bm.width*sc)/2,iy=(H-bm.height*sc)/2;
-  const paint=()=>{ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.drawImage(bm,ix,iy,bm.width*sc*z,bm.height*sc*z)};
+  let Q=null;const CB=ov.querySelector('.cbar').innerHTML,qs=[...ov.querySelectorAll('.qh')],qsvg=ov.querySelector('.cquad'),qpol=qsvg.querySelector('polygon');
+  const qdraw=()=>{if(!Q)return;const k=sc*z,P=Q.map(([x,y])=>[ix+x*k,iy+y*k]);qs.forEach((h,i)=>{h.style.left=P[i][0]+'px';h.style.top=P[i][1]+'px'});qpol.setAttribute('points',P.map(p=>p.join(',')).join(' '))};
+  const paint=()=>{ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.drawImage(bm,ix,iy,bm.width*sc*z,bm.height*sc*z);qdraw()};
   const zoomAt=(nz,cx,cy)=>{nz=Math.min(6,Math.max(1,nz));const k=nz/z;ix=cx-(cx-ix)*k;iy=cy-(cy-iy)*k;z=nz;zr.value=z;paint()};
   const dw=bm.width*sc,dh=bm.height*sc;let r={x:ix+dw*.08,y:iy+dh*.08,w:dw*.84,h:dh*.84};const MIN=40;
   const draw=()=>Object.assign(box.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'});paint();draw();
@@ -840,9 +842,12 @@ function cropUI(bm){return new Promise(res=>{
     else{if(drag.h.includes('w')){x=Math.min(Math.max(0,o.x+dx),o.x+o.w-MIN);w=o.x+o.w-x}if(drag.h.includes('e'))w=Math.min(Math.max(MIN,o.w+dx),W-o.x);
       if(drag.h.includes('n')){y=Math.min(Math.max(0,o.y+dy),o.y+o.h-MIN);h=o.y+o.h-y}if(drag.h.includes('s'))h=Math.min(Math.max(MIN,o.h+dy),H-o.y)}
     r={x,y,w,h};draw()});
+  let qd=null;qs.forEach(h=>{h.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();h.setPointerCapture(e.pointerId);qd=+h.dataset.q});
+    h.addEventListener('pointermove',e=>{if(qd==null)return;const b=st.getBoundingClientRect(),k=sc*z;Q[qd]=[Math.min(bm.width,Math.max(0,(e.clientX-b.left-ix)/k)),Math.min(bm.height,Math.max(0,(e.clientY-b.top-iy)/k))];qdraw()});
+    const qu=()=>qd=null;h.addEventListener('pointerup',qu);h.addEventListener('pointercancel',qu)});
   const up=()=>drag=null;box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
   const rel=e=>{const b=st.getBoundingClientRect();return{x:e.clientX-b.left,y:e.clientY-b.top}};
-  st.addEventListener('pointerdown',e=>{if(e.target.closest('.cbox'))return;st.setPointerCapture(e.pointerId);pts.set(e.pointerId,rel(e));
+  st.addEventListener('pointerdown',e=>{if(e.target.closest('.cbox,.qh'))return;st.setPointerCapture(e.pointerId);pts.set(e.pointerId,rel(e));
     if(pts.size===2){const[a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z}}});
   st.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=rel(e),o=pts.get(e.pointerId);pts.set(e.pointerId,p);
     if(pts.size===2&&pinch){const[a,b]=[...pts.values()];zoomAt(pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d,(a.x+b.x)/2,(a.y+b.y)/2)}
@@ -851,13 +856,27 @@ function cropUI(bm){return new Promise(res=>{
   st.addEventListener('wheel',e=>{e.preventDefault();const p=rel(e);zoomAt(z*(e.deltaY<0?1.1:1/1.1),p.x,p.y)},{passive:false});
   zr.addEventListener('input',()=>zoomAt(+zr.value,r.x+r.w/2,r.y+r.h/2));
   ov.querySelector('.cbtns').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;
-    if(c==='sq'){const m=Math.min(W,H)*.8;r={x:(W-m)/2,y:(H-m)/2,w:m,h:m};draw();return}
-    ov.remove();if(c==='full')return res(null);
+    if(c==='sq'){if(Q){Q=null;qs.forEach(h=>h.hidden=true);qsvg.hidden=true;box.hidden=false;b.parentNode.querySelector('[data-c=persp]').textContent='straighten';ov.querySelector('.cbar').innerHTML=CB}const m=Math.min(W,H)*.8;r={x:(W-m)/2,y:(H-m)/2,w:m,h:m};draw();return}
+    if(c==='persp'){if(Q){Q=null;qs.forEach(h=>h.hidden=true);qsvg.hidden=true;box.hidden=false;b.textContent='straighten';ov.querySelector('.cbar').innerHTML=CB;return}
+      const k=sc*z,x0=(r.x-ix)/k,y0=(r.y-iy)/k,x1=(r.x+r.w-ix)/k,y1=(r.y+r.h-iy)/k;Q=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];box.hidden=true;qsvg.hidden=false;qs.forEach(h=>h.hidden=false);qsvg.setAttribute('width',W);qsvg.setAttribute('height',H);b.textContent='back to crop';
+      ov.querySelector('.cbar').innerHTML='straighten <span class="muted">drag each dot onto a corner of your drawing</span>';qdraw();return}
+    ov.remove();if(c==='full')return res(null);if(Q)return res({quad:Q});
     const k=sc*z,x0=Math.max(0,(r.x-ix)/k),y0=Math.max(0,(r.y-iy)/k),x1=Math.min(bm.width,(r.x+r.w-ix)/k),y1=Math.min(bm.height,(r.y+r.h-iy)/k);
     res(x1-x0<2||y1-y0<2?null:{x:x0,y:y0,w:x1-x0,h:y1-y0})});
 })}
+function warpQuad(bm,Q){const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);let ow=Math.max(d(Q[0],Q[1]),d(Q[3],Q[2])),oh=Math.max(d(Q[0],Q[3]),d(Q[1],Q[2]));const os=Math.min(1,1600/Math.max(ow,oh));ow=Math.max(1,Math.round(ow*os));oh=Math.max(1,Math.round(oh*os));
+  const ss=Math.min(1,2400/Math.max(bm.width,bm.height)),sw=Math.max(1,Math.round(bm.width*ss)),sh=Math.max(1,Math.round(bm.height*ss)),sc=document.createElement('canvas');sc.width=sw;sc.height=sh;const sx=sc.getContext('2d');sx.drawImage(bm,0,0,sw,sh);const S=sx.getImageData(0,0,sw,sh).data;
+  const[[x0,y0],[x1,y1],[x2,y2],[x3,y3]]=Q.map(([x,y])=>[x*ss,y*ss]);const dx1=x1-x2,dx2=x3-x2,dx3=x0-x1+x2-x3,dy1=y1-y2,dy2=y3-y2,dy3=y0-y1+y2-y3;let g=0,h=0;const den=dx1*dy2-dx2*dy1;
+  if(Math.abs(den)>1e-9&&(dx3||dy3)){g=(dx3*dy2-dx2*dy3)/den;h=(dx1*dy3-dx3*dy1)/den}const a=x1-x0+g*x1,b=x3-x0+h*x3,c=x0,dd=y1-y0+g*y1,e=y3-y0+h*y3,f=y0;
+  const oc=document.createElement('canvas');oc.width=ow;oc.height=oh;const ox=oc.getContext('2d'),O=ox.createImageData(ow,oh),od=O.data;
+  for(let j=0;j<oh;j++){const v=(j+.5)/oh;for(let i=0;i<ow;i++){const u=(i+.5)/ow,w=g*u+h*v+1;let X=(a*u+b*v+c)/w-.5,Y=(dd*u+e*v+f)/w-.5;X=Math.min(sw-1.001,Math.max(0,X));Y=Math.min(sh-1.001,Math.max(0,Y));
+    const xi=X|0,yi=Y|0,fx=X-xi,fy=Y-yi,p00=(yi*sw+xi)*4,p10=p00+4,p01=p00+sw*4,p11=p01+4,o=(j*ow+i)*4;
+    for(let k=0;k<3;k++)od[o+k]=(S[p00+k]*(1-fx)+S[p10+k]*fx)*(1-fy)+(S[p01+k]*(1-fx)+S[p11+k]*fx)*fy;od[o+3]=255}}
+  ox.putImageData(O,0,0);return oc}
 async function shrink(f){
-  try{const bm=await createImageBitmap(f,{imageOrientation:'from-image'});const r=(await cropUI(bm))||{x:0,y:0,w:bm.width,h:bm.height};const sc=Math.min(1,1600/Math.max(r.w,r.h));
+  try{const bm=await createImageBitmap(f,{imageOrientation:'from-image'});const r0=await cropUI(bm);
+    if(r0&&r0.quad){const c=warpQuad(bm,r0.quad);return await new Promise(res=>c.toBlob(b=>res(b||f),'image/jpeg',.85))}
+    const r=r0||{x:0,y:0,w:bm.width,h:bm.height};const sc=Math.min(1,1600/Math.max(r.w,r.h));
     const c=document.createElement('canvas');c.width=Math.max(1,Math.round(r.w*sc));c.height=Math.max(1,Math.round(r.h*sc));c.getContext('2d').drawImage(bm,r.x,r.y,r.w,r.h,0,0,c.width,c.height);
     return await new Promise(res=>c.toBlob(b=>res(b||f),'image/jpeg',.85))}catch(e){return f}}
 $('#photoIn').addEventListener('change',async e=>{
