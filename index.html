@@ -1005,7 +1005,9 @@ function renderStats(){
   const nwd=[...new Set(Object.values(S.accts).flatMap(a=>(a.hist||[]).map(h=>h.d)))].filter(d=>d<=t).sort();
   let arrow='',nwLab='net worth';if(nwd.length>1){const pv=nwd[nwd.length-2],ch=netWorth(t)-netWorth(pv);if(ch){arrow=ch>0?' ▲':' ▼';nwLab=`net worth, ${ch>0?'up':'down'} since ${pd(pv).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}`}}
   const d3=pd(t);d3.setMonth(d3.getMonth()-3);const since3=ymd(d3),fin=Object.values(S.projects).filter(p=>stOf(p)==='completed'&&p.end&&p.end>=since3&&p.end<=t).length;
-  const items=[[hearts,'avg mood, 7 days',1],[pt?('day '+pt.n):'–',pt?(pt.ph+' phase'):'add a period to start'],[String(fin),(fin===1?'project':'projects')+' finished, 3 months']];
+  const st7=[...Array(7)].map((_,i)=>S.days[addDays(t,-i)]?.stress).filter(Boolean),sav=st7.length?st7.reduce((a,b)=>a+b,0)/st7.length:null;
+  const stressT=sav==null?'<b>–</b>':`<span style="display:flex;align-items:center;gap:8px;margin:2px 0 1px">${sicon(Math.max(1,Math.min(5,Math.round(sav)))).replace('width="36" height="30"','width="34" height="28"')}<b>${sav.toFixed(1)}</b></span>`;
+  const items=[[hearts,'avg mood, 7 days',1],[stressT,'avg stress, 7 days',1],[pt?('day '+pt.n):'–',pt?(pt.ph+' phase'):'add a period to start'],[String(fin),(fin===1?'project':'projects')+' finished, 3 months']];
   $('#stats').innerHTML=items.map(([b,s,raw])=>`<div class="stat">${raw?b:`<b>${esc(b)}</b>`}<span>${esc(s)}</span></div>`).join('');
 }
 
@@ -1065,7 +1067,7 @@ function renderMeter(c){
   const sv=av(sd.map(d=>d.stress)),mv=av(md.map(d=>d.mood));
   const hearts=v=>`<span class="lives" role="img" aria-label="${v==null?'no data':'mood '+v.toFixed(1)+' out of 5'}">${[0,1,2,3,4].map(i=>{const f=fr(v,i);return`<svg viewBox="0 0 7 6" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor" opacity=".18">${HP}</g>${f?`<clipPath id="mhc${i}"><rect width="${(7*f).toFixed(2)}" height="6"/></clipPath><g fill="var(--pink)" clip-path="url(#mhc${i})">${HP}</g>`:''}</svg>`}).join('')}</span>`;
   const sbar=v=>{const r=v==null?0:Math.max(1,Math.min(5,Math.round(v)));return`<span class="lives" role="img" aria-label="${v==null?'no data':'stress '+v.toFixed(1)+' out of 5'}">${[1,2,3,4,5].map(n=>`<span style="opacity:${n===r?1:.25}">${sicon(n).replace('width="36" height="30"','width="26" height="22"')}</span>`).join('')}</span>`};
-  let h=`<div class="tiles" style="margin-bottom:14px"><div class="tile"><b>${f1(mv)}</b>${hearts(mv)}<span>avg mood</span></div><div class="tile"><b>${f1(sv)}</b>${sbar(sv)}<span>avg stress</span></div></div>`;
+  let h='';
   if(n)h+=`<h3 style="margin-top:0">Where your days land</h3><div class="qmap">${QUADS.map(([id,l,hh,col])=>`<div style="background:${col};opacity:${.35+.65*(qc[id]/Math.max(1,...Object.values(qc)))}"><b>${Math.round(qc[id]/n*100)}%</b>${l}</div>`).join('')}</div>`;
   $('#meterBox').innerHTML=h;
 }
