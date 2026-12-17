@@ -112,7 +112,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
 .cell.p{box-shadow:inset 0 5px 0 #b0003a}
 .cell .n{font-family:VT323,monospace;font-size:20px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 12px;font-size:13px;color:var(--soft)}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:16px;height:16px;border:1px solid var(--line);display:inline-block}
-.cell.fut{opacity:.35}.cline{display:flex;height:26px;border:1px solid var(--line);margin-top:6px}.cline i{flex:1;position:relative;overflow:visible}.cline .egg{position:absolute;left:50%;top:50%;width:12px;height:16px;transform:translate(-50%,-50%);z-index:1}.egg svg,.egg2 svg{width:100%;height:100%;display:block}.cnext .egg2{width:10px;height:14px;display:inline-block;margin-right:-2px}.cline i.now{box-shadow:inset 0 0 0 2px var(--ink)}.cticks{position:relative;height:18px;font-size:11px;color:var(--soft)}.cticks span{position:absolute;top:3px;white-space:nowrap}.cticks span+span{transform:translateX(-50%)}.cnext{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 4px;font-size:13px}.cnext span{display:inline-flex;align-items:center;gap:6px}.cnext i{width:14px;height:14px;border:1px solid var(--line);display:inline-block}.cell .cf{align-self:center;width:46%;max-width:24px;line-height:0;margin-bottom:2px}.cell .cf svg{width:100%;height:auto;display:block}.legend i.lf{padding:3px;width:18px;height:18px;box-sizing:border-box;line-height:0}.legend i.lf svg{width:100%;height:100%;display:block}
+.cell.fut{opacity:.35}.cline{display:flex;height:26px;border:1px solid var(--line);margin-top:6px}.cline i{flex:1;position:relative;overflow:visible}.cline .egg{position:absolute;left:50%;top:50%;width:12px;height:16px;transform:translate(-50%,-50%);z-index:1}.egg svg,.egg2 svg{width:100%;height:100%;display:block}.cnext .egg2{width:10px;height:14px;display:inline-block;margin-right:-2px}.cline i.now{box-shadow:inset 0 0 0 2px var(--ink)}.cline i+i{box-shadow:inset 1px 0 0 rgba(43,10,30,.18)}.cticks{position:relative;height:28px;font-size:11px;color:var(--soft)}.cticks span{position:absolute;top:10px;white-space:nowrap;line-height:1.2}.cticks span::before{content:'';position:absolute;left:50%;top:-10px;height:9px;border-left:1px solid var(--ink)}.cticks span:first-child::before{left:4px}.cticks span+span{transform:translateX(-50%)}.cnext{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 4px;font-size:13px}.cnext span{display:inline-flex;align-items:center;gap:6px}.cnext i{width:14px;height:14px;border:1px solid var(--line);display:inline-block}.cell .cf{align-self:center;width:46%;max-width:24px;line-height:0;margin-bottom:2px}.cell .cf svg{width:100%;height:auto;display:block}.legend i.lf{padding:3px;width:18px;height:18px;box-sizing:border-box;line-height:0}.legend i.lf svg{width:100%;height:100%;display:block}
 .cell.dk{color:#fff}.cell.ink{color:#2b0a1e}
 .big{font-family:VT323,monospace;font-size:clamp(52px,10vw,84px);line-height:.95;color:var(--pink)}
 .scroll{overflow-x:auto}
@@ -147,12 +147,12 @@ svg text{font-family:"Space Mono",monospace}
 .grp{font-family:VT323,monospace;font-size:22px;color:var(--soft);margin:14px 0 6px}
 .proj details{margin-top:8px}
 .hofw{margin-top:0}#v-projects .grid[data-pp=on]{grid-template-columns:1fr}.hofy{font-family:var(--disp,inherit);font-size:24px;color:var(--pink);margin:14px 0 8px}
-.hofg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px;align-items:start}
-.hoft{all:unset;cursor:pointer;display:grid;gap:4px;border:1px solid var(--line);box-shadow:2px 2px 0 var(--line);background:var(--panel);padding:8px}
-.hoft[aria-expanded=true]{outline:2px solid var(--pink)}
-.hoft .ph{border:1px solid var(--line);background:var(--bg2);display:flex;align-items:center;justify-content:center;overflow:hidden}.hoft .ph{aspect-ratio:4/5}.hoft .ph.px .pix{width:40%}
-.hoft img{width:100%;height:100%;object-fit:contain;display:block}
-.hoft b{font-size:17px;line-height:1.2}.hoft span{font-size:12px;color:var(--soft)}
+.hofg{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:26px 18px;padding:22px 10px;border:1px solid var(--line);background:var(--bg2)}
+.hoft{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;max-width:100%;text-align:center}
+.hoft:focus-visible .ph,.hoft[aria-expanded=true] .ph{outline:2px solid var(--pink);outline-offset:3px}
+.hoft .ph{box-sizing:border-box;max-width:100%;border:24px solid #d4962a;padding:6px;background:light-dark(#fff,#fff6fa) padding-box;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.28));line-height:0}.hoft .ph.px{width:160px;height:184px;display:flex;align-items:center;justify-content:center}.hoft .ph.px .pix{width:60%}
+.hoft img{display:block;height:clamp(130px,38vw,230px);width:auto;max-width:100%;object-fit:contain}
+.hoft b{font-family:VT323,monospace;font-size:19px;font-weight:400;line-height:1.05;max-width:16ch;overflow-wrap:anywhere;margin-top:4px;padding:3px 10px 4px;background:#e8b84a;color:#3a2405;border:2px solid #6b3f0e;box-shadow:inset 0 0 0 1px #ffe9a3,2px 2px 0 rgba(0,0,0,.28)}.hoft span{font-size:12px;color:var(--soft);max-width:22ch}
 .psec{margin:16px 0 6px;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--pink);border-bottom:1px dashed var(--soft);padding-bottom:4px}
 .pphotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:6px;margin-bottom:6px}.pphotos figure{margin:0}.pphotos img{width:100%;aspect-ratio:1/1;object-fit:cover;border:1px solid var(--line);display:block}.pphotos figcaption{font-size:11px;color:var(--soft)}
 .pnotes{width:100%;min-height:120px;font-size:15px}
@@ -497,7 +497,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
   <div class="win" data-pp="stash" hidden><div class="bar"><h2>stash.dir</h2><i></i><i></i></div>
   <div class="body"><div id="stHome" class="stgrid"></div><div id="stPage" hidden></div></div></div>
   <div class="win hofw" data-pp="hof"><div class="bar"><h2>hall_of_fame.exe</h2><i></i><i></i></div>
-  <div class="body"><div id="hofSum" class="muted"></div><div id="hof"></div><div id="hofOpen"></div></div></div>
+  <div class="body"><div id="hofSum" class="muted" hidden style="display:none"></div><div id="hof"></div><div id="hofOpen"></div></div></div>
 </section>
 
 <section id="v-import" hidden>
@@ -965,7 +965,8 @@ function cycLine(c,t){
   const fmt=k=>pd(k).toLocaleDateString('en-GB',{day:'numeric',month:'short'}).toLowerCase();
   const up=ds.filter(([k,ph],i)=>i>0&&ph!==ds[i-1][1]).slice(0,4);
   const bar=ds.map(([k,ph],i)=>`<i style="background:${PHC[ph]}"${i===0?' class="now"':''} title="${fmt(k)} · ${ph}">${ph==='ovulation'&&ds[i-1]?.[1]==='ovulation'&&ds[i+1]?.[1]==='ovulation'?`<b class="egg">${EGG}</b>`:''}</i>`).join('');
-  const wk=[0,7,14,21,28,35].map(i=>`<span style="left:${i/N*100}%">${i?fmt(ds[i][0]):'today'}</span>`).join('');
+  const dm=k=>{const d=pd(k);return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')};
+  const wk=[0,7,14,21,28,35].map(i=>`<span style="left:${i?(i+.5)/N*100:0}%">${i?dm(ds[i][0]):'today'}</span>`).join('');
   return`<h3>Coming up</h3><div class="cline">${bar}</div><div class="cticks">${wk}</div>`+
     `<div class="cnext" hidden>${up.map(([k,ph])=>`<span><i style="background:${PHC[ph]}"></i>${ph==='ovulation'?`<b class="egg2">${EGG}</b>`:''}${ph} <b>${fmt(k)}</b></span>`).join('')}</div>`}
 function renderCycleForm(){
@@ -1384,22 +1385,31 @@ $('#tsForm').addEventListener('submit',async e=>{e.preventDefault();if(!ready)re
   p.sessions=[...(p.sessions||[]),x];if(!p.start)p.start=day;if(stOf(p)==='idea'||stOf(p)==='planned')p.status='in progress';saveProj(p);
   $('#tsM').value='';$('#tsN').value='';$('#tsPh').value='';msg.textContent='saved';renderToday()});
 let hofK=null;
+(()=>{const E=["..dddd..",".dyllyd.","dyyyyyyd","gggggggg","llllllll","gyggggyg","gggggggg","dddddddd"],C=[".dddd...","dylld.dd","dldyldyd","dlydgggg","dydgllll",".ddglggg",".dyglggg","..dglggd"],M=["dddddddd","gggggggg","llllllll","yyyyyyyy","gggggggg","gggggggg","yyyyyyyy","dddddddd"];
+  const P=[[0,{d:'#6b3f0e',y:'#f2c14e',l:'#ffe9a3',g:'#d4962a'}],[1,{d:'#2b1408',y:'#7a4e2a',l:'#a8774a',g:'#5e3a1c'}],[0,{d:'#8c2252',y:'#f9a3c8',l:'#ffd3e5',g:'#ee74ab'}],[1,{d:'#3f3f4a',y:'#c9c9d4',l:'#f1f1f6',g:'#9d9dac'}],[0,{d:'#245c45',y:'#93dcb6',l:'#c9f2dc',g:'#5fbb8e'}],[1,{d:'#4b2f7a',y:'#c7b0f3',l:'#e9defd',g:'#a083e0'}]];
+  const css=P.map(([plain,K],n)=>{const g={};for(let y=0;y<24;y++)for(let x=0;x<24;x++){const cx=x<8?x:x>15?23-x:-1,cy=y<8?y:y>15?23-y:-1;let c='.';
+    if(plain){if(cx>=0&&cy>=0)c=M[Math.min(cx,cy)][0];else if(cy>=0)c=M[cy][0];else if(cx>=0)c=M[cx][0]}
+    else{if(cx>=0&&cy>=0)c=C[cy][cx];else if(cy>=0)c=E[cy][x%8];else if(cx>=0)c=E[cx][y%8]}
+    if(K[c])(g[c]=g[c]||[]).push(`M${x} ${y}h1v1h-1z`)}
+    const s=`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" shape-rendering="crispEdges">${Object.entries(g).map(([c,d])=>`<path fill="${K[c]}" d="${d.join('')}"/>`).join('')}</svg>`;
+    return`.hoft .ph.fr${n}{border-image:url("data:image/svg+xml,${encodeURIComponent(s)}") 8 ${plain?'stretch':'round'}}`}).join('');
+  document.head.insertAdjacentHTML('beforeend',`<style>${css}</style>`)})();
+const frN=p=>{let h=0;for(const c of String(p.k||p.name||''))h=(h*31+c.charCodeAt(0))>>>0;return h%6};
 const PIX={"canvas": ".............dddddddddd..dwwwwwwwwds.dwwwwwyywds.dwwwwwyywds.dwwwwwwwwds.dwwwwwwwwds.dggwwwwwwds.dggggwwggds.dggggggggds.dddddddddds..ssssssssss", "paint": "....dddddd....ddwwwwwwd..dwwwwwwwwwddwppwwbbwwwddwppwwbbwyyddwwwwwwwwyyddwggwdddwwwddwggd...dwwd.dwwd...dvvd.dwwwdddwvvd..ddwwwwwwd.....dddddd..", "yarn": "....dddd......ddpllpdd...dpllpplppd..dlppllppllddpplppllpppddplppllpplpddlppllpplppddpllppllppd..dpplpplppd..ddpplpppdd...dddddddd..............", "hoop": "....dddd......ddssssdd...dsswwwwssd..dswwppwwsd.dswwpyypwwsddswwwppwwwsddswwwgwwwwsddswwwggwwwsd.dswwwgwwsd..dsswwwwssd...ddssssdd......dddd....", "spool": ".dddddddddd..dssssssssd...dddddddd....dpplpppd....dpppplpd....dplppppd....dppplppd....dpppppld....dddddddd...dssssssssd..dddddddddd.............", "pencil": "........ddd........dlvvd......dpvvvd.....dpppvd.....dpppvd.....dpppvd.....dpppvd.....dsppvd......dsssd......dddsd.......ddd.....................", "pattern": "dddddddddddddllllllllllddllldppdlllddllldppdlllddlldppppdllddllldppdlllddlldppppdllddldppppppdldddppppppppdddddddddddddddwwwwwwwwwwddddddddddddd","fabric": ".............dddddddddd.dppppppppppddplpplpplppddddddddddddddbbbbbbbbbbddbwbbwbbwbbddddddddddddddggggggggggddgggggggyggddddddddddddd............","button": "...dddddd....ddppppppdd..dpllllllpd.dpllllllllpddplldlldllpddpllllllllpddpllllllllpddplldlldllpddpllllllllpd.dpllllllpd..ddppppppdd....dddddd...", "trophy": "..dddddddd..ddyyyyyyyydddydyyyywydyddydyyyywydyd.ddyyyyyydd...dyyyyyyd.....ddyydd........dd.........dyyd.......dddddd......dppppd......dddddd..."},PIXC={"d": "#3a0d24", "w": "#fff6fa", "p": "#e0218a", "l": "#fda4c8", "b": "#86c3ff", "y": "#ffd35c", "g": "#7ad4a5", "v": "#ceacf7", "s": "#d9a87a"};
 const pixIcon=n=>{const a=PIX[n]||PIX.trophy,g={};[...a].forEach((c,i)=>{if(PIXC[c])(g[c]=g[c]||[]).push(`M${i%12} ${(i/12|0)}h1v1h-1z`)});return`<svg class="pix" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">${Object.entries(g).map(([c,d])=>`<path fill="${PIXC[c]}" d="${d.join('')}"/>`).join('')}</svg>`};
 const pixArt=m=>{const a=PIX[{'oil painting':'paint','crochet':'yarn','knitting':'yarn','embroidery':'hoop','sewing':'spool','coloured pencil drawing':'pencil'}[m]||'trophy'],g={};[...a].forEach((c,i)=>{if(PIXC[c])(g[c]=g[c]||[]).push(`M${i%12} ${(i/12|0)}h1v1h-1z`)});return`<svg class="pix" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">${Object.entries(g).map(([c,d])=>`<path fill="${PIXC[c]}" d="${d.join('')}"/>`).join('')}</svg>`};
 function projTile(p,small){
   const cov=p.cover||(p.sessions||[]).slice().sort((a,b)=>a.d<b.d?1:-1).find(x=>x.photo)?.photo,st=stOf(p),lw=lastWorked(p);
-  const sub=st==='completed'?(p.end?'finished '+fd(p.end,true):''):[p.medium,lw?ago(lw):''].filter(Boolean).join(' · ');
+  const sub=st==='completed'?(p.end?'finished '+new Date(p.end+'T12:00').toLocaleDateString('en-GB',{month:'short',year:'numeric'}):''):[p.medium,lw?ago(lw):''].filter(Boolean).join(' · ');
   const open=toGet(p);
   if(small)return`<button class="prow" data-hof="${esc(p.k)}"><div class="ph${cov?'':' px'}">${cov?`<img src="${blobURL(cov)}" alt="">`:pixArt(p.medium)}</div><div><b>${esc(p.name)}</b>${p.medium?`<span>${esc(p.medium)}</span>`:''}</div><i aria-hidden="true">›</i></button>`;
-  return`<button class="hoft" data-hof="${esc(p.k)}" aria-expanded="false"><div class="ph${cov?'':' px'}">${cov?`<img src="${blobURL(cov)}" alt="">`:pixArt(p.medium)}</div><b>${esc(p.name)}</b><span>${esc(sub)}${open?` · ${open} to get`:''}</span></button>`}
+  return`<button class="hoft" data-hof="${esc(p.k)}" aria-expanded="false"><div class="ph fr${frN(p)}${cov?'':' px'}">${cov?`<img src="${blobURL(cov)}" alt="">`:pixArt(p.medium)}</div><b>${esc(p.name)}</b><span>${esc(sub)}${open?` · ${open} to get`:''}</span></button>`}
 function renderHof(done){
   done=done.slice().sort((a,b)=>(b.end||b.start||'')>(a.end||a.start||'')?1:-1);
   const yr=today().slice(0,4),thisY=done.filter(p=>(p.end||'').startsWith(yr)).length;
-  $('#hofSum').textContent=done.length?`${done.length} finished ${done.length===1?'project':'projects'}${thisY?`, ${thisY} of them in ${yr}`:''}. Tap one to see it.`:'';
   const by={};done.forEach(p=>{const m=p.medium||'other';(by[m]=by[m]||[]).push(p)});const mo=Object.keys(by).sort((a,b)=>by[b].length-by[a].length||((MEDS.indexOf(a)+99)%99)-((MEDS.indexOf(b)+99)%99));
   const tile=p=>projTile(p);
-  $('#hof').innerHTML=done.length?mo.map(y=>`<div class="hofy">${esc(y)} <span class="muted" style="font-size:16px">(${by[y].length})</span></div><div class="hofg">${by[y].map(tile).join('')}</div>`).join(''):'<div class="empty">Projects you mark completed go up here. Add past ones with the state set to completed and their dates.</div>';
+  $('#hof').innerHTML=done.length?`<div class="hofg">${done.map(tile).join('')}</div>`:'<div class="empty">Projects you mark completed go up here. Add past ones with the state set to completed and their dates.</div>';
 }
 let pTab='on',stOpen=null;
 const STASH=k=>(S.prefs[k]=S.prefs[k]||[]);
