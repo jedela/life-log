@@ -1059,6 +1059,9 @@ function renderStats(){
   const BPS=['...xxx.','..xxx..','.xxxxxx','...xxx.','..xx...','.x.....'].flatMap((r,y)=>[...r].map((ch,x)=>ch==='x'?`<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`:'')).join('');
   const stressT=sav==null?'<b>–</b>':`<span class="lives" role="img" aria-label="stress ${sav.toFixed(1)} out of 5" style="margin:6px 0 5px">${[0,1,2,3,4].map(i=>{const f=Math.max(0,Math.min(1,sav-i));return`<svg viewBox="0 0 7 6" shape-rendering="crispEdges" aria-hidden="true"><g fill="#fff" opacity=".3">${BPS}</g>${f?`<clipPath id="ssc${i}"><rect width="${(7*f).toFixed(2)}" height="6"/></clipPath><g fill="#fff" clip-path="url(#ssc${i})">${BPS}</g>`:''}</svg>`}).join('')}</span>`;
   const items=[[hearts,'avg mood, 7 days',1],[stressT,'avg stress, 7 days',1]];
+  const gs=[...Array(7)].map((_,i)=>S.garmin[addDays(t,-i)]?.sleepS).filter(Boolean),gp=[...Array(7)].map((_,i)=>S.garmin[addDays(t,-i-1)]?.steps).filter(x=>x!=null);
+  if(gs.length)items.push([hm(gs.reduce((x,y)=>x+y,0)/gs.length),'avg sleep, 7 nights']);
+  if(gp.length)items.push([Math.round(gp.reduce((x,y)=>x+y,0)/gp.length).toLocaleString('en-GB'),'avg steps, 7 days']);
   $('#stats').innerHTML=items.map(([b,s,raw])=>`<div class="stat">${raw?b:`<b>${esc(b)}</b>`}<span>${esc(s)}</span></div>`).join('');
 }
 
@@ -1696,7 +1699,7 @@ async function syncGarmin(force){
     for(const[k,v]of Object.entries(got)){const o={...(S.garmin[k]||{}),...v,k,at:Date.now()};S.garmin[k]=o;save('garmin/'+k,o,0);n++}
     localStorage.setItem('ll-gsync',Date.now());gMsg='synced '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}
   catch(e){const c=e&&e.code;gMsg=c==='server_not_connected'?"freddy isn't connected: check Settings → Connectors":c==='needs_reauth'?'reconnect freddy in Settings → Connectors':c==='not_in_manifest'||c==='approval_required'||c==='blocked_by_policy'?'freddy is not allowed here yet: tap sync to ask':'could not sync: '+(e&&e.message||c||e)}
-  gBusy=false;renderSleep()}
+  gBusy=false;renderSleep();renderStats()}
 const HCPKG='io.github.jedela.lifelogsync',isHCApp=()=>!!window.LL&&/Android/i.test(navigator.userAgent);
 function applyHC(j){if(!j||!j.days)return;let n=0;
   for(const[k,v]of Object.entries(j.days)){if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||typeof v!=='object')continue;const o={...(S.garmin[k]||{}),k,src:'hc',at:Date.now()};
@@ -1704,7 +1707,7 @@ function applyHC(j){if(!j||!j.days)return;let n=0;
     for(const f of ['bed','wake'])if(typeof v[f]==='string')o[f]=v[f].slice(0,5);
     S.garmin[k]=o;save('garmin/'+k,o,0);n++}
   localStorage.setItem('ll-hcsync',Date.now());gMsg='synced '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}
-window.addEventListener('hashchange',()=>{if(!/^#hc=/.test(location.hash))return;const j=grabHC();if(!j)return;if(ready){applyHC(j);route()}else hcPend=j});
+window.addEventListener('hashchange',()=>{if(!/^#hc=/.test(location.hash))return;const j=grabHC();if(!j)return;if(ready){applyHC(j);renderAll()}else hcPend=j});
 function hcSync(){const ks=Object.keys(S.garmin).filter(k=>S.garmin[k].src==='hc').sort(),lk=ks[ks.length-1],days=lk?Math.min(30,Math.max(2,diffDays(lk,today())+2)):30;
   location.href=`intent://sync?days=${days}#Intent;scheme=lifeloghc;package=${HCPKG};S.browser_fallback_url=${encodeURIComponent('https://github.com/jedela/life-log/releases/tag/sync-app')};end`}
 function renderSleep(){const el=$('#sleepBox');if(!el)return;const t=today();
