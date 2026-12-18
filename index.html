@@ -45,7 +45,7 @@ nav a[aria-current]{background:var(--pink);color:#fff}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}.stats .stat:last-child:nth-child(odd){grid-column:1/-1}
 .stat{background:var(--pink);color:#fff;border:1px solid var(--line);box-shadow:2px 2px 0 var(--line);padding:8px 12px}
 .stat b{display:block;font-family:VT323,monospace;font-size:34px;font-weight:400;line-height:1}
-.stat span{font-size:13px}.stat .gbar{display:block;height:10px;margin:6px 0 5px;border:1px solid #fff;background:rgba(255,255,255,.25)}.stat .gbar i{display:block;height:100%;background:#fff}
+.stat span{font-size:13px}
 .win{background:var(--panel);border:1px solid var(--line);box-shadow:3px 3px 0 var(--line);margin-bottom:18px}
 .bar{display:flex;align-items:center;gap:8px;background:linear-gradient(90deg,var(--pink),var(--hot));color:#fff;padding:4px 6px 4px 10px;border-bottom:1px solid var(--line)}
 .bar h2{flex:1;font-size:24px}
@@ -1060,10 +1060,10 @@ function renderStats(){
   const stressT=sav==null?'<b>–</b>':`<span class="lives" role="img" aria-label="stress ${sav.toFixed(1)} out of 5" style="margin:6px 0 5px">${[0,1,2,3,4].map(i=>{const f=Math.max(0,Math.min(1,sav-i));return`<svg viewBox="0 0 7 6" shape-rendering="crispEdges" aria-hidden="true"><g fill="#fff" opacity=".3">${BPS}</g>${f?`<clipPath id="ssc${i}"><rect width="${(7*f).toFixed(2)}" height="6"/></clipPath><g fill="#fff" clip-path="url(#ssc${i})">${BPS}</g>`:''}</svg>`}).join('')}</span>`;
   const items=[[hearts,'avg mood, 7 days',1],[stressT,'avg stress, 7 days',1]];
   const gs=[...Array(7)].map((_,i)=>S.garmin[addDays(t,-i)]?.sleepS).filter(Boolean),gp=[...Array(7)].map((_,i)=>S.garmin[addDays(t,-i-1)]?.steps).filter(x=>x!=null);
-  const gbar=(txt,v,goal,lab)=>`<b>${esc(txt)}</b><span class="gbar" role="img" aria-label="${Math.round(v/goal*100)}% of the ${esc(lab)} goal"><i style="width:${Math.min(100,v/goal*100).toFixed(1)}%"></i></span>`;
-  if(gs.length){const a=gs.reduce((x,y)=>x+y,0)/gs.length;items.push([gbar(hm(a),a,8*3600,'8 hour'),'avg sleep · goal 8h',1])}
-  if(gp.length){const a=Math.round(gp.reduce((x,y)=>x+y,0)/gp.length);items.push([gbar(a.toLocaleString('en-GB'),a,5000,'5,000 steps'),'avg steps · goal 5k',1])}
-  $('#stats').innerHTML=items.map(([b,s,raw])=>`<div class="stat">${raw?b:`<b>${esc(b)}</b>`}<span>${esc(s)}</span></div>`).join('');
+  const gfill=(v,goal)=>{const f=Math.min(100,v/goal*100).toFixed(1);return`background:linear-gradient(90deg,var(--pink) ${f}%,#f6a0c1 ${f}%)`};
+  if(gs.length){const a=gs.reduce((x,y)=>x+y,0)/gs.length;items.push([hm(a),'avg sleep · goal 8h',0,gfill(a,8*3600)])}
+  if(gp.length){const a=Math.round(gp.reduce((x,y)=>x+y,0)/gp.length);items.push([a.toLocaleString('en-GB'),'avg steps · goal 5k',0,gfill(a,5000)])}
+  $('#stats').innerHTML=items.map(([b,s,raw,sty])=>`<div class="stat"${sty?` style="${sty}"`:''}>${raw?b:`<b>${esc(b)}</b>`}<span>${esc(s)}</span></div>`).join('');
 }
 
 /* ---------- trends ---------- */
