@@ -1061,7 +1061,8 @@ function renderStats(){
   const items=[[hearts,'avg mood, 7 days',1],[stressT,'avg stress, 7 days',1]];
   const gs=[...Array(7)].map((_,i)=>S.garmin[addDays(t,-i)]?.sleepS).filter(Boolean),gp=[...Array(7)].map((_,i)=>S.garmin[addDays(t,-i-1)]?.steps).filter(x=>x!=null);
   const gfill=(v,goal)=>{const f=Math.min(100,v/goal*100).toFixed(1);return`background:linear-gradient(90deg,var(--pink) ${f}%,#f6a0c1 ${f}%)`};
-  if(gs.length){const a=gs.reduce((x,y)=>x+y,0)/gs.length;items.push([hm(a),'avg sleep · goal 8h',0,gfill(a,8*3600)])}
+  if(gs.length){const a=gs.reduce((x,y)=>x+y,0)/gs.length,sc7=[...Array(7)].map((_,i)=>scoreOf(addDays(t,-i))).filter(x=>x!=null),sa=sc7.length?Math.round(sc7.reduce((x,y)=>x+y,0)/sc7.length):null;
+    items.push(sa!=null?[sa,'sleep score · '+hm(a).replace(' ',''),0,gfill(sa,100)]:[hm(a),'avg sleep · goal 8h',0,gfill(a,8*3600)])}
   if(gp.length){const a=Math.round(gp.reduce((x,y)=>x+y,0)/gp.length);items.push([a.toLocaleString('en-GB'),'avg steps · goal 5k',0,gfill(a,5000)])}
   $('#stats').innerHTML=items.map(([b,s,raw,sty])=>`<div class="stat"${sty?` style="${sty}"`:''}>${raw?b:`<b>${esc(b)}</b>`}<span>${esc(s)}</span></div>`).join('');
 }
