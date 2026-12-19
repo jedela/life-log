@@ -1711,22 +1711,31 @@ function applyHC(j){if(!j||!j.days)return;let n=0;
 window.addEventListener('hashchange',()=>{if(!/^#hc=/.test(location.hash))return;const j=grabHC();if(!j)return;if(ready){applyHC(j);renderAll()}else hcPend=j});
 function hcSync(){const ks=Object.keys(S.garmin).filter(k=>S.garmin[k].src==='hc').sort(),lk=ks[ks.length-1],days=lk?Math.min(30,Math.max(2,diffDays(lk,today())+2)):30;
   location.href=`intent://sync?days=${days}#Intent;scheme=lifeloghc;package=${HCPKG};S.browser_fallback_url=${encodeURIComponent('https://github.com/jedela/life-log/releases/tag/sync-app')};end`}
+/* homemade sleep score: hours 50, deep+REM 20, time awake 15, bedtime vs usual 15; missing parts are left out and the rest scaled to 100 */
+const bedM=b=>{if(!b)return null;const[h,mi]=String(b).split(':').map(Number);return isNaN(h)?null:(h*60+(mi||0)-1080+1440)%1440};
+function myScore(k){const g=S.garmin[k];if(!g||!g.sleepS)return null;const P=[],why=[];
+  const dur=Math.min(1,g.sleepS/28800);P.push([50,dur]);if(dur<.94)why.push('short night');
+  const st=(g.deepS||0)+(g.remS||0);if(st>0){const f=Math.min(1,st/g.sleepS/.4);P.push([20,f]);if(f<.75)why.push('little deep or REM')}
+  if(g.awakeS!=null&&st>0){const m=g.awakeS/60,f=m<=10?1:Math.max(0,1-(m-10)/50);P.push([15,f]);if(f<.7)why.push('restless')}
+  const me=bedM(g.bed);if(me!=null){const pv=[];for(let i=1;i<=14;i++){const v=bedM(S.garmin[addDays(k,-i)]?.bed);if(v!=null)pv.push(v)}
+    if(pv.length>=3){pv.sort((a,b)=>a-b);const md=pv[pv.length>>1],d=Math.abs(me-md),f=d<=30?1:Math.max(0,1-(d-30)/90);P.push([15,f]);if(f<.7)why.push(me>md?'late bedtime':'early bedtime')}}
+  const tot=P.reduce((a,[w])=>a+w,0),got=P.reduce((a,[w,f])=>a+w*f,0);return{n:Math.round(got/tot*100),why}}
+const scoreOf=k=>{const g=S.garmin[k];return g?.score!=null?g.score:(myScore(k)?.n??null)};
 function renderSleep(){const el=$('#sleepBox');if(!el)return;const t=today();
   const ks=Object.keys(S.garmin).filter(k=>S.garmin[k].score!=null||S.garmin[k].sleepS).sort();
   const sync=mcp||isHCApp()?`<div class="slsync"><span>${esc(gMsg||(mcp?'from your Garmin':'from Health Connect'))}</span><button class="btn" id="gSync"${gBusy?' disabled':''}>sync</button></div>`:'';
   if(!ks.length){el.innerHTML=`<div class="empty">${mcp?'Your sleep from Garmin shows here once it syncs.':isHCApp()?'Tap sync to bring in your sleep from Health Connect.':'Your sleep from Garmin shows here.'}</div>`+sync;const b0=$('#gSync');if(b0)b0.onclick=()=>mcp?syncGarmin(true):hcSync();return}
-  const L=S.garmin[ks[ks.length-1]],l7=ks.filter(k=>k>addDays(t,-7)).map(k=>S.garmin[k]),av=l7.filter(g=>g.score!=null),
-    g7=Object.keys(S.garmin).filter(k=>k>addDays(t,-7)).map(k=>S.garmin[k]),rh=g7.filter(g=>g.rhr),gs=g7.filter(g=>g.gst>0);
-  const T=[L.score!=null?[L.score,'sleep · '+slQ(L.score)]:null,[L.sleepS?hm(L.sleepS):'–','slept'+(L.bed&&L.wake?' · '+L.bed+'–'+L.wake:'')],
-    av.length<2&&L.score==null&&(()=>{const h=ks.filter(k=>k>addDays(t,-7)).map(k=>S.garmin[k].sleepS).filter(Boolean);return h.length>1})()?[hm(ks.filter(k=>k>addDays(t,-7)).map(k=>S.garmin[k].sleepS).filter(Boolean).reduce((a,b,i,A)=>a+b/A.length,0)),'avg, 7 nights']:null,
-    av.length>1?[Math.round(av.reduce((a,g)=>a+g.score,0)/av.length),'avg, 7 nights']:null,
+  const LK=ks[ks.length-1],L=S.garmin[LK],Ls=scoreOf(LK),mine=L.score==null?myScore(LK):null,
+    s7=ks.filter(k=>k>addDays(t,-7)).map(scoreOf).filter(x=>x!=null),rh=Object.keys(S.garmin).filter(k=>k>addDays(t,-7)).map(k=>S.garmin[k]).filter(g=>g.rhr);
+  const T=[Ls!=null?[Ls,'sleep · '+slQ(Ls)]:null,[L.sleepS?hm(L.sleepS):'–','slept'+(L.bed&&L.wake?' · '+L.bed+'–'+L.wake:'')],
+    s7.length>1?[Math.round(s7.reduce((a,b)=>a+b,0)/s7.length),'avg, 7 nights']:null,
     rh.length?[Math.round(rh.reduce((a,g)=>a+g.rhr,0)/rh.length),'resting HR']:null].filter(Boolean);
-  const useSc=ks.some(k=>k>addDays(t,-14)&&S.garmin[k].score!=null);
-  let bars='';for(let i=13;i>=0;i--){const k=addDays(t,-i),g=S.garmin[k],sc=useSc?g?.score:(g?.sleepS!=null?g.sleepS/3600:null),h=sc==null?4:useSc?(sc-30)/70*100:(sc-3)/7*100;
-    bars+=`<div class="${sc==null?'no':''}" title="${k}${sc!=null?': '+(useSc?sc:hm(g.sleepS)):''}"><i style="height:${Math.max(4,Math.min(100,h))}%"></i>${'MTWTFSS'[(pd(k).getDay()+6)%7]}</div>`}
-  const pairs=ks.map(k=>[useSc?S.garmin[k].score:(S.garmin[k].sleepS!=null?S.garmin[k].sleepS/3600:null),S.days[k]?.mood]).filter(([a,b])=>a!=null&&b),gd=useSc?80:7,hi=pairs.filter(p=>p[0]>=gd),lo=pairs.filter(p=>p[0]<gd),avm=a=>(a.reduce((x,p)=>x+p[1],0)/a.length).toFixed(1);
+  let bars='';for(let i=13;i>=0;i--){const k=addDays(t,-i),sc=scoreOf(k);
+    bars+=`<div class="${sc==null?'no':''}" title="${k}${sc!=null?': '+sc:''}"><i style="height:${sc==null?4:Math.max(4,Math.min(100,(sc-30)/70*100))}%"></i>${'MTWTFSS'[(pd(k).getDay()+6)%7]}</div>`}
+  const why=mine&&mine.why.length?`<p class="muted" style="margin:10px 0 0">last night: ${esc(mine.why.join(' · '))}</p>`:'';
+  const pairs=ks.map(k=>[scoreOf(k),S.days[k]?.mood]).filter(([a,b])=>a!=null&&b),hi=pairs.filter(p=>p[0]>=80),lo=pairs.filter(p=>p[0]<80),avm=a=>(a.reduce((x,p)=>x+p[1],0)/a.length).toFixed(1);
   const mood=pairs.length>=7&&hi.length>=2&&lo.length>=2?`<p style="margin:10px 0 0">mood after a good night <b>${avm(hi)}</b> · otherwise <b>${avm(lo)}</b></p>`:'';
-  el.innerHTML=`<div class="tiles">${T.map(([b,l])=>`<div class="tile"><b>${esc(b)}</b><span>${esc(l)}</span></div>`).join('')}</div><div class="slb" aria-label="Sleep score, last 14 nights">${bars}</div>${mood}`+sync;
+  el.innerHTML=`<div class="tiles">${T.map(([b,l])=>`<div class="tile"><b>${esc(b)}</b><span>${esc(l)}</span></div>`).join('')}</div><div class="slb" aria-label="Sleep score, last 14 nights">${bars}</div>${why}${mood}`+sync;
   const b=$('#gSync');if(b)b.onclick=()=>mcp?syncGarmin(true):hcSync()}
 function renderAll(){renderStats();route()}
 addEventListener('hashchange',route);
