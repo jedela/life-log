@@ -1289,7 +1289,13 @@ $('#fitFile').onchange=async e=>{const file=e.target.files[0];if(!file||!ready)r
   touched.forEach(m=>save('fit/'+m,{k:m,rows:S.fit[m].rows},0));
   $('#fitMsg').textContent=`Added ${add} activities${dup?`, skipped ${dup} already imported`:''}.`;
 };
-let bkFile=null;const bkDone=()=>{$('#bkMsg').textContent='backup made '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})};
+let bkFile=null;const bkDone=()=>{$('#bkMsg').textContent='backup made '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});try{localStorage.setItem('ll-lastbk',Date.now())}catch(e){};const n=$('#bkNudge');if(n)n.remove()};
+setTimeout(()=>{try{const last=+localStorage.getItem('ll-lastbk')||0;if(Date.now()-last<7*864e5||$('#bkNudge'))return;const st=$('#v-today');if(!st)return;
+  const d=document.createElement('div');d.id='bkNudge';d.className='slsync';d.style.cssText='margin:0 0 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap';
+  d.innerHTML=`<span class="muted" style="flex:1 1 auto">${last?'last backup '+Math.floor((Date.now()-last)/864e5)+' days ago':'no backup saved yet'}</span><button type="button" class="btn" id="bkNudgeGo">save backup</button><button type="button" class="sledit" id="bkNudgeX" aria-label="Hide for today">later</button>`;
+  st.insertBefore(d,st.firstChild);
+  $('#bkNudgeX').onclick=()=>{try{localStorage.setItem('ll-lastbk',Date.now()-6*864e5)}catch(e){}d.remove()};
+  $('#bkNudgeGo').onclick=async()=>{const b=$('#bkNudgeGo');b.textContent='saving…';b.disabled=true;try{const j=await LL.exportAll();bkFile=new File([JSON.stringify(j)],'life-log-backup-'+today()+'.json',{type:'application/json'});bkDown(bkFile)}catch(e){b.textContent='try again';b.disabled=false}}}catch(e){}},1500);
 const bkDown=f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);bkDone()};
 const bkShare=async f=>{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Life log backup'});bkDone()}else bkDown(f)};
 const bkOffer=why=>{$('#bkMsg').innerHTML=`${why?esc(why)+' ':''}your backup is ready: <button type="button" class="btn" id="bkShareGo">share it</button> <button type="button" class="btn" id="bkDownGo">save to downloads</button>`;
