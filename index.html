@@ -1289,9 +1289,14 @@ $('#fitFile').onchange=async e=>{const file=e.target.files[0];if(!file||!ready)r
   touched.forEach(m=>save('fit/'+m,{k:m,rows:S.fit[m].rows},0));
   $('#fitMsg').textContent=`Added ${add} activities${dup?`, skipped ${dup} already imported`:''}.`;
 };
-$('#saveBk').onclick=async()=>{try{const j=await LL.exportAll();const b=new Blob([JSON.stringify(j)],{type:'application/json'});const f=new File([b],'life-log-backup-'+today()+'.json',{type:'application/json'});
-  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Life log backup'})}else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click()}
-  $('#bkMsg').textContent='backup made '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}catch(e){if(e&&e.name!=='AbortError')$('#bkMsg').textContent='backup failed: '+(e&&e.message||e)}};
+let bkFile=null;const bkDone=()=>{$('#bkMsg').textContent='backup made '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})};
+const bkDown=f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);bkDone()};
+const bkShare=async f=>{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Life log backup'});bkDone()}else bkDown(f)};
+const bkOffer=why=>{$('#bkMsg').innerHTML=`${why?esc(why)+' ':''}your backup is ready: <button type="button" class="btn" id="bkShareGo">share it</button> <button type="button" class="btn" id="bkDownGo">save to downloads</button>`;
+  $('#bkShareGo').onclick=async()=>{try{await bkShare(bkFile)}catch(e){if(e&&e.name==='AbortError')return;bkOffer('sharing didn\'t work, try "save to downloads".')}};$('#bkDownGo').onclick=()=>bkDown(bkFile)};
+$('#saveBk').onclick=async()=>{const t0=Date.now();try{$('#bkMsg').textContent='making backup…';const j=await LL.exportAll();const b=new Blob([JSON.stringify(j)],{type:'application/json'});bkFile=new File([b],'life-log-backup-'+today()+'.json',{type:'application/json'})}catch(e){$('#bkMsg').textContent='backup failed: '+(e&&e.message||e);return}
+  if(Date.now()-t0>3000){bkOffer('');return}
+  try{await bkShare(bkFile)}catch(e){if(e&&e.name==='AbortError'){$('#bkMsg').textContent='';return}bkOffer('')}};
 $('#loadBk').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(!confirm('Restore this backup? Entries in it replace the same days here.'))return;
   try{$('#bkMsg').textContent='restoring…';await LL.importAll(JSON.parse(await f.text()));location.reload()}catch(err){$('#bkMsg').textContent='could not restore: '+(err&&err.message||err)}};
 $('#pasteGo').onclick=async()=>{try{const v=JSON.parse($('#pasteBk').value);const docs={};
