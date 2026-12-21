@@ -538,7 +538,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
   <div class="win"><div class="bar"><h2>backup</h2><i></i><i></i></div>
   <div class="body">
     <p style="margin-top:0">Everything is stored only on this phone, photos included. Save a backup file now and then (to Files or Google Drive): clearing Chrome's data or changing phones would wipe the app.</p>
-    <div class="row"><button class="btn pri" id="saveBk">save backup file</button><label class="btn file">restore from a backup<input type="file" id="loadBk" accept=".json,application/json" hidden></label></div>
+    <div class="row"><button class="btn pri" id="driveBk">save to Google Drive</button><button class="btn" id="saveBk">save to downloads</button><label class="btn file">restore from a backup<input type="file" id="loadBk" accept=".json,.txt,application/json,text/plain" hidden></label></div>
     <p class="status" id="bkMsg"></p>
     <details style="margin-top:8px"><summary class="btn" style="display:inline-flex;align-items:center;cursor:pointer">bring in data from the Claude version</summary>
     <p class="muted">In the Claude version, open import and tap "copy backup", then paste it here.</p>
@@ -1295,8 +1295,13 @@ setTimeout(()=>{try{const last=+localStorage.getItem('ll-lastbk')||0;if(Date.now
   d.innerHTML=`<span class="muted" style="flex:1 1 auto">${last?'last backup '+Math.floor((Date.now()-last)/864e5)+' days ago':'no backup saved yet'}</span><button type="button" class="btn" id="bkNudgeGo">save backup</button><button type="button" class="sledit" id="bkNudgeX" aria-label="Hide for today">later</button>`;
   st.insertBefore(d,st.firstChild);
   $('#bkNudgeX').onclick=()=>{try{localStorage.setItem('ll-lastbk',Date.now()-6*864e5)}catch(e){}d.remove()};
-  $('#bkNudgeGo').onclick=async()=>{const b=$('#bkNudgeGo');b.textContent='saving…';b.disabled=true;try{const j=await LL.exportAll();bkFile=new File([JSON.stringify(j)],'life-log-backup-'+today()+'.json',{type:'application/json'});bkDown(bkFile)}catch(e){b.textContent='try again';b.disabled=false}}}catch(e){}},1500);
+  $('#bkNudgeGo').onclick=()=>{location.hash='#import';setTimeout(()=>{const b=$('#driveBk');if(b){b.scrollIntoView({block:'center'});b.click()}},300)}}catch(e){}},1500);
 const bkDown=f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);bkDone()};
+$('#driveBk').onclick=async()=>{try{$('#bkMsg').textContent='making backup…';const j=await LL.exportAll();const f=new File([JSON.stringify(j)],'life-log-backup-'+today()+'.txt',{type:'text/plain'});bkFile=f;
+  if(!(navigator.canShare&&navigator.canShare({files:[f]}))){$('#bkMsg').textContent='sharing isn\'t available here, use "save to downloads"';return}
+  $('#bkMsg').innerHTML='backup ready: <button type="button" class="btn" id="driveGo">open share menu</button>';
+  const go=async()=>{try{await navigator.share({files:[f],title:'Life log backup'});bkDone()}catch(e){if(e&&e.name==='AbortError'){$('#bkMsg').textContent='';return}$('#bkMsg').textContent='sharing was blocked: '+(e&&e.message||e)}};
+  $('#driveGo').onclick=go;go()}catch(e){$('#bkMsg').textContent='backup failed: '+(e&&e.message||e)}};
 $('#saveBk').onclick=async()=>{try{$('#bkMsg').textContent='making backup…';const j=await LL.exportAll();bkFile=new File([JSON.stringify(j)],'life-log-backup-'+today()+'.json',{type:'application/json'});bkDown(bkFile)}catch(e){$('#bkMsg').textContent='backup failed: '+(e&&e.message||e)}};
 $('#loadBk').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(!confirm('Restore this backup? Entries in it replace the same days here.'))return;
   try{$('#bkMsg').textContent='restoring…';await LL.importAll(JSON.parse(await f.text()));location.reload()}catch(err){$('#bkMsg').textContent='could not restore: '+(err&&err.message||err)}};
