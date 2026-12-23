@@ -1120,7 +1120,7 @@ function renderTrends(){
     const ph={period:[],follicular:[],ovulation:[],luteal:[]};
     Object.values(S.days).forEach(d=>{if(!d.mood)return;const p=phaseOf(d.k,c);if(p)ph[p.ph].push(d.mood)});const pn=phaseOf(t,c);
     const rows=Object.entries(ph).map(([k,v])=>[k,v.length?v.reduce((a,b)=>a+b,0)/v.length:0,v.length?(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1):'–']);
-    $('#cycleBox').innerHTML=`<div class="big">${pn?'day '+pn.n:'–'}</div><p>${pn?esc(pn.ph)+' · ':''}${(()=>{const nx=pn?pn.nx:c.next,n=diffDays(t,nx);return n<=0?'period due <b>now</b>':`period due <b>${pd(nx).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</b> (${n===1?'tomorrow':'in '+n+' days'})`})()}</p>${cycLine(c,t)}<h3>Mood by phase</h3>${hbars(rows,5)}`;
+    $('#cycleBox').innerHTML=`<div class="big">${pn?'day '+pn.n:'–'}</div><p>${pn?esc(pn.ph)+(pn.ph==='ovulation'?` <b class="egg2">${EGG}</b>`:'')+' · ':''}${(()=>{const nx=pn?pn.nx:c.next,n=diffDays(t,nx);return n<=0?'period due <b>now</b>':`period due <b>${pd(nx).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</b> (${n===1?'tomorrow':'in '+n+' days'})`})()}</p>${cycLine(c,t)}<h3>Mood by phase</h3>${hbars(rows,5).replace('<span>ovulation</span>',`<span>ovulation <b class="egg2">${EGG}</b></span>`)}`;
   }
   const am={};Object.values(S.days).forEach(d=>{if(!d.mood)return;(d.acts||[]).forEach(a=>(am[a]=am[a]||[]).push(d.mood))});
   const ar=Object.entries(am).filter(([,v])=>v.length>=2).map(([a,v])=>[a,v.reduce((x,y)=>x+y,0)/v.length,(v.reduce((x,y)=>x+y,0)/v.length).toFixed(1)+' ('+v.length+')']).sort((a,b)=>b[1]-a[1]).slice(0,10);
