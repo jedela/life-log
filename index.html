@@ -1088,7 +1088,9 @@ function renderStats(){
   const gs=[...Array(7)].map((_,i)=>S.garmin[addDays(t,-i)]?.sleepS).filter(Boolean),gp=[...Array(7)].map((_,i)=>S.garmin[addDays(t,-i-1)]?.steps).filter(x=>x!=null);
   const gfill=(v,goal)=>{const f=Math.min(100,v/goal*100).toFixed(1);return`background:linear-gradient(90deg,var(--pink) ${f}%,#f6a0c1 ${f}%)`};
   if(gs.length){const a=gs.reduce((x,y)=>x+y,0)/gs.length,sc7=[...Array(7)].map((_,i)=>scoreOf(addDays(t,-i))).filter(x=>x!=null),sa=sc7.length?Math.round(sc7.reduce((x,y)=>x+y,0)/sc7.length):null;
-    items.push(sa!=null?[sa,'sleep score · '+hm(a).replace(' ',''),0,gfill(sa,100)]:[hm(a),'avg sleep · goal 8h',0,gfill(a,8*3600)])}
+    const SHP=['.xx.xx..','xxxxxkk.','xxxxxkkk','xxxxxkk.','.xxxxx..','.k...k..'].flatMap((r,y)=>[...r].map((ch,x)=>ch==='.'?'':`<rect x="${x}" y="${y}" width="1.02" height="1.02"${ch==='k'?' fill="#8f1057"':''}/>`)).join('');
+    const sheep=sa==null?'':`<span class="lives" role="img" aria-label="sleep score ${sa} out of 100" style="margin:6px 0 5px">${[0,1,2,3,4].map(i=>{const f=Math.max(0,Math.min(1,sa/20-i));return`<svg viewBox="0 0 8 6" shape-rendering="crispEdges" aria-hidden="true"><g fill="#fff" opacity=".3">${SHP}</g>${f?`<clipPath id="shp${i}"><rect width="${(8*f).toFixed(2)}" height="6"/></clipPath><g fill="#fff" clip-path="url(#shp${i})">${SHP}</g>`:''}</svg>`}).join('')}</span>`;
+    items.push(sa!=null?[sheep,'sleep score · '+hm(a).replace(' ',''),1]:[hm(a),'avg sleep · goal 8h',0,gfill(a,8*3600)])}
   if(gp.length){const a=Math.round(gp.reduce((x,y)=>x+y,0)/gp.length);items.push([a.toLocaleString('en-GB'),'avg steps · goal 5k',0,gfill(a,5000)])}
   try{renderGSync()}catch(e){}
   $('#stats').innerHTML=items.map(([b,s,raw,sty])=>`<div class="stat"${sty?` style="${sty}"`:''}>${raw?b:`<b>${esc(b)}</b>`}<span>${esc(s)}</span></div>`).join('');
