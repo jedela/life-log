@@ -1088,11 +1088,9 @@ function renderStats(){
   const gs=[...Array(7)].map((_,i)=>S.garmin[addDays(t,-i)]?.sleepS).filter(Boolean),gp=[...Array(7)].map((_,i)=>S.garmin[addDays(t,-i-1)]?.steps).filter(x=>x!=null);
   const gfill=(v,goal)=>{const f=Math.min(100,v/goal*100).toFixed(1);return`background:linear-gradient(90deg,var(--pink) ${f}%,#f6a0c1 ${f}%)`};
   if(gs.length){const a=gs.reduce((x,y)=>x+y,0)/gs.length,sc7=[...Array(7)].map((_,i)=>scoreOf(addDays(t,-i))).filter(x=>x!=null),sa=sc7.length?Math.round(sc7.reduce((x,y)=>x+y,0)/sc7.length):null;
-    const SHP=['.xx.xx..','xxxxxkk.','xxxxxkkk','xxxxxkk.','.xxxxx..','.k...k..'].flatMap((r,y)=>[...r].map((ch,x)=>ch==='.'?'':`<rect x="${x}" y="${y}" width="1.02" height="1.02"${ch==='k'?' fill="#8f1057"':''}/>`)).join('');
-    const sheep=sa==null?'':`<span class="lives" role="img" aria-label="sleep score ${sa} out of 100" style="margin:6px 0 5px">${[0,1,2,3,4].map(i=>{const f=Math.max(0,Math.min(1,sa/20-i));return`<svg viewBox="0 0 8 6" shape-rendering="crispEdges" aria-hidden="true"><g fill="#fff" opacity=".3">${SHP}</g>${f?`<clipPath id="shp${i}"><rect width="${(8*f).toFixed(2)}" height="6"/></clipPath><g fill="#fff" clip-path="url(#shp${i})">${SHP}</g>`:''}</svg>`}).join('')}</span>`;
+    const sheep=sa==null?'':five('sheep',sa/20,`sleep score ${sa} out of 100`,'st');
     items.push(sa!=null?[sheep,'sleep score · '+hm(a).replace(' ',''),1]:[hm(a),'avg sleep · goal 8h',0,gfill(a,8*3600)])}
-  if(gp.length){const a=Math.round(gp.reduce((x,y)=>x+y,0)/gp.length);const PWS=['..xx.xx..','..xx.xx..','xx.....xx','xx.xxx.xx','..xxxxx..','.xxxxxxx.','.xxx.xxx.'].flatMap((r,y)=>[...r].map((ch,x)=>ch==='x'?`<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`:'')).join('');
-    const n=a.toLocaleString('en-GB'),paws=`<span class="lives" role="img" aria-label="${n} steps a day, goal 5,000" style="margin:6px 0 5px">${[0,1,2,3,4].map(i=>{const f=Math.max(0,Math.min(1,a/1000-i));return`<svg viewBox="0 0 9 7" shape-rendering="crispEdges" aria-hidden="true"><g fill="#fff" opacity=".3">${PWS}</g>${f?`<clipPath id="pwc${i}"><rect width="${(9*f).toFixed(2)}" height="7"/></clipPath><g fill="#fff" clip-path="url(#pwc${i})">${PWS}</g>`:''}</svg>`}).join('')}</span>`;
+  if(gp.length){const a=Math.round(gp.reduce((x,y)=>x+y,0)/gp.length);const n=a.toLocaleString('en-GB'),paws=five('paw',a/1000,`${n} steps a day, goal 5,000`,'st');
     items.push([paws,'avg steps · '+n,1])}
   try{renderGSync()}catch(e){}
   $('#stats').innerHTML=items.map(([b,s,raw,sty])=>`<div class="stat"${sty?` style="${sty}"`:''}>${raw?b:`<b>${esc(b)}</b>`}<span>${esc(s)}</span></div>`).join('');
@@ -1725,6 +1723,10 @@ prRoot.addEventListener('click',async e=>{const b=e.target.closest('button');if(
   else if(b.hasAttribute('data-pcovrm')){delete p.cover;saveProj(p);renderProjects()}
   else if(b.hasAttribute('data-pdel')){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='tap again to delete';return}
     delete S.projects[p.k];try{await db.doc('projects/'+p.k).delete()}catch(err){banner('Could not delete: '+(err&&err.message||err))}renderProjects()}});
+/* rows of five pixel icons: v is 0-5; pal=1 is the pink version for pale backgrounds */
+const FIVE={sheep:['.xx.xx..','xxxxxkk.','xxxxxkkk','xxxxxkk.','.xxxxx..','.k...k..'],paw:['..xx.xx..','..xx.xx..','xx.....xx','xx.xxx.xx','..xxxxx..','.xxxxxxx.','.xxx.xxx.']};
+function five(kind,v,label,id,pal){const R=FIVE[kind],w=R[0].length,h=R.length,px=R.flatMap((r,y)=>[...r].map((ch,x)=>ch==='.'?'':`<rect x="${x}" y="${y}" width="1.02" height="1.02"${ch==='k'?' fill="#8f1057"':''}/>`)).join(''),c=pal?'var(--hot)':'#fff';
+  return`<span class="lives" role="img" aria-label="${label}" style="margin:6px 0 5px">${[0,1,2,3,4].map(i=>{const f=Math.max(0,Math.min(1,v-i));return`<svg viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges" aria-hidden="true"><g fill="${c}" opacity="${pal?.25:.3}">${px}</g>${f?`<clipPath id="${id}-${kind}${i}"><rect width="${(w*f).toFixed(2)}" height="${h}"/></clipPath><g fill="${c}" clip-path="url(#${id}-${kind}${i})">${px}</g>`:''}</svg>`}).join('')}</span>`}
 let dvDay=null,dvHO=false;
 function renderDayView(){const t=today();if(!dvDay||dvDay>t)dvDay=t;const k=dvDay,d=S.days[k]||{},c=cycle(),ph=phaseOf(k,c),g=S.garmin[k]||{};
   $('#dvLbl').textContent=k===t?'today':k===addDays(t,-1)?'yesterday':pd(k).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:k.slice(0,4)===t.slice(0,4)?undefined:'numeric'}).toLowerCase();
@@ -1742,7 +1744,7 @@ function renderDayView(){const t=today();if(!dvDay||dvDay>t)dvDay=t;const k=dvDa
   const H=(d.hlog||((d.syms||[]).length||d.sev?[{t:'',syms:d.syms||[],sev:d.sev,note:d.hNote||''}]:[])).slice().sort((a,b)=>(a.t||'')<(b.t||'')?-1:1);
   const R=(l,v)=>`<div class="dvli"><span class="muted">${l}</span> · ${v}</div>`;
   const SL=[g.sleepS?hm(g.sleepS):'',sc!=null?'score '+sc:'',g.bed&&g.wake?g.bed+'–'+g.wake:'',g.deepS||g.remS?'deep '+hm(g.deepS||0)+' · REM '+hm(g.remS||0):'',g.rhr?'resting HR '+g.rhr:''].filter(Boolean).join(' · ');
-  const HS=R('cycle',ph?esc(ph.ph)+' · day '+ph.n:'–')+R('sleep',SL?esc(SL):'–')+R('steps',g.steps!=null?Number(g.steps).toLocaleString('en-GB'):'–')
+  const HS=R('cycle',ph?esc(ph.ph)+' · day '+ph.n:'–')+R('sleep',SL?esc(SL)+(sc!=null?five('sheep',sc/20,`sleep score ${sc} out of 100`,'dv',1):''):'–')+R('steps',g.steps!=null?Number(g.steps).toLocaleString('en-GB')+five('paw',g.steps/1000,'steps out of a 5,000 goal','dv',1):'–')
     +(H.length?`<div class="dvli"><span class="muted">symptoms</span>${H.map(x=>`<br>${esc(x.t||'all day')} · ${x.sev?sbatt(x.sev)+' ':''}${esc((x.syms||[]).join(', ')||'note')}${x.note?`<br><span class="muted">${esc(x.note)}</span>`:''}`).join('')}</div>`:R('symptoms','–'))
     +R('food',(d.foodText||'').trim()?`<span style="white-space:pre-wrap">${esc(d.foodText.trim())}</span>`:'–');
   const C=(d.cries||[]).slice().sort((a,b)=>(a.t||'')<(b.t||'')?-1:1);
