@@ -1773,6 +1773,7 @@ function renderDayView(){const t=today();if(!dvDay||dvDay>t)dvDay=t;const k=dvDa
   if(TH.length)sec.push(`<div class="dvs"><h3>thoughts</h3>${TH.map(x=>`<div class="dvli">${x.t?`<span class="muted">${esc(x.t)}</span> · `:''}${esc(x.text||'')}</div>`).join('')}</div>`);
   const PS=Object.values(S.projects||{}).flatMap(p=>(p.sessions||[]).filter(x=>x.d===k).map(x=>[p,x]));
   if(PS.length)sec.push(`<div class="dvs"><h3>made</h3>${PS.map(([p,x])=>`<div class="dvli"><b>${esc(p.name||'project')}</b>${x.mins?' · '+esc(x.mins)+' min':''}${x.note?`<br><span class="muted">${esc(x.note)}</span>`:''}${x.photo?`<div class="dvph"><img src="${blobURL(x.photo)}" alt="Progress photo" loading="lazy"></div>`:''}</div>`).join('')}</div>`);
+  {const i=T.findIndex(x=>x.startsWith('<div class="dvcy"'));if(i>=0)T.push(...T.splice(i,1))}
   $('#dvBody').innerHTML=(T.length?`<div class="dvsc">${T.join('')}</div>`:'')+sec.join('')+(!T.length&&!sec.length?'<p class="muted" style="text-align:center;margin:28px 0">nothing logged</p>':'');
   const hd=$('#dvHealth');if(hd)hd.ontoggle=()=>{dvHO=hd.open};}
 const dvGo=n=>{const t=today(),nk=addDays(dvDay||t,n);if(nk>t)return;dvDay=nk;const v=$('#v-day');v.classList.remove('swl','swr');void v.offsetWidth;v.classList.add(n>0?'swl':'swr');renderDayView()};
