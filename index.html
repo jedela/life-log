@@ -253,6 +253,11 @@ ol.steps{margin:6px 0;padding-left:26px}ol.steps li{padding:4px 0;border-bottom:
 .dvtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:12px 0 4px}
 .dvt{border:1px solid var(--line);box-shadow:2px 2px 0 var(--line);background:#fff;padding:10px;display:flex;align-items:center;gap:10px;min-height:54px;color:#2b0a1e}
 .dvt svg{flex:none;width:40px;height:auto}.dvt b{display:block;font-family:VT323,monospace;font-size:24px;font-weight:400;line-height:1}.dvt small{display:block;font-size:12px;opacity:.75}
+.dvsc{border:1px solid var(--line);box-shadow:2px 2px 0 var(--line);background:var(--panel);margin:12px 0 4px;padding:2px 12px}
+.dvsc>div{display:grid;grid-template-columns:4em auto minmax(0,1fr);align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--soft)}.dvsc>div:last-child{border-bottom:0}
+.dvsl{font-family:VT323,monospace;font-size:22px;line-height:1;color:var(--pink)}.dvsc b{font-family:VT323,monospace;font-size:24px;font-weight:400;line-height:1;text-align:right;overflow-wrap:anywhere}
+.dvsc>div.dvcy{grid-template-columns:4em minmax(0,1fr) auto}.dvcy .cline{margin:0;height:18px}.dvcy b small{display:block;margin-top:3px;font-family:"Space Mono",monospace;font-size:12px;color:var(--soft)}
+.dvsc .lives{margin:0;gap:3px}.dvic{display:flex;align-items:center;gap:2px}.dvic i{position:relative;display:block;line-height:0}.dvic i>span{position:absolute;left:0;top:0;bottom:0;overflow:hidden}.dvic svg{display:block;flex:none;width:20px;height:15px}.dvic.paw{gap:3px}.dvic.paw svg{width:22px;height:17px}.dvsc .lives svg{width:22px;height:19px}
 .dvs{margin-top:16px}.dvs h3{margin:0 0 6px;font-size:15px}
 .dvh{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:center;min-height:44px;font-weight:700;font-size:15px}.dvh::-webkit-details-marker{display:none}.dvh::before{content:'+';font-family:VT323,monospace;font-size:22px;width:14px;line-height:1}#dvHealth[open]>.dvh::before{content:'–'}
 .dvchips{display:flex;flex-wrap:wrap;gap:6px}.dvchips span{border:1px solid var(--line);border-radius:6px;padding:3px 9px;font-size:13px;background:#fff}
@@ -1733,9 +1738,20 @@ function renderDayView(){const t=today();if(!dvDay||dvDay>t)dvDay=t;const k=dvDa
   $('#dvNext').disabled=k>=t;$('#dvPick').value=k;$('#dvPick').max=t;
   if(!$('#dvCal').firstChild){const cb=$('#calBtn').cloneNode(true);cb.id='dvCalBtn';cb.onclick=()=>{const i=$('#dvPick');try{i.showPicker()}catch(e){i.focus();i.click()}};$('#dvCal').appendChild(cb)}
   const T=[],sec=[];
-  const NO=l=>`<div class="dvt"><span><b>–</b><small>${l}</small></span></div>`;
-  T.push(d.mood?`<div class="dvt" style="background:var(--m${d.mood})">${face(d.mood)}<span><b>${esc(MOODS[d.mood-1][1])}</b><small>mood</small></span></div>`:NO('mood'));
-  T.push(d.stress?`<div class="dvt">${sicon(d.stress)}<span><b>${esc(STRESS[d.stress-1][1])}</b><small>stress</small></span></div>`:NO('stress'));
+  const PX=g=>g.flatMap((r,y)=>[...r].map((ch,x)=>ch==='.'?'':`<rect x="${x}" y="${y}" width="1.02" height="1.02"${ch==='k'?' fill="#8f1057"':''}/>`)).join('');
+  const HPX=PX(['.xx.xx.','xxxxxxx','xxxxxxx','.xxxxx.','..xxx..','...x...']),BPX=PX(['...xxx.','..xxx..','.xxxxxx','...xxx.','..xx...','.x.....']);
+  const pips=(P,n,l)=>`<span class="lives" role="img" aria-label="${l} ${n} out of 5">${[1,2,3,4,5].map(i=>`<svg viewBox="0 0 7 6" shape-rendering="crispEdges" aria-hidden="true"><g fill="${i<=n?'var(--pink)':'currentColor'}"${i<=n?'':' opacity=".18"'}>${P}</g></svg>`).join('')}</span>`;
+  const SR=(l,P,n,w)=>`<div><span class="dvsl">${l}</span>${n?pips(P,n,l):'<span class="muted">no score</span>'}<b>${n?esc(w):'–'}</b></div>`;
+  if(ph){const s0=addDays(k,-(ph.n-1)),L=Math.min(45,Math.max(ph.n,ph.n-1+ph.left));let cells='';for(let i=0;i<L;i++){const q=phaseOf(addDays(s0,i),c);cells+=`<i style="background:${PHC[q?q.ph:'luteal']}"${i===ph.n-1?' class="now"':''}></i>`}
+    T.push(`<div class="dvcy"><span class="dvsl">cycle</span><span class="cline" role="img" aria-label="cycle day ${ph.n} of about ${L}, ${esc(ph.ph)}">${cells}</span><b>day ${ph.n}<small>${esc(ph.ph)}</small></b></div>`)}
+  else T.push(`<div class="dvcy"><span class="dvsl">cycle</span><span class="muted">no data</span><b>–</b></div>`);
+  T.push(SR('mood',HPX,d.mood,d.mood?MOODS[d.mood-1][1]:''));
+  T.push(SR('stress',BPX,d.stress,d.stress?STRESS[d.stress-1][1]:''));
+  const SPX=PX(FIVE.sheep),PPX=PX(FIVE.paw);
+  const ico=(P,vb,f)=>`<i><svg viewBox="${vb}" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor" opacity=".18">${P}</g></svg>${f>0?`<span style="width:${Math.round(f*100)}%"><svg viewBox="${vb}" shape-rendering="crispEdges" aria-hidden="true"><g fill="var(--pink)">${P}</g></svg></span>`:''}</i>`;
+  const bar=(v,goal,n,l,w,P,vb,c,gl)=>`<div><span class="dvsl">${l}</span>${v!=null?`<span class="dvic ${c}" role="img" aria-label="${l} ${esc(w)} of ${gl} goal">${Array.from({length:n},(_,i)=>ico(P,vb,Math.max(0,Math.min(1,v/goal*n-i)))).join('')}</span>`:'<span class="muted">no data</span>'}<b>${v!=null?esc(w):'–'}</b></div>`;
+  T.push(bar(g.sleepS||null,28800,8,'sleep',g.sleepS?hm(g.sleepS):'',SPX,'0 0 8 6','sheep','8h'));
+  T.push(bar(g.steps!=null?Number(g.steps):null,5000,5,'steps',g.steps!=null?Number(g.steps).toLocaleString('en-GB'):'',PPX,'0 0 9 7','paw','5,000'));
   const sc=scoreOf(k);
   const ch=a=>`<div class="dvchips">${a.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`;
   if((d.meter||[]).length)sec.push(`<div class="dvs"><h3>felt</h3>${ch(d.meter)}</div>`);
@@ -1744,7 +1760,7 @@ function renderDayView(){const t=today();if(!dvDay||dvDay>t)dvDay=t;const k=dvDa
   const H=(d.hlog||((d.syms||[]).length||d.sev?[{t:'',syms:d.syms||[],sev:d.sev,note:d.hNote||''}]:[])).slice().sort((a,b)=>(a.t||'')<(b.t||'')?-1:1);
   const R=(l,v)=>`<div class="dvli"><span class="muted">${l}</span> · ${v}</div>`;
   const SL=[g.sleepS?hm(g.sleepS):'',sc!=null?'score '+sc:'',g.bed&&g.wake?g.bed+'–'+g.wake:'',g.deepS||g.remS?'deep '+hm(g.deepS||0)+' · REM '+hm(g.remS||0):'',g.rhr?'resting HR '+g.rhr:''].filter(Boolean).join(' · ');
-  const HS=R('cycle',ph?esc(ph.ph)+' · day '+ph.n:'–')+R('sleep',SL?esc(SL)+(sc!=null?five('sheep',sc/20,`sleep score ${sc} out of 100`,'dv',1):''):'–')+R('steps',g.steps!=null?Number(g.steps).toLocaleString('en-GB')+five('paw',g.steps/1000,'steps out of a 5,000 goal','dv',1):'–')
+  const HS=R('cycle',ph?esc(ph.ph)+' · day '+ph.n:'–')+R('sleep',SL?esc(SL):'–')+R('steps',g.steps!=null?Number(g.steps).toLocaleString('en-GB'):'–')
     +(H.length?`<div class="dvli"><span class="muted">symptoms</span>${H.map(x=>`<br>${esc(x.t||'all day')} · ${x.sev?sbatt(x.sev)+' ':''}${esc((x.syms||[]).join(', ')||'note')}${x.note?`<br><span class="muted">${esc(x.note)}</span>`:''}`).join('')}</div>`:R('symptoms','–'))
     +R('food',(d.foodText||'').trim()?`<span style="white-space:pre-wrap">${esc(d.foodText.trim())}</span>`:'–');
   const C=(d.cries||[]).slice().sort((a,b)=>(a.t||'')<(b.t||'')?-1:1);
@@ -1756,7 +1772,7 @@ function renderDayView(){const t=today();if(!dvDay||dvDay>t)dvDay=t;const k=dvDa
   if(TH.length)sec.push(`<div class="dvs"><h3>thoughts</h3>${TH.map(x=>`<div class="dvli">${x.t?`<span class="muted">${esc(x.t)}</span> · `:''}${esc(x.text||'')}</div>`).join('')}</div>`);
   const PS=Object.values(S.projects||{}).flatMap(p=>(p.sessions||[]).filter(x=>x.d===k).map(x=>[p,x]));
   if(PS.length)sec.push(`<div class="dvs"><h3>made</h3>${PS.map(([p,x])=>`<div class="dvli"><b>${esc(p.name||'project')}</b>${x.mins?' · '+esc(x.mins)+' min':''}${x.note?`<br><span class="muted">${esc(x.note)}</span>`:''}${x.photo?`<div class="dvph"><img src="${blobURL(x.photo)}" alt="Progress photo" loading="lazy"></div>`:''}</div>`).join('')}</div>`);
-  $('#dvBody').innerHTML=(T.length?`<div class="dvtiles">${T.join('')}</div>`:'')+sec.join('')+(!T.length&&!sec.length?'<p class="muted" style="text-align:center;margin:28px 0">nothing logged</p>':'');
+  $('#dvBody').innerHTML=(T.length?`<div class="dvsc">${T.join('')}</div>`:'')+sec.join('')+(!T.length&&!sec.length?'<p class="muted" style="text-align:center;margin:28px 0">nothing logged</p>':'');
   const hd=$('#dvHealth');if(hd)hd.ontoggle=()=>{dvHO=hd.open};}
 const dvGo=n=>{const t=today(),nk=addDays(dvDay||t,n);if(nk>t)return;dvDay=nk;const v=$('#v-day');v.classList.remove('swl','swr');void v.offsetWidth;v.classList.add(n>0?'swl':'swr');renderDayView()};
 $('#dvPrev').onclick=()=>dvGo(-1);$('#dvNext').onclick=()=>dvGo(1);
