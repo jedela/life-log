@@ -1754,18 +1754,17 @@ function renderDayView(){const t=today();if(!dvDay||dvDay>t)dvDay=t;const k=dvDa
   T.push(bar(g.steps!=null?Number(g.steps):null,5000,5,'steps',g.steps!=null?Number(g.steps).toLocaleString('en-GB'):'',PPX,'0 0 9 7','paw','5,000'));
   const sc=scoreOf(k);
   const ch=a=>`<div class="dvchips">${a.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`;
-  if((d.meter||[]).length)sec.push(`<div class="dvs"><h3>felt</h3>${ch(d.meter)}</div>`);
-  if((d.stTags||[]).length)sec.push(`<div class="dvs"><h3>stressed by</h3>${ch(d.stTags)}</div>`);
   if((d.ext||[]).length)sec.push(`<div class="dvs"><h3>going on</h3>${ch(d.ext)}</div>`);
   const H=(d.hlog||((d.syms||[]).length||d.sev?[{t:'',syms:d.syms||[],sev:d.sev,note:d.hNote||''}]:[])).slice().sort((a,b)=>(a.t||'')<(b.t||'')?-1:1);
   const R=(l,v)=>`<div class="dvli"><span class="muted">${l}</span> · ${v}</div>`;
   const SL=[g.sleepS?hm(g.sleepS):'',sc!=null?'score '+sc:'',g.bed&&g.wake?g.bed+'–'+g.wake:'',g.deepS||g.remS?'deep '+hm(g.deepS||0)+' · REM '+hm(g.remS||0):'',g.rhr?'resting HR '+g.rhr:''].filter(Boolean).join(' · ');
-  const HS=R('cycle',ph?esc(ph.ph)+' · day '+ph.n:'–')+R('sleep',SL?esc(SL):'–')+R('steps',g.steps!=null?Number(g.steps).toLocaleString('en-GB'):'–')
+  const RC=(l,a)=>(a||[]).length?`<div class="dvli"><span class="muted">${l}</span><div class="dvchips" style="margin-top:6px">${a.map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>`:R(l,'–');
+  const HS=RC('felt',d.meter)+RC('stressed by',d.stTags)
     +(H.length?`<div class="dvli"><span class="muted">symptoms</span>${H.map(x=>`<br>${esc(x.t||'all day')} · ${x.sev?sbatt(x.sev)+' ':''}${esc((x.syms||[]).join(', ')||'note')}${x.note?`<br><span class="muted">${esc(x.note)}</span>`:''}`).join('')}</div>`:R('symptoms','–'))
     +R('food',(d.foodText||'').trim()?`<span style="white-space:pre-wrap">${esc(d.foodText.trim())}</span>`:'–');
   const C=(d.cries||[]).slice().sort((a,b)=>(a.t||'')<(b.t||'')?-1:1);
   if(C.length)sec.push(`<div class="dvs"><h3>cried</h3>${C.map(x=>`<div class="dvli">${esc(x.t||'no time')} · ${esc(ILAB[(x.i||1)-1]||'')}${(x.why||[]).length?' · '+esc(x.why.join(', ')):''}${x.note?`<br><span class="muted">${esc(x.note)}</span>`:''}</div>`).join('')}</div>`);
-  sec.push(`<details class="dvs" id="dvHealth"${dvHO?' open':''}><summary class="dvh">health</summary>${HS}</details>`);
+  sec.push(`<details class="dvs" id="dvHealth"${dvHO?' open':''}><summary class="dvh">health and wellbeing</summary>${HS}</details>`);
   const E=S.days[k]?ents(S.days[k]).filter(x=>(x.text||'').trim()||x.title||(x.photos||[]).length).slice().sort((a,b)=>(a.t||'')<(b.t||'')?-1:1):[];
   sec.unshift(E.length?`<div class="dvs"><h3>diary</h3>${E.map(x=>`<div class="dvent">${(x.photos||[]).length?`<div class="ph">${x.photos.map(p=>`<img src="${blobURL(p.id)}" alt="Photo" loading="lazy">`).join('')}</div>`:''}${x.title?`<b>${esc(x.title)}</b>`:''}${x.t||(x.loc??DLOC)?`<em>${esc([x.t,(x.loc??DLOC)?'at '+(x.loc??DLOC):''].filter(Boolean).join(' · '))}</em>`:''}${(x.text||'').trim()?`<p class="dvtext">${esc(x.text.trim())}</p>`:''}</div>`).join('')}</div>`:'<div class="dvs"><h3>diary</h3><p class="muted">–</p></div>');
   const TH=Object.values(S.thoughts||{}).filter(x=>x.d===k).sort((a,b)=>(a.t||'')<(b.t||'')?-1:1);
