@@ -1121,7 +1121,7 @@ function renderTrends(){
     const ph={period:[],follicular:[],ovulation:[],luteal:[]};
     Object.values(S.days).forEach(d=>{if(!d.mood)return;const p=phaseOf(d.k,c);if(p)ph[p.ph].push(d.mood)});const pn=phaseOf(t,c);
     const rows=Object.entries(ph).map(([k,v])=>[k,v.length?v.reduce((a,b)=>a+b,0)/v.length:0,v.length?(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1):'–']);
-    $('#cycleBox').innerHTML=`<div class="big">${pn?'day '+pn.n:'–'}</div><p>${pn?esc(pn.ph)+(pn.ph==='ovulation'?` <b class="egg2i">${EGG}</b>`:'')+' · ':''}${(()=>{const nx=pn?pn.nx:c.next,n=diffDays(t,nx);return n<=0?'period due <b>now</b>':`period due <b>${pd(nx).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</b> (${n===1?'tomorrow':'in '+n+' days'})`})()}</p>${cycLine(c,t)}<h3>Mood by phase</h3>${hbars(rows,5).replace('<span>ovulation</span>',`<span>ovulation <b class="egg2i">${EGG}</b></span>`)}`;
+    $('#cycleBox').innerHTML=`<div class="big">${pn?'day '+pn.n:'–'}</div><p>${pn?esc(pn.ph)+' · ':''}${(()=>{const nx=pn?pn.nx:c.next,n=diffDays(t,nx);return n<=0?'period due <b>now</b>':`period due <b>${pd(nx).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</b> (${n===1?'tomorrow':'in '+n+' days'})`})()}</p>${cycLine(c,t)}<h3>Mood by phase</h3>${hbars(rows,5)}`;
   }
   const am={};Object.values(S.days).forEach(d=>{if(!d.mood)return;(d.acts||[]).forEach(a=>(am[a]=am[a]||[]).push(d.mood))});
   const ar=Object.entries(am).filter(([,v])=>v.length>=2).map(([a,v])=>[a,v.reduce((x,y)=>x+y,0)/v.length,(v.reduce((x,y)=>x+y,0)/v.length).toFixed(1)+' ('+v.length+')']).sort((a,b)=>b[1]-a[1]).slice(0,10);
@@ -1744,7 +1744,7 @@ function renderDayView(){const t=today();if(!dvDay||dvDay>t)dvDay=t;const k=dvDa
   const pips=(P,n,l)=>`<span class="lives" role="img" aria-label="${l} ${n} out of 5">${[1,2,3,4,5].map(i=>`<svg viewBox="0 0 7 6" shape-rendering="crispEdges" aria-hidden="true"><g fill="${i<=n?'var(--pink)':'currentColor'}"${i<=n?'':' opacity=".18"'}>${P}</g></svg>`).join('')}</span>`;
   const SR=(l,P,n,w)=>`<div><span class="dvsl">${l}</span>${n?pips(P,n,l):'<span class="muted">no score</span>'}<b>${n?esc(w):'–'}</b></div>`;
   if(ph){const s0=addDays(k,-(ph.n-1)),L=Math.min(45,Math.max(ph.n,ph.n-1+ph.left));const P=[...Array(L)].map((_,i)=>{const q=phaseOf(addDays(s0,i),c);return q?q.ph:'luteal'});let cells='';for(let i=0;i<L;i++){cells+=`<i style="background:${PHC[P[i]]}"${i===ph.n-1?' class="now"':''}>${P[i]==='ovulation'&&P[i-1]==='ovulation'&&P[i+1]==='ovulation'?`<b class="egg">${EGG}</b>`:''}</i>`}
-    T.push(`<div class="dvcy"><span class="dvsl">cycle</span><span class="cline" role="img" aria-label="cycle day ${ph.n} of about ${L}, ${esc(ph.ph)}">${cells}</span><b>day ${ph.n}<small>${esc(ph.ph)}${ph.ph==='ovulation'?` <span class="egg2i">${EGG}</span>`:''}</small></b></div>`)}
+    T.push(`<div class="dvcy"><span class="dvsl">cycle</span><span class="cline" role="img" aria-label="cycle day ${ph.n} of about ${L}, ${esc(ph.ph)}">${cells}</span><b>day ${ph.n}<small>${esc(ph.ph)}</small></b></div>`)}
   else T.push(`<div class="dvcy"><span class="dvsl">cycle</span><span class="muted">no data</span><b>–</b></div>`);
   T.push(SR('mood',HPX,d.mood,d.mood?MOODS[d.mood-1][1]:''));
   T.push(SR('stress',BPX,d.stress,d.stress?STRESS[d.stress-1][1]:''));
