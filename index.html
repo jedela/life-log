@@ -38,7 +38,7 @@ button{cursor:pointer}
 .wrap{max-width:1240px;margin:0 auto;padding:16px max(16px,4vw) 48px}
 header{display:flex;flex-wrap:wrap;align-items:end;gap:12px 24px;padding-top:12px}
 header .sub{color:var(--soft);font-size:14px}
-.spark{display:inline-block;width:22px;height:22px;vertical-align:middle}
+.spark{display:inline-block;width:22px;height:22px;vertical-align:middle}.spark.merm{width:30px;height:46px;vertical-align:-10px}
 nav{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 14px}
 nav a{flex:1 1 0;text-align:center;padding:10px 8px;min-height:44px;background:var(--panel);border:1px solid var(--line);box-shadow:2px 2px 0 var(--line);text-decoration:none;color:var(--ink);font-family:VT323,monospace;font-size:24px;line-height:1}
 nav a[aria-current]{background:var(--pink);color:#fff}
@@ -254,6 +254,7 @@ ol.steps{margin:6px 0;padding-left:26px}ol.steps li{padding:4px 0;border-bottom:
 .dvt{border:1px solid var(--line);box-shadow:2px 2px 0 var(--line);background:#fff;padding:10px;display:flex;align-items:center;gap:10px;min-height:54px;color:#2b0a1e}
 .dvt svg{flex:none;width:40px;height:auto}.dvt b{display:block;font-family:VT323,monospace;font-size:24px;font-weight:400;line-height:1}.dvt small{display:block;font-size:12px;opacity:.75}
 .dvs{margin-top:16px}.dvs h3{margin:0 0 6px;font-size:15px}
+.dvh{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:center;min-height:44px;font-weight:700;font-size:15px}.dvh::-webkit-details-marker{display:none}.dvh::before{content:'+';font-family:VT323,monospace;font-size:22px;width:14px;line-height:1}#dvHealth[open]>.dvh::before{content:'–'}
 .dvchips{display:flex;flex-wrap:wrap;gap:6px}.dvchips span{border:1px solid var(--line);border-radius:6px;padding:3px 9px;font-size:13px;background:#fff}
 .dvli{padding:7px 0;border-bottom:1px dashed var(--soft);font-size:14px}.dvli:last-child{border-bottom:0}.dvli .muted{font-size:13px}
 .dvtext{white-space:pre-wrap;font-size:15px;line-height:1.55;margin:0}
@@ -305,7 +306,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 <body>
 <div class="wrap">
 <header>
-  <h1><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z" fill="var(--pink)"/></svg> life_log.exe</h1>
+  <h1><svg class="spark merm" viewBox="0 0 17 26" shape-rendering="crispEdges" aria-hidden="true"><path fill="var(--pink)" d="M5 0h1v1h-1zM8 0h1v1h-1zM11 0h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM10 1h1v1h-1zM11 1h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM10 2h1v1h-1zM11 2h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM10 5h1v1h-1zM11 5h1v1h-1zM12 5h1v1h-1zM13 5h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM9 6h1v1h-1zM10 6h1v1h-1zM11 6h1v1h-1zM12 6h1v1h-1zM13 6h1v1h-1zM14 6h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM10 7h1v1h-1zM11 7h1v1h-1zM12 7h1v1h-1zM13 7h1v1h-1zM14 7h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM9 8h1v1h-1zM11 8h1v1h-1zM12 8h1v1h-1zM13 8h1v1h-1zM14 8h1v1h-1zM15 8h1v1h-1zM0 9h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM6 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM13 9h1v1h-1zM14 9h1v1h-1zM15 9h1v1h-1zM16 9h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM4 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM13 10h1v1h-1zM14 10h1v1h-1zM15 10h1v1h-1zM0 11h1v1h-1zM1 11h1v1h-1zM2 11h1v1h-1zM3 11h1v1h-1zM4 11h1v1h-1zM6 11h1v1h-1zM7 11h1v1h-1zM8 11h1v1h-1zM9 11h1v1h-1zM10 11h1v1h-1zM12 11h1v1h-1zM13 11h1v1h-1zM14 11h1v1h-1zM15 11h1v1h-1zM16 11h1v1h-1zM0 12h1v1h-1zM1 12h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM7 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM13 12h1v1h-1zM14 12h1v1h-1zM15 12h1v1h-1zM16 12h1v1h-1zM1 13h1v1h-1zM2 13h1v1h-1zM3 13h1v1h-1zM13 13h1v1h-1zM14 13h1v1h-1zM15 13h1v1h-1zM0 14h1v1h-1zM1 14h1v1h-1zM2 14h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM7 14h1v1h-1zM9 14h1v1h-1zM10 14h1v1h-1zM11 14h1v1h-1zM14 14h1v1h-1zM15 14h1v1h-1zM16 14h1v1h-1zM0 15h1v1h-1zM1 15h1v1h-1zM2 15h1v1h-1zM4 15h1v1h-1zM5 15h1v1h-1zM6 15h1v1h-1zM7 15h1v1h-1zM8 15h1v1h-1zM9 15h1v1h-1zM10 15h1v1h-1zM11 15h1v1h-1zM12 15h1v1h-1zM14 15h1v1h-1zM15 15h1v1h-1zM16 15h1v1h-1zM1 16h1v1h-1zM2 16h1v1h-1zM4 16h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM8 16h1v1h-1zM9 16h1v1h-1zM10 16h1v1h-1zM11 16h1v1h-1zM12 16h1v1h-1zM14 16h1v1h-1zM15 16h1v1h-1zM0 17h1v1h-1zM1 17h1v1h-1zM2 17h1v1h-1zM5 17h1v1h-1zM6 17h1v1h-1zM7 17h1v1h-1zM8 17h1v1h-1zM9 17h1v1h-1zM10 17h1v1h-1zM11 17h1v1h-1zM14 17h1v1h-1zM15 17h1v1h-1zM16 17h1v1h-1zM0 18h1v1h-1zM1 18h1v1h-1zM6 18h1v1h-1zM7 18h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM10 18h1v1h-1zM15 18h1v1h-1zM16 18h1v1h-1zM7 19h1v1h-1zM8 19h1v1h-1zM9 19h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM8 20h1v1h-1zM9 20h1v1h-1zM10 20h1v1h-1zM6 21h1v1h-1zM7 21h1v1h-1zM8 21h1v1h-1zM9 21h1v1h-1zM10 21h1v1h-1zM11 21h1v1h-1zM14 21h1v1h-1zM7 22h1v1h-1zM8 22h1v1h-1zM9 22h1v1h-1zM10 22h1v1h-1zM11 22h1v1h-1zM13 22h1v1h-1zM14 22h1v1h-1zM8 23h1v1h-1zM9 23h1v1h-1zM10 23h1v1h-1zM11 23h1v1h-1zM12 23h1v1h-1zM13 23h1v1h-1zM10 24h1v1h-1zM11 24h1v1h-1zM12 24h1v1h-1zM13 24h1v1h-1zM14 24h1v1h-1zM13 25h1v1h-1zM14 25h1v1h-1z"/></svg> life_log.exe</h1>
 </header>
 <nav id="nav">
   <a href="#today">today</a><a href="#trends">trends</a><a href="#money" style="display:none">money</a><a href="#projects">projects</a><a href="#import">import</a>
@@ -1720,33 +1721,37 @@ prRoot.addEventListener('click',async e=>{const b=e.target.closest('button');if(
   else if(b.hasAttribute('data-pcovrm')){delete p.cover;saveProj(p);renderProjects()}
   else if(b.hasAttribute('data-pdel')){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='tap again to delete';return}
     delete S.projects[p.k];try{await db.doc('projects/'+p.k).delete()}catch(err){banner('Could not delete: '+(err&&err.message||err))}renderProjects()}});
-let dvDay=null;
+let dvDay=null,dvHO=false;
 function renderDayView(){const t=today();if(!dvDay||dvDay>t)dvDay=t;const k=dvDay,d=S.days[k]||{},c=cycle(),ph=phaseOf(k,c),g=S.garmin[k]||{};
   $('#dvLbl').textContent=k===t?'today':k===addDays(t,-1)?'yesterday':pd(k).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:k.slice(0,4)===t.slice(0,4)?undefined:'numeric'}).toLowerCase();
   $('#dvNext').disabled=k>=t;$('#dvPick').value=k;$('#dvPick').max=t;
   if(!$('#dvCal').firstChild){const cb=$('#calBtn').cloneNode(true);cb.id='dvCalBtn';cb.onclick=()=>{const i=$('#dvPick');try{i.showPicker()}catch(e){i.focus();i.click()}};$('#dvCal').appendChild(cb)}
   const T=[],sec=[];
-  if(d.mood)T.push(`<div class="dvt" style="background:var(--m${d.mood})">${face(d.mood)}<span><b>${esc(MOODS[d.mood-1][1])}</b><small>mood</small></span></div>`);
-  if(d.stress)T.push(`<div class="dvt">${sicon(d.stress)}<span><b>${esc(STRESS[d.stress-1][1])}</b><small>stress</small></span></div>`);
-  if(ph)T.push(`<div class="dvt" style="background:${PHC[ph.ph]}"><span><b>${esc(ph.ph)}</b><small>cycle day ${ph.n}</small></span></div>`);
-  const sc=scoreOf(k);if(g.sleepS||sc!=null)T.push(`<div class="dvt"><span><b>${g.sleepS?esc(hm(g.sleepS)):'sleep'}</b><small>${sc!=null?'sleep score '+sc:'sleep'}</small></span></div>`);
-  if(g.steps!=null)T.push(`<div class="dvt"><span><b>${Number(g.steps).toLocaleString('en-GB')}</b><small>steps</small></span></div>`);
+  const NO=l=>`<div class="dvt"><span><b>–</b><small>${l}</small></span></div>`;
+  T.push(d.mood?`<div class="dvt" style="background:var(--m${d.mood})">${face(d.mood)}<span><b>${esc(MOODS[d.mood-1][1])}</b><small>mood</small></span></div>`:NO('mood'));
+  T.push(d.stress?`<div class="dvt">${sicon(d.stress)}<span><b>${esc(STRESS[d.stress-1][1])}</b><small>stress</small></span></div>`:NO('stress'));
+  const sc=scoreOf(k);
   const ch=a=>`<div class="dvchips">${a.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`;
   if((d.meter||[]).length)sec.push(`<div class="dvs"><h3>felt</h3>${ch(d.meter)}</div>`);
   if((d.stTags||[]).length)sec.push(`<div class="dvs"><h3>stressed by</h3>${ch(d.stTags)}</div>`);
   if((d.ext||[]).length)sec.push(`<div class="dvs"><h3>going on</h3>${ch(d.ext)}</div>`);
   const H=(d.hlog||((d.syms||[]).length||d.sev?[{t:'',syms:d.syms||[],sev:d.sev,note:d.hNote||''}]:[])).slice().sort((a,b)=>(a.t||'')<(b.t||'')?-1:1);
-  if(H.length)sec.push(`<div class="dvs"><h3>body</h3>${H.map(x=>`<div class="dvli">${esc(x.t||'all day')} · ${x.sev?sbatt(x.sev)+' ':''}${esc((x.syms||[]).join(', ')||'note')}${x.note?`<br><span class="muted">${esc(x.note)}</span>`:''}</div>`).join('')}</div>`);
+  const R=(l,v)=>`<div class="dvli"><span class="muted">${l}</span> · ${v}</div>`;
+  const SL=[g.sleepS?hm(g.sleepS):'',sc!=null?'score '+sc:'',g.bed&&g.wake?g.bed+'–'+g.wake:'',g.deepS||g.remS?'deep '+hm(g.deepS||0)+' · REM '+hm(g.remS||0):'',g.rhr?'resting HR '+g.rhr:''].filter(Boolean).join(' · ');
+  const HS=R('cycle',ph?esc(ph.ph)+' · day '+ph.n:'–')+R('sleep',SL?esc(SL):'–')+R('steps',g.steps!=null?Number(g.steps).toLocaleString('en-GB'):'–')
+    +(H.length?`<div class="dvli"><span class="muted">symptoms</span>${H.map(x=>`<br>${esc(x.t||'all day')} · ${x.sev?sbatt(x.sev)+' ':''}${esc((x.syms||[]).join(', ')||'note')}${x.note?`<br><span class="muted">${esc(x.note)}</span>`:''}`).join('')}</div>`:R('symptoms','–'))
+    +R('food',(d.foodText||'').trim()?`<span style="white-space:pre-wrap">${esc(d.foodText.trim())}</span>`:'–');
   const C=(d.cries||[]).slice().sort((a,b)=>(a.t||'')<(b.t||'')?-1:1);
   if(C.length)sec.push(`<div class="dvs"><h3>cried</h3>${C.map(x=>`<div class="dvli">${esc(x.t||'no time')} · ${esc(ILAB[(x.i||1)-1]||'')}${(x.why||[]).length?' · '+esc(x.why.join(', ')):''}${x.note?`<br><span class="muted">${esc(x.note)}</span>`:''}</div>`).join('')}</div>`);
-  if((d.foodText||'').trim())sec.push(`<div class="dvs"><h3>ate</h3><p class="dvtext">${esc(d.foodText.trim())}</p></div>`);
+  sec.push(`<details class="dvs" id="dvHealth"${dvHO?' open':''}><summary class="dvh">health</summary>${HS}</details>`);
   const E=S.days[k]?ents(S.days[k]).filter(x=>(x.text||'').trim()||x.title||(x.photos||[]).length).slice().sort((a,b)=>(a.t||'')<(b.t||'')?-1:1):[];
-  if(E.length)sec.push(`<div class="dvs"><h3>diary</h3>${E.map(x=>`<div class="dvent">${(x.photos||[]).length?`<div class="ph">${x.photos.map(p=>`<img src="${blobURL(p.id)}" alt="Photo" loading="lazy">`).join('')}</div>`:''}${x.title?`<b>${esc(x.title)}</b>`:''}${x.t||(x.loc??DLOC)?`<em>${esc([x.t,(x.loc??DLOC)?'at '+(x.loc??DLOC):''].filter(Boolean).join(' · '))}</em>`:''}${(x.text||'').trim()?`<p class="dvtext">${esc(x.text.trim())}</p>`:''}</div>`).join('')}</div>`);
+  sec.unshift(E.length?`<div class="dvs"><h3>diary</h3>${E.map(x=>`<div class="dvent">${(x.photos||[]).length?`<div class="ph">${x.photos.map(p=>`<img src="${blobURL(p.id)}" alt="Photo" loading="lazy">`).join('')}</div>`:''}${x.title?`<b>${esc(x.title)}</b>`:''}${x.t||(x.loc??DLOC)?`<em>${esc([x.t,(x.loc??DLOC)?'at '+(x.loc??DLOC):''].filter(Boolean).join(' · '))}</em>`:''}${(x.text||'').trim()?`<p class="dvtext">${esc(x.text.trim())}</p>`:''}</div>`).join('')}</div>`:'<div class="dvs"><h3>diary</h3><p class="muted">–</p></div>');
   const TH=Object.values(S.thoughts||{}).filter(x=>x.d===k).sort((a,b)=>(a.t||'')<(b.t||'')?-1:1);
   if(TH.length)sec.push(`<div class="dvs"><h3>thoughts</h3>${TH.map(x=>`<div class="dvli">${x.t?`<span class="muted">${esc(x.t)}</span> · `:''}${esc(x.text||'')}</div>`).join('')}</div>`);
   const PS=Object.values(S.projects||{}).flatMap(p=>(p.sessions||[]).filter(x=>x.d===k).map(x=>[p,x]));
   if(PS.length)sec.push(`<div class="dvs"><h3>made</h3>${PS.map(([p,x])=>`<div class="dvli"><b>${esc(p.name||'project')}</b>${x.mins?' · '+esc(x.mins)+' min':''}${x.note?`<br><span class="muted">${esc(x.note)}</span>`:''}${x.photo?`<div class="dvph"><img src="${blobURL(x.photo)}" alt="Progress photo" loading="lazy"></div>`:''}</div>`).join('')}</div>`);
-  $('#dvBody').innerHTML=(T.length?`<div class="dvtiles">${T.join('')}</div>`:'')+sec.join('')+(!T.length&&!sec.length?'<p class="muted" style="text-align:center;margin:28px 0">nothing logged</p>':'');}
+  $('#dvBody').innerHTML=(T.length?`<div class="dvtiles">${T.join('')}</div>`:'')+sec.join('')+(!T.length&&!sec.length?'<p class="muted" style="text-align:center;margin:28px 0">nothing logged</p>':'');
+  const hd=$('#dvHealth');if(hd)hd.ontoggle=()=>{dvHO=hd.open};}
 const dvGo=n=>{const t=today(),nk=addDays(dvDay||t,n);if(nk>t)return;dvDay=nk;const v=$('#v-day');v.classList.remove('swl','swr');void v.offsetWidth;v.classList.add(n>0?'swl':'swr');renderDayView()};
 $('#dvPrev').onclick=()=>dvGo(-1);$('#dvNext').onclick=()=>dvGo(1);
 $('#dvPick').onchange=e=>{if(e.target.value&&e.target.value<=today()){dvDay=e.target.value;renderDayView()}};
