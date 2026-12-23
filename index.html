@@ -257,7 +257,7 @@ ol.steps{margin:6px 0;padding-left:26px}ol.steps li{padding:4px 0;border-bottom:
 .dvsc>div{display:grid;grid-template-columns:4em auto minmax(0,1fr);align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--soft)}.dvsc>div:last-child{border-bottom:0}
 .dvsl{font-family:VT323,monospace;font-size:22px;line-height:1;color:var(--pink)}.dvsc b{font-family:VT323,monospace;font-size:24px;font-weight:400;line-height:1;text-align:right;overflow-wrap:anywhere}
 .dvsc>div.dvcy{grid-template-columns:4em minmax(0,1fr) auto}.dvcy .cline{margin:0;height:18px}.dvcy b small{display:block;margin-top:3px;font-family:"Space Mono",monospace;font-size:12px;color:var(--soft)}
-.dvsc .lives{margin:0;gap:3px}.dvic{display:flex;align-items:center;gap:2px}.dvic i{position:relative;display:block;line-height:0}.dvic i>span{position:absolute;left:0;top:0;bottom:0;overflow:hidden}.dvic svg{display:block;flex:none;width:20px;height:15px}.dvic.paw{gap:3px}.dvic.paw svg{width:22px;height:17px}.dvsc .lives svg{width:22px;height:19px}
+.dvsc .lives{margin:0;gap:3px}.dvic{display:flex;align-items:center;gap:3px}.dvic i{position:relative;display:block;line-height:0}.dvic i>span{position:absolute;left:0;top:0;bottom:0;overflow:hidden}.dvic svg{display:block;flex:none;width:22px;height:17px}.dvic.paw svg{width:22px;height:17px}.dvsc .lives svg{width:22px;height:19px}
 .dvs{margin-top:16px}.dvs h3{margin:0 0 6px;font-size:15px}
 .dvh{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:center;min-height:44px;font-weight:700;font-size:15px}.dvh::-webkit-details-marker{display:none}.dvh::before{content:'+';font-family:VT323,monospace;font-size:22px;width:14px;line-height:1}#dvHealth[open]>.dvh::before{content:'–'}
 .dvchips{display:flex;flex-wrap:wrap;gap:6px}.dvchips span{border:1px solid var(--line);border-radius:6px;padding:3px 9px;font-size:13px;background:#fff}
@@ -1750,7 +1750,7 @@ function renderDayView(){const t=today();if(!dvDay||dvDay>t)dvDay=t;const k=dvDa
   const SPX=PX(FIVE.sheep),PPX=PX(FIVE.paw);
   const ico=(P,vb,f)=>`<i><svg viewBox="${vb}" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor" opacity=".18">${P}</g></svg>${f>0?`<span style="width:${Math.round(f*100)}%"><svg viewBox="${vb}" shape-rendering="crispEdges" aria-hidden="true"><g fill="var(--pink)">${P}</g></svg></span>`:''}</i>`;
   const bar=(v,goal,n,l,w,P,vb,c,gl)=>`<div><span class="dvsl">${l}</span>${v!=null?`<span class="dvic ${c}" role="img" aria-label="${l} ${esc(w)} of ${gl} goal">${Array.from({length:n},(_,i)=>ico(P,vb,Math.max(0,Math.min(1,v/goal*n-i)))).join('')}</span>`:'<span class="muted">no data</span>'}<b>${v!=null?esc(w):'–'}</b></div>`;
-  T.push(bar(g.sleepS||null,28800,8,'sleep',g.sleepS?hm(g.sleepS):'',SPX,'0 0 8 6','sheep','8h'));
+  T.push(bar(g.sleepS||null,28800,5,'sleep',g.sleepS?hm(g.sleepS):'',SPX,'0 0 8 6','sheep','8h'));
   T.push(bar(g.steps!=null?Number(g.steps):null,5000,5,'steps',g.steps!=null?Number(g.steps).toLocaleString('en-GB'):'',PPX,'0 0 9 7','paw','5,000'));
   const sc=scoreOf(k);
   const ch=a=>`<div class="dvchips">${a.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`;
