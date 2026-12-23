@@ -1091,7 +1091,9 @@ function renderStats(){
     const SHP=['.xx.xx..','xxxxxkk.','xxxxxkkk','xxxxxkk.','.xxxxx..','.k...k..'].flatMap((r,y)=>[...r].map((ch,x)=>ch==='.'?'':`<rect x="${x}" y="${y}" width="1.02" height="1.02"${ch==='k'?' fill="#8f1057"':''}/>`)).join('');
     const sheep=sa==null?'':`<span class="lives" role="img" aria-label="sleep score ${sa} out of 100" style="margin:6px 0 5px">${[0,1,2,3,4].map(i=>{const f=Math.max(0,Math.min(1,sa/20-i));return`<svg viewBox="0 0 8 6" shape-rendering="crispEdges" aria-hidden="true"><g fill="#fff" opacity=".3">${SHP}</g>${f?`<clipPath id="shp${i}"><rect width="${(8*f).toFixed(2)}" height="6"/></clipPath><g fill="#fff" clip-path="url(#shp${i})">${SHP}</g>`:''}</svg>`}).join('')}</span>`;
     items.push(sa!=null?[sheep,'sleep score · '+hm(a).replace(' ',''),1]:[hm(a),'avg sleep · goal 8h',0,gfill(a,8*3600)])}
-  if(gp.length){const a=Math.round(gp.reduce((x,y)=>x+y,0)/gp.length);items.push([a.toLocaleString('en-GB'),'avg steps · goal 5k',0,gfill(a,5000)])}
+  if(gp.length){const a=Math.round(gp.reduce((x,y)=>x+y,0)/gp.length);const PWS=['..xx.xx..','..xx.xx..','xx.....xx','xx.xxx.xx','..xxxxx..','.xxxxxxx.','.xxx.xxx.'].flatMap((r,y)=>[...r].map((ch,x)=>ch==='x'?`<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`:'')).join('');
+    const n=a.toLocaleString('en-GB'),paws=`<span class="lives" role="img" aria-label="${n} steps a day, goal 5,000" style="margin:6px 0 5px">${[0,1,2,3,4].map(i=>{const f=Math.max(0,Math.min(1,a/1000-i));return`<svg viewBox="0 0 9 7" shape-rendering="crispEdges" aria-hidden="true"><g fill="#fff" opacity=".3">${PWS}</g>${f?`<clipPath id="pwc${i}"><rect width="${(9*f).toFixed(2)}" height="7"/></clipPath><g fill="#fff" clip-path="url(#pwc${i})">${PWS}</g>`:''}</svg>`}).join('')}</span>`;
+    items.push([paws,'avg steps · '+n,1])}
   try{renderGSync()}catch(e){}
   $('#stats').innerHTML=items.map(([b,s,raw,sty])=>`<div class="stat"${sty?` style="${sty}"`:''}>${raw?b:`<b>${esc(b)}</b>`}<span>${esc(s)}</span></div>`).join('');
 }
