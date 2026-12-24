@@ -440,7 +440,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
     <button class="btn pri" id="entryNew" type="button" style="margin-top:12px">+ new entry</button>
     <div id="diaryPad" hidden role="dialog" aria-label="Diary entry">
       <div class="dpbar"><span id="dpDate"></span><button class="btn pri" id="diaryDone" type="button">done</button></div>
-      <div class="dloc"><label class="dloc" style="flex:1">at <input type="text" id="diaryLoc" aria-label="Location" placeholder="where were you?"></label><button type="button" class="chip" id="diaryPin">pin here</button><a id="diaryMap" target="_blank" rel="noopener" hidden>map</a></div>
+      <div class="dloc" style="flex-wrap:wrap;justify-content:flex-end"><label class="dloc" style="flex:1 1 220px">at <input type="text" id="diaryLoc" aria-label="Location" placeholder="where were you?"></label><button type="button" class="chip" id="diaryPin">pin here</button><a id="diaryMap" target="_blank" rel="noopener" hidden>map</a></div>
       <div class="photos" id="photos"></div>
       <div class="row dpfoot">
         <label class="btn file" id="photoBtn" hidden>+ add photo<input type="file" id="photoIn" accept="image/*" multiple aria-label="Add photos"></label>
@@ -865,14 +865,28 @@ $('#diaryTitle').addEventListener('input',e=>{if(!ready)return;const E=curEnt();
 const DLOC='St Peter Port, Guernsey';
 function mapUI(d,loc){const g=d.geo,a=$('#diaryMap');a.hidden=!(g||loc);
   a.href=g?`https://www.openstreetmap.org/?mlat=${g.lat}&mlon=${g.lon}#map=16/${g.lat}/${g.lon}`:'https://www.openstreetmap.org/search?query='+encodeURIComponent(loc||'');
+  a.textContent=g&&g.name?'map © OpenStreetMap':'map';
   $('#diaryPin').textContent=g?'pinned ✓':'pin here';$('#diaryPin').setAttribute('aria-pressed',!!g)}
 $('#diaryLoc').addEventListener('input',e=>{if(!ready)return;const d=curEnt();if(!d)return;d.loc=e.target.value.trim();delete d.geo;mapUI(d,d.loc);saveDay(day,900)});
+/* Name of a pinned spot, like "Candie Gardens, St Peter Port". Only the coordinates are sent. Each name is saved with its entry, so a pin is looked up once. */
+async function placeName(g){
+  const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=en-GB&lat=${g.lat}&lon=${g.lon}`,{signal:AbortSignal.timeout(10000)});
+  if(!r.ok)throw new Error('lookup '+r.status);
+  const j=await r.json(),a=j.address||{},town=a.city||a.town||a.village||a.hamlet||a.municipality||a.county;
+  const spot=j.name||a.road||a.neighbourhood||a.suburb;
+  const n=[...new Set([spot,town||a.state].filter(Boolean))];if(n.length<2&&a.country&&a.country!==n[0])n.push(a.country);
+  return n.join(', ')}
 $('#diaryPin').addEventListener('click',()=>{if(!ready)return;const k=day,d=curEnt(),b=$('#diaryPin');if(!d)return;
-  if(d.geo){delete d.geo;saveDay(k,0);mapUI(d,d.loc??DLOC);return}
+  const show=()=>{if(curEnt()!==d)return;const l=d.loc??DLOC;$('#diaryLoc').value=l;mapUI(d,l)};
+  if(d.geo){if(d.geo.name&&d.loc===d.geo.name)delete d.loc;delete d.geo;saveDay(k,0);show();return}
   if(!navigator.geolocation){b.textContent='no location here';return}
   b.textContent='finding…';
-  navigator.geolocation.getCurrentPosition(p=>{d.geo={lat:+p.coords.latitude.toFixed(5),lon:+p.coords.longitude.toFixed(5)};saveDay(k,0);if(k===day)mapUI(d,d.loc??DLOC)},
-    ()=>{b.textContent='location blocked'},{enableHighAccuracy:true,timeout:15000})});
+  navigator.geolocation.getCurrentPosition(p=>{d.geo={lat:+p.coords.latitude.toFixed(5),lon:+p.coords.longitude.toFixed(5)};saveDay(k,0);show();
+      const g=d.geo;if(d.loc&&d.loc!==DLOC)return; // keep a place that was typed in
+      if(curEnt()===d)b.textContent='naming…';
+      placeName(g).then(n=>{if(d.geo!==g)return;if(n){g.name=n;d.loc=n;saveDay(k,0)}show();if(!n&&curEnt()===d)b.textContent='pinned, no name'},
+        ()=>{if(d.geo!==g)return;show();if(curEnt()===d)b.textContent='pinned, no name'})},
+    ()=>{if(curEnt()===d)b.textContent='location blocked'},{enableHighAccuracy:true,timeout:15000})});
 const openDiary=id=>{const es=ents(D(day));if(!id||!es.find(x=>x.id===id)){const x={id:'e'+Date.now().toString(36),t:hhmm(),title:'',text:'',photos:[]};es.push(x);id=x.id}
   curE=id;$('#entryDel').textContent='delete entry';$('#entryDel').dataset.sure='';renderToday();$('#diaryPad').hidden=false;document.body.style.overflow='hidden';const E=curEnt();if(!(E.text||'').trim())setTimeout(()=>$('#diary').focus(),50)};
 const isEmptyE=x=>!(x.text||'').trim()&&!(x.title||'').trim()&&!(x.photos||[]).length&&!x.geo;
