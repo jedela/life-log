@@ -1,7 +1,7 @@
 {"name":"Life log","short_name":"Life log","start_url":"./","scope":"./","display":"standalone","background_color":"#7d2933","theme_color":"#e0218a","icons":[
-{"src":"icon-mermaid3-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
-{"src":"icon-mermaid3-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
-{"src":"icon-mermaid3-maskable-192.png","sizes":"192x192","type":"image/png","purpose":"maskable"},
-{"src":"icon-mermaid3-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"},
-{"src":"icon-mermaid3-mono-192.png","sizes":"192x192","type":"image/png","purpose":"monochrome"},
-{"src":"icon-mermaid3-mono-512.png","sizes":"512x512","type":"image/png","purpose":"monochrome"}]}
+{"src":"icon-mermaid4-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+{"src":"icon-mermaid4-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+{"src":"icon-mermaid4-maskable-192.png","sizes":"192x192","type":"image/png","purpose":"maskable"},
+{"src":"icon-mermaid4-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"},
+{"src":"icon-mermaid4-mono-192.png","sizes":"192x192","type":"image/png","purpose":"monochrome"},
+{"src":"icon-mermaid4-mono-512.png","sizes":"512x512","type":"image/png","purpose":"monochrome"}]}
