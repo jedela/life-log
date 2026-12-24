@@ -440,7 +440,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
     <button class="btn pri" id="entryNew" type="button" style="margin-top:12px">+ new entry</button>
     <div id="diaryPad" hidden role="dialog" aria-label="Diary entry">
       <div class="dpbar"><span id="dpDate"></span><button class="btn pri" id="diaryDone" type="button">done</button></div>
-      <div class="dloc"><label class="dloc" style="flex:1">at <input type="text" id="diaryLoc" aria-label="Location" placeholder="where were you?"></label><button type="button" class="chip" id="diaryPin">pin here</button><a id="diaryMap" target="_blank" rel="noopener" hidden>map</a></div>
+      <div class="dloc" style="flex-wrap:wrap;justify-content:flex-end"><label class="dloc" style="flex:1 1 220px">at <input type="text" id="diaryLoc" aria-label="Location" placeholder="where were you?"></label><button type="button" class="chip" id="diaryPin">pin here</button><a id="diaryMap" target="_blank" rel="noopener" hidden>map</a></div>
       <div class="photos" id="photos"></div>
       <div class="row dpfoot">
         <label class="btn file" id="photoBtn" hidden>+ add photo<input type="file" id="photoIn" accept="image/*" multiple aria-label="Add photos"></label>
