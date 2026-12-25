@@ -1,4 +1,4 @@
-const C='lifelog-v125',FILES=['./','index.html','manifest.webmanifest','icon-mermaid5-192.png','icon-mermaid5-512.png','icon-mermaid5-maskable-512.png'];
+const C='lifelog-v126',FILES=['./','index.html','manifest.webmanifest','icon-mermaid5-192.png','icon-mermaid5-512.png','icon-mermaid5-maskable-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k.startsWith('lifelog')).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);
