@@ -1735,7 +1735,7 @@ const MSK={
   dog:[['neck','neck','around, where the collar sits',38],['chest','chest','around the deepest part, just behind the front legs',60],['tummy','tummy','around the narrowest part, in front of the back legs',49],['back','length','along the back, base of the neck to the base of the tail',46],
     ['height','height','floor to the top of the shoulders, standing up',45],['leg','front leg','elbow to the floor',24],['under','underneath','between the front legs, back to where a coat should end',30],['head','head','around the widest part, in front of the ears',38],['weight','weight','',0]]};
 const MSL={
-  human:[['bustW','bust size',80,125,1,100],['lift','bust height',40,51,1,45],['waistW','waist width',80,122,1,100],['waistPos','waist height',34,40,.5,36.5],['hipW','hip width',82,120,1,100],['curve','hip curve',0,10,1,5],['legs','leg length',46,53,.5,50],['arms','arms out',4,16,1,8],['head','head size',88,116,1,100]],
+  human:[['bustW','bust size',80,125,1,100],['bustB','bust width',84,118,1,100],['lift','bust height',40,51,1,45],['waistW','waist width',80,122,1,100],['waistPos','waist height',34,40,.5,36.5],['hipW','hip width',82,120,1,100],['curve','hip curve',0,10,1,5],['legs','leg length',46,53,.5,50],['arms','arms out',4,16,1,8],['head','head size',88,116,1,100]],
   dog:[['headS','head size',85,120,1,100],['snout','snout',4,15,1,10],['neckW','neck size',82,118,1,100],['chestW','chest size',85,120,1,100],['tummyW','tummy size',80,125,1,100],['backL','body length',80,125,1,100],['legL','leg length',65,130,1,100],['fluff','tail fluff',4,20,1,8]]};
 const MSO={human:[['shape','drawing',['on','man','off'],{on:'woman',man:'man',off:'plain'}],['hair','hair',['curly','none']]],dog:[['ears','ears',['floppy','pointy']],['tail','tail',['up','down','curly','short']],['coat','coat',['pink','jack'],{pink:'pink',jack:'jack russell'}]]};
 const MSC={pink:'#fde3ef',jack:'#ffffff'},MSJ='#9a6238';/* any older coat colour counts as pink */
@@ -1753,9 +1753,10 @@ function msFill(p){const m=p.m||{},D=msMan(p)?MSK.human.map(f=>[f[0],,,MSM[f[0]]
   const gr=G?(mean(G)||hr):mean(['neck','chest','tummy','back','height','leg','head'])||1;
   D.forEach(([k,,,d])=>{if(!d)return;const est=d*(G?(k==='height'||len.includes(k)?hr:gr):gr);out[k]=m[k]>0?cl(m[k],est*.55,est*1.8):est});
   if(G){if(!(m.under>0))out.under=(out.bust*.55+out.waist*.45)*.96;/* the width sliders stretch the drawing only, never the saved numbers */
-    const bw=msLk(p,'bustW')/100,ww=msLk(p,'waistW')/100,hw=msLk(p,'hipW')/100;out.cup=Math.max(0,out.bust-out.under)+(bw-1)*45;
+    const bw=msLk(p,'bustW')/100,bb=msMan(p)?1:msLk(p,'bustB')/100,ww=msLk(p,'waistW')/100,hw=msLk(p,'hipW')/100;out.cup=Math.max(0,out.bust-out.under)+(bw-1)*45;
     /* neighbours follow a little, so the sides stay smooth */
-    out.bust*=bw*(1+(ww-1)*.25);out.under*=(1+(ww-1)*.5)*(1+(bw-1)*.3);out.waist*=ww*(1+(hw-1)*.25);out.hip*=hw*(1+(ww-1)*.2);if(msMan(p)&&!(m.under>0))out.under=(out.bust*.55+out.waist*.45)*.96;
+    /* bust size is mostly fullness, bust width is the body itself */
+    out.bust*=(msMan(p)?bw:1+(bw-1)*.6)*bb*(1+(ww-1)*.25);out.under*=(1+(bb-1)*.8)*(1+(ww-1)*.5)*(1+(bw-1)*.3);out.waist*=ww*(1+Math.max(0,bb-1)*.3)*(1+(hw-1)*.25);out.hip*=hw*(1+(ww-1)*.2);if(msMan(p)&&!(m.under>0))out.under=(out.bust*.55+out.waist*.45)*.96;
     if(m.thigh>0)out.thigh*=hw;else out.thigh=out.hip*.57}
   return out}
 const msPt=a=>a[0].toFixed(1)+' '+a[1].toFixed(1);
@@ -1874,7 +1875,7 @@ function msHome(){const L=msAll();return`<div class="sthead"><button type="butto
   ${msAdd?`<form class="row slf" data-msnew="${msAdd}" style="margin-top:12px"><input type="text" name="n" required placeholder="${msAdd==='dog'?"dog's name":'name'}" aria-label="Name" style="flex:1 1 100%">${msAdd==='human'?'<select name="s" aria-label="Drawing"><option value="on">woman</option><option value="man">man</option><option value="off">plain outline</option></select>':''}<button class="btn pri">add ${MSN[msAdd]}</button><button type="button" class="sledit" data-msadd="">cancel</button></form>`
     :`<div class="row" style="margin-top:12px"><button type="button" class="sladd" data-msadd="human">+ add a person</button><button type="button" class="sladd" data-msadd="dog">+ add a dog</button></div>`}`}
 function msCtl(p){const m=p.m||{},lo=p.look||{};return`${MSO[p.kind].filter(([k])=>k!=='hair'||lo.shape!=='off').map(([k,l,o,nm])=>`<div class="mssl"><span>${l}</span><div class="mstodo">${o.map((v,i)=>`<button type="button" class="chip" data-mslo="${k}:${v}" aria-pressed="${(o.includes(lo[k])?lo[k]:o[0])===v}">${k==='coat'?`<i style="background:${v==='jack'?`linear-gradient(135deg,${MSJ} 50%,${MSC.jack} 50%)`:MSC[v]}"></i>`:''}${nm?nm[v]:k==='hair'&&lo.shape==='man'&&v==='curly'?'short':v}</button>`).join('')}</div></div>`).join('')}
-    ${MSL[p.kind].filter(([k])=>!(k==='legs'&&m.inseam>0)&&!(k==='waistPos'&&m.back>0)).filter(([k])=>!(k==='lift'&&msMan(p))).map(([k,l,a,b,s])=>`<label class="mssl"><span>${k==='bustW'&&msMan(p)?'chest size':l}</span><input type="range" min="${a}" max="${b}" step="${s}" value="${msLk(p,k)}" data-mssl="${k}"></label>`).join('')}<button type="button" class="sledit" data-msreset style="padding:0">reset sliders</button>`}
+    ${MSL[p.kind].filter(([k])=>!(k==='legs'&&m.inseam>0)&&!(k==='waistPos'&&m.back>0)).filter(([k])=>!((k==='lift'||k==='bustB')&&msMan(p))).map(([k,l,a,b,s])=>`<label class="mssl"><span>${k==='bustW'&&msMan(p)?'chest width':l}</span><input type="range" min="${a}" max="${b}" step="${s}" value="${msLk(p,k)}" data-mssl="${k}"></label>`).join('')}<button type="button" class="sledit" data-msreset style="padding:0">reset sliders</button>`}
 /* the sliders open beside the drawing, which drops its numbers to make room */
 let msSide=false;
 const msPic=p=>msFig(p,msSide?{thumb:2}:{});
