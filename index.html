@@ -305,6 +305,7 @@ ol.steps{margin:6px 0;padding-left:26px}ol.steps li{padding:4px 0;border-bottom:
 .msu{margin:0 0 0 auto}.msu button{padding:4px 10px;min-height:36px}.msu button[aria-pressed=true]{background:var(--pink);color:#fff}
 .msd>summary{list-style:none;cursor:pointer;font-size:14px;min-height:44px;display:flex;align-items:center;gap:8px}.msd>summary::-webkit-details-marker{display:none}.msd>summary::before{content:'+';font-family:VT323,monospace;font-size:22px;width:14px}.msd[open]>summary::before{content:'–'}.msd>div{padding:2px 0 12px}
 .mssl{display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px;align-items:center;font-size:13px;margin:6px 0}.mssl>span{color:var(--soft)}.mssl input{width:100%;accent-color:var(--pink);height:32px}
+.mssplit{display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);gap:12px;align-items:start;max-width:560px;margin:8px auto 0}.mssplit .msbig{margin:0;max-width:none;position:sticky;top:8px}.msctl .mssl{grid-template-columns:minmax(0,1fr);gap:0;margin:0 0 6px}.msctl .mssl .mstodo{gap:4px;margin:2px 0 4px}.msctl .chip{padding:4px 8px}
 </style>
 <script>
 /* Phone storage: IndexedDB stands in for Claude's db and assets. */
@@ -1842,7 +1843,7 @@ const msGeo=p=>p.kind==='dog'?msDog(p):(p.look||{}).shape==='off'?msHuman(p):msP
 const msTape=(f,on)=>`${f.b?`<path d="${f.b}" fill="none" stroke="#e0218a" stroke-width="1" stroke-dasharray="2 3" opacity=".6"/>`:''}${f.lv?`<path d="${msSm(f.lv)}" stroke="#e0218a" stroke-width=".8" stroke-dasharray="2 3" fill="none"/>`:''}<path d="${f.d}" fill="none" stroke="#e0218a" stroke-width="${on?2.6:1.6}" stroke-linecap="round"/>${f.cap?f.ends.map(([x,y])=>`<path d="M${x-4} ${y}h8" stroke="#e0218a" stroke-width="${on?2:1.4}"/>`).join(''):f.arr?f.ends.map((e,i)=>{const o=f.ends[1-i],a=Math.atan2(o[1]-e[1],o[0]-e[0]),w=on?8:6;return`<path d="M${msPt([e[0]+w*Math.cos(a+.5),e[1]+w*Math.sin(a+.5)])} L${msPt(e)} L${msPt([e[0]+w*Math.cos(a-.5),e[1]+w*Math.sin(a-.5)])}" fill="none" stroke="#e0218a" stroke-width="${on?2.4:1.6}" stroke-linecap="round" stroke-linejoin="round"/>`}).join(''):on&&f.ends?f.ends.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#e0218a"/>`).join(''):''}`;
 /* the picture: thumb = just the drawing, ed = zoomed in on the one being measured, otherwise every number with a line to where it was taken */
 function msFig(p,o={}){const g=msGeo(p),svg=(vb,x,l)=>`<svg class="msfig" viewBox="${vb}" ${l?`role="group" aria-label="${esc(l)}"`:'aria-hidden="true"'}>${g.art}${x}</svg>`;
-  if(o.thumb)return svg(p.kind==='dog'?'0 50 360 250':'0 0 360 560','');
+  if(o.thumb)return svg(p.kind==='dog'?'0 50 360 250':o.thumb===2?'74 10 212 542':'0 0 360 560','');
   if(o.ed){const f=g.F[o.ed];if(!f)return'';const[a,b,c,d]=f.box,mn=p.kind==='dog'?150:190;let h=Math.max(mn,(d-b)*1.25,(c-a)*1.3*.72),w=h/.72;h=Math.min(h,g.H);w=h/.72;let x=(a+c)/2-w/2,y=Math.max(0,Math.min(g.H-h,(b+d)/2-h/2));if(w<=g.W)x=Math.max(0,Math.min(g.W-w,x));else x=(g.W-w)/2;
     return svg([x,y,w,h].map(n=>n.toFixed(1)).join(' '),msTape(f,1))}
   const ks=MSK[p.kind].map(f=>f[0]).filter(k=>g.F[k]&&(p.m||{})[k]>0);let s=ks.map(k=>msTape(g.F[k])).join('');
@@ -1862,17 +1863,21 @@ function msHome(){const L=msAll();return`<div class="sthead"><button type="butto
   ${L.length?`<div class="msgrid">${L.map(p=>`<button type="button" class="mscard" data-msgo="${esc(p.id)}">${msFig(p,{thumb:1})}<b>${esc(p.name)}</b></button>`).join('')}</div>`:''}
   ${msAdd?`<form class="row slf" data-msnew="${msAdd}" style="margin-top:12px"><input type="text" name="n" required placeholder="${msAdd==='dog'?"dog's name":'name'}" aria-label="Name" style="flex:1 1 100%">${msAdd==='human'?'<select name="s" aria-label="Drawing"><option value="on">woman</option><option value="man">man</option><option value="off">plain outline</option></select>':''}<button class="btn pri">add ${MSN[msAdd]}</button><button type="button" class="sledit" data-msadd="">cancel</button></form>`
     :`<div class="row" style="margin-top:12px"><button type="button" class="sladd" data-msadd="human">+ add a person</button><button type="button" class="sladd" data-msadd="dog">+ add a dog</button></div>`}`}
-function msPage(p){const m=p.m||{},F=msKeys(p),has=F.filter(f=>m[f[0]]>0),no=F.filter(f=>!(m[f[0]]>0)),X=p.x||[],lo=p.look||{},f=msEd&&F.find(z=>z[0]===msEd),cx=msEd&&msEd.startsWith('x:')&&(X.find(z=>z.id===msEd.slice(2))||{});
+function msCtl(p){const m=p.m||{},lo=p.look||{};return`${MSO[p.kind].filter(([k])=>k!=='hair'||lo.shape!=='off').map(([k,l,o,nm])=>`<div class="mssl"><span>${l}</span><div class="mstodo">${o.map((v,i)=>`<button type="button" class="chip" data-mslo="${k}:${v}" aria-pressed="${(lo[k]||o[0])===v}">${k==='coat'?`<i style="background:${MSC[v]}"></i>`:''}${nm?nm[v]:k==='hair'&&lo.shape==='man'&&v==='curly'?'short':v}</button>`).join('')}</div></div>`).join('')}
+    ${MSL[p.kind].filter(([k])=>!(k==='legs'&&m.inseam>0)&&!(k==='waistPos'&&m.back>0)).filter(([k])=>!(k==='lift'&&msMan(p))).map(([k,l,a,b,s])=>`<label class="mssl"><span>${l}</span><input type="range" min="${a}" max="${b}" step="${s}" value="${msLk(p,k)}" data-mssl="${k}"></label>`).join('')}`}
+/* people: the sliders open beside the drawing, which drops its numbers to make room */
+let msSide=false;
+const msPic=p=>msFig(p,msSide&&p.kind==='human'?{thumb:2}:{});
+function msPage(p){const m=p.m||{},F=msKeys(p),has=F.filter(f=>m[f[0]]>0),no=F.filter(f=>!(m[f[0]]>0)),X=p.x||[],f=msEd&&F.find(z=>z[0]===msEd),cx=msEd&&msEd.startsWith('x:')&&(X.find(z=>z.id===msEd.slice(2))||{});
   const row=(k,l,v)=>`<button type="button" class="msrow" data-msed="${esc(k)}"><span>${esc(l)}</span><b>${v}</b></button>`,more=f&&!(m[msEd]>0)&&no.length>1;
   const ed=f?`<form class="msform" data-mssave>${msFig(p,{ed:msEd})}<label for="msIn"><b>${esc(f[1])}</b>${f[2]?`<span>${esc(f[2])}</span>`:''}</label><div class="row"><input id="msIn" name="v" type="number" inputmode="decimal" step="any" min="0" max="${msEd==='weight'?120:msIn()?120:300}" value="${m[msEd]>0?msV(msEd,m[msEd]):''}" autocomplete="off"><span>${msU(msEd)}</span>${more?'<button class="btn pri" data-nx="1">next ›</button><button class="btn">done</button>':'<button class="btn pri">done</button>'}</div></form>`
     :cx?`<form class="msform" data-mssave><div class="row"><input name="n" type="text" value="${esc(cx.n||'')}" placeholder="what is it, e.g. ankle" aria-label="What is it" required style="flex:1 1 100%"><input id="msIn" name="v" type="number" inputmode="decimal" step="any" min="0" value="${cx.v?msV('',cx.v):''}" aria-label="Measurement"><span>${msU('')}</span><button class="btn pri">done</button>${cx.id?'<button type="button" class="sledit" data-msxrm>remove</button>':'<button type="button" class="sledit" data-msx>cancel</button>'}</div></form>`:'';
   const any=has.length||X.length;
   return`<div class="sthead"><button type="button" class="sladd stback" data-msback>‹ everyone</button><h3>${esc(p.name)}</h3><div class="seg msu" role="group" aria-label="Units">${['cm','in'].map(u=>`<button type="button" data-msu="${u}" aria-pressed="${msIn()===(u==='in')}">${u}</button>`).join('')}</div></div>
-  ${ed||`<div class="msbig">${msFig(p)}</div>`}
+  ${ed||(p.kind==='human'?`<button type="button" class="sladd mslk" data-mslk aria-expanded="${msSide}">${msSide?'hide sliders':'change the look'}</button>`:'')+(p.kind==='human'&&msSide?`<div class="mssplit"><div class="msbig">${msPic(p)}</div><div class="msctl">${msCtl(p)}</div></div>`:`<div class="msbig">${msPic(p)}</div>`)}
   ${any&&!ed?`<div class="msrows">${has.map(([k,l])=>row(k,l,msT(k,m[k]))).join('')}${X.map(x=>row('x:'+x.id,x.n,msT('',x.v))).join('')}</div>`:''}
   ${ed?'':`<div class="mstodo">${no.map(([k,l])=>`<button type="button" class="chip" data-msed="${k}">+ ${esc(l)}</button>`).join('')}<button type="button" class="chip" data-msed="x:">+ something else</button></div>
-  <details class="msd" data-msd="look"${msOpen.look?' open':''}><summary>the look</summary><div>${MSO[p.kind].filter(([k])=>k!=='hair'||lo.shape!=='off').map(([k,l,o,nm])=>`<div class="mssl"><span>${l}</span><div class="mstodo">${o.map((v,i)=>`<button type="button" class="chip" data-mslo="${k}:${v}" aria-pressed="${(lo[k]||o[0])===v}">${k==='coat'?`<i style="background:${MSC[v]}"></i>`:''}${nm?nm[v]:k==='hair'&&lo.shape==='man'&&v==='curly'?'short':v}</button>`).join('')}</div></div>`).join('')}
-    ${MSL[p.kind].filter(([k])=>!(k==='legs'&&m.inseam>0)&&!(k==='waistPos'&&m.back>0)).filter(([k])=>!(k==='lift'&&msMan(p))).map(([k,l,a,b,s])=>`<label class="mssl"><span>${l}</span><input type="range" min="${a}" max="${b}" step="${s}" value="${msLk(p,k)}" data-mssl="${k}"></label>`).join('')}</div></details>
+  ${p.kind==='dog'?`<details class="msd" data-msd="look"${msOpen.look?' open':''}><summary>the look</summary><div>${msCtl(p)}</div></details>`:''}
   <details class="msd" data-msd="notes"${msOpen.notes||p.note&&msOpen.notes==null?' open':''}><summary>notes</summary><div><textarea data-msnote aria-label="Notes" placeholder="${p.kind==='dog'?'coat size, harness size…':'usual sizes, fit notes…'}">${esc(p.note||'')}</textarea></div></details>
   <details class="msd" data-msd="more"><summary>rename or remove</summary><div class="row"><input type="text" data-msname value="${esc(p.name)}" aria-label="Name" style="flex:1 1 10em"><button type="button" class="btn" data-msrm>remove</button></div></details>`}`}
 const msOpen={};
@@ -1891,7 +1896,7 @@ function msSave(fm,nx){const p=msGet(msId);if(!p)return;let raw=fm.elements.v.va
   msEdit(null)}
 $('#stPage').addEventListener('submit',e=>{const f=e.target;if(f.dataset.msnew){e.preventDefault();const n=f.elements.n.value.trim();if(!n)return;const p={id:'m'+Date.now().toString(36),kind:f.dataset.msnew,name:n,m:{}};if(f.elements.s)p.look={shape:f.elements.s.value};msAll().push(p);saveStash();msAdd=null;msGo(p.id)}
   else if('mssave' in f.dataset){e.preventDefault();msSave(f,e.submitter&&e.submitter.dataset.nx)}});
-function msGo(id){msId=id;msEd=null;history.pushState({st:1,ms:1},'');renderMeas();msTop()}
+function msGo(id){msId=id;msSide=false;msEd=null;history.pushState({st:1,ms:1},'');renderMeas();msTop()}
 $('#stPage').addEventListener('click',e=>{const t=q=>e.target.closest(q);let b;if(stKind!=='body')return;
   if(b=t('[data-msgo]'))msGo(b.dataset.msgo);
   else if(b=t('[data-msadd]')){msAdd=b.dataset.msadd||null;renderMeas();const i=$('#stPage form input');if(i)i.focus()}
@@ -1901,9 +1906,10 @@ $('#stPage').addEventListener('click',e=>{const t=q=>e.target.closest(q);let b;i
   else if(t('[data-msx]'))msEdit(null);
   else if(b=t('[data-msu]')){const i=$('#msIn'),v=i&&parseFloat(i.value),was=msIn();S.prefs.msU=b.dataset.msu;if(i&&v>0&&was!==msIn()&&msEd!=='weight')i.value=Math.round((was?v*2.54:v/2.54)*10)/10;saveStash();renderMeas()}
   else if(b=t('[data-mslo]')){const p=msGet(msId),[k,v]=b.dataset.mslo.split(':');(p.look=p.look||{})[k]=v;saveStash();renderMeas()}
+  else if(t('[data-mslk]')){msSide=!msSide;renderMeas();$('#stPage [data-mslk]').focus({preventScroll:true})}
   else if(b=t('[data-msrm]')){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='sure?';return}S.prefs.meas=msAll().filter(z=>z.id!==msId);saveStash();if(history.state&&history.state.ms)history.back();else{msId=null;renderMeas()}}});
 $('#stPage').addEventListener('keydown',e=>{const b=e.target.closest&&e.target.closest('g[data-msed]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();msEdit(b.dataset.msed)}});
-$('#stPage').addEventListener('input',e=>{const r=e.target.closest('[data-mssl]');if(!r)return;const p=msGet(msId);(p.look=p.look||{})[r.dataset.mssl]=parseFloat(r.value);const f=$('#stPage .msbig');if(f)f.innerHTML=msFig(p)});
+$('#stPage').addEventListener('input',e=>{const r=e.target.closest('[data-mssl]');if(!r)return;const p=msGet(msId);(p.look=p.look||{})[r.dataset.mssl]=parseFloat(r.value);const f=$('#stPage .msbig');if(f)f.innerHTML=msPic(p)});
 $('#stPage').addEventListener('change',e=>{const t=e.target,p=msId&&msGet(msId);if(!p)return;if(t.matches('[data-mssl]'))saveStash();else if(t.matches('[data-msnote]')){p.note=t.value;saveStash()}else if(t.matches('[data-msname]')&&t.value.trim()){p.name=t.value.trim();saveStash();$('#stPage .sthead h3').textContent=p.name}});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.msd'))msOpen[d.dataset.msd]=d.open},true);
 window.addEventListener('popstate',()=>{if(!msId||(history.state&&history.state.ms))return;msId=msEd=null;if(stKind==='body')renderMeas()});
