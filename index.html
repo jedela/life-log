@@ -305,11 +305,12 @@ ol.steps{margin:6px 0;padding-left:26px}ol.steps li{padding:4px 0;border-bottom:
 .msu{margin:0 0 0 auto}.msu button{padding:4px 10px;min-height:36px}.msu button[aria-pressed=true]{background:var(--pink);color:#fff}
 .msd>summary{list-style:none;cursor:pointer;font-size:14px;min-height:44px;display:flex;align-items:center;gap:8px}.msd>summary::-webkit-details-marker{display:none}.msd>summary::before{content:'+';font-family:VT323,monospace;font-size:22px;width:14px}.msd[open]>summary::before{content:'–'}.msd>div{padding:2px 0 12px}
 .mssl{display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px;align-items:center;font-size:13px;margin:6px 0}.mssl>span{color:var(--soft)}.mssl input{width:100%;accent-color:var(--pink);height:32px}
-.mssplit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start;max-width:560px;margin:8px auto 0}.mssplit .msbig{margin:0;max-width:none;position:sticky;top:8px}.msctl .mssl{grid-template-columns:minmax(0,1fr);gap:0;margin:0 0 6px}.msctl .mssl .mstodo{gap:4px;margin:2px 0 4px}.msctl .chip{padding:4px 8px}
+.mssplit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start;max-width:560px;margin:8px auto 0}.mssplit .msbig{margin:0;max-width:none;position:sticky;top:60px}.msctl .mssl{grid-template-columns:minmax(0,1fr);gap:0;margin:0 0 6px}.msctl .mssl .mstodo{gap:4px;margin:2px 0 4px}.msctl .chip{padding:4px 8px}
 .msctl .mssl input{height:26px}
 .msrow>span:first-child{flex:1;min-width:0}.msxn{all:unset;cursor:pointer;flex:1;min-width:0;min-height:42px;display:flex;align-items:center;text-decoration:underline dotted;text-underline-offset:4px;overflow-wrap:anywhere}.msxn:focus-visible{outline:3px solid var(--sky)}.msbx{display:flex;align-items:center;gap:6px}.msbx input{width:88px;min-height:38px;padding:4px 8px;font-size:16px;text-align:right;appearance:textfield;-moz-appearance:textfield}.msbx input::-webkit-inner-spin-button,.msbx input::-webkit-outer-spin-button{appearance:none;margin:0}.msbx input[aria-invalid=true]{border-color:#c2185b;background:#ffe0ec}.msbx i{font-style:normal;font-size:12px;color:var(--soft);width:18px}.msrow{min-height:48px}.msmore{margin:12px 0 8px}
-.msbig.on{position:sticky;top:0;z-index:5;max-width:none;margin:0 -4px;padding:6px 4px;background:var(--panel);border-bottom:1px solid var(--line)}.msbig.on .msfig{height:170px}.msbig.on p{margin:4px 0 0;font-size:12px;line-height:1.35;min-height:2.7em;text-align:center;color:var(--soft)}.msbig.on b{color:var(--ink)}.mstype{padding-bottom:45vh}
+.msbig.on{position:sticky;top:51px;z-index:5;max-width:none;margin:0 -4px;padding:6px 4px;background:var(--panel);border-bottom:1px solid var(--line)}.msbig.on .msfig{height:170px}.msbig.on p{margin:4px 0 0;font-size:12px;line-height:1.35;min-height:2.7em;text-align:center;color:var(--soft)}.msbig.on b{color:var(--ink)}.mstype{padding-bottom:45vh}
 .msform:has(.msstep){min-height:100vh}.msstep{font-size:12px;color:var(--soft);text-align:center;margin-bottom:6px}.msnav{margin-top:12px;align-items:center}.msform>.msbig .msfig{height:248px;border:0}
+.msdo{margin-left:auto}.mshd{position:sticky;top:0;z-index:6;background:var(--panel);min-height:52px;margin:0 -4px;padding:0 4px;flex-wrap:nowrap}.mshd h3{min-width:0;overflow-wrap:anywhere}.msbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}.msnone{text-align:center;color:var(--soft);font-size:14px}.msnote{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;margin:14px 0 4px}.mscan{margin-top:14px}
 </style>
 <script>
 /* Phone storage: IndexedDB stands in for Claude's db and assets. */
@@ -1853,12 +1854,12 @@ const MSSD={height:'l',shoulder:'l',arm:'l',uarm:'l',wrist:'l',neck:'r',bust:'r'
 const msGeo=(p,wide)=>p.kind==='dog'?msDog(p,wide):(p.look||{}).shape==='off'?msHuman(p):msPerson(p,(p.look||{}).shape==='man'?'man':'woman',wide);
 const msTape=(f,on)=>`${f.b?`<path d="${f.b}" fill="none" stroke="#e0218a" stroke-width="1" stroke-dasharray="2 3" opacity=".6"/>`:''}${f.lv?`<path d="${msSm(f.lv)}" stroke="#e0218a" stroke-width=".8" stroke-dasharray="2 3" fill="none"/>`:''}<path d="${f.d}" fill="none" stroke="#e0218a" stroke-width="${on?2.6:1.6}" stroke-linecap="round"/>${f.cap?f.ends.map(([x,y])=>`<path d="M${x-4} ${y}h8" stroke="#e0218a" stroke-width="${on?2:1.4}"/>`).join(''):f.arr?f.ends.map((e,i)=>{const o=f.ends[1-i],a=Math.atan2(o[1]-e[1],o[0]-e[0]),w=on?8:6;return`<path d="M${msPt([e[0]+w*Math.cos(a+.5),e[1]+w*Math.sin(a+.5)])} L${msPt(e)} L${msPt([e[0]+w*Math.cos(a-.5),e[1]+w*Math.sin(a-.5)])}" fill="none" stroke="#e0218a" stroke-width="${on?2.4:1.6}" stroke-linecap="round" stroke-linejoin="round"/>`}).join(''):on&&f.ends?f.ends.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#e0218a"/>`).join(''):''}`;
 /* the picture: thumb = just the drawing, ed = zoomed in on the one being measured, otherwise every number with a line to where it was taken */
-function msFig(p,o={}){const g=msGeo(p,o.thumb===2),svg=(vb,x,l)=>`<svg class="msfig" viewBox="${vb}" ${l?`role="group" aria-label="${esc(l)}"`:'aria-hidden="true"'}>${g.art}${x}</svg>`;
+function msFig(p,o={}){const g=msGeo(p,o.thumb===2),svg=(vb,x,l)=>`<svg class="msfig" viewBox="${vb}" ${l?`role="${o.ro?'img':'group'}" aria-label="${esc(l)}"`:'aria-hidden="true"'}>${g.art}${x}</svg>`;
   if(o.thumb)return svg(p.kind==='dog'?(o.thumb===2?'28 66 318 236':'0 50 360 250'):o.thumb===2?'54 10 252 542':'0 0 360 560','');
   if(o.ed){const f=g.F[o.ed];if(!f)return'';const[a,b,c,d]=f.box,mn=p.kind==='dog'?150:190;let h=Math.max(mn,(d-b)*1.25,(c-a)*1.3*.72),w=h/.72;h=Math.min(h,g.H);w=h/.72;let x=(a+c)/2-w/2,y=Math.max(0,Math.min(g.H-h,(b+d)/2-h/2));if(w<=g.W)x=Math.max(0,Math.min(g.W-w,x));else x=(g.W-w)/2;
     return svg([x,y,w,h].map(n=>n.toFixed(1)).join(' '),msTape(f,1))}
   const ks=MSK[p.kind].map(f=>f[0]).filter(k=>g.F[k]&&(p.m||{})[k]>0);let s=ks.map(k=>msTape(g.F[k])).join('');
-  const lab=(k,x,y,an)=>`<g class="mslab" data-msed="${k}" role="button" tabindex="0" aria-label="${esc(msLab(p,k)+' '+msT(k,p.m[k]))}, change"><rect x="${an==='start'?x-4:an==='end'?x-76:x-37}" y="${y-15}" width="${an==='middle'?74:80}" height="32" fill="transparent"/><text x="${x}" y="${y-3}" text-anchor="${an}" font-size="10" fill="#b0447c">${esc(msLab(p,k).replace('bust or chest','bust').replace('nape to waist','back'))}</text><text x="${x}" y="${y+11}" text-anchor="${an}" font-size="14" font-weight="700" fill="#8a1250">${msT(k,p.m[k])}</text></g>`;
+  const lab=(k,x,y,an)=>`<g class="mslab"${o.ro?'':` data-msed="${k}" role="button" tabindex="0" aria-label="${esc(msLab(p,k)+' '+msT(k,p.m[k]))}, change"`}><rect x="${an==='start'?x-4:an==='end'?x-76:x-37}" y="${y-15}" width="${an==='middle'?74:80}" height="32" fill="transparent"/><text x="${x}" y="${y-3}" text-anchor="${an}" font-size="10" fill="#b0447c">${esc(msLab(p,k).replace('bust or chest','bust').replace('nape to waist','back'))}</text><text x="${x}" y="${y+11}" text-anchor="${an}" font-size="14" font-weight="700" fill="#8a1250">${msT(k,p.m[k])}</text></g>`;
   const lead=(P)=>`<polyline points="${P.map(q=>q.map(n=>n.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="#e0218a" stroke-width=".7" opacity=".7"/>`;
   const spread=(L,gap,lo,hi)=>{L.sort((a,b)=>a.w-b.w);for(let i=1;i<L.length;i++)L[i].w=Math.max(L[i].w,L[i-1].w+gap);let e=hi;for(let i=L.length-1;i>=0;i--){L[i].w=Math.min(L[i].w,e);e=L[i].w-gap}let b=lo;L.forEach(l=>{l.w=Math.max(l.w,b);b=l.w+gap});return L};
   if(!g.rows){for(const sd of['l','r']){const L=spread(ks.filter(k=>g.side[k]===sd).map(k=>{const f=g.F[k],a=k==='height'?[76,34]:k==='inseam'?[f.mid[0],f.mid[1]+40]:k==='back'?[f.mid[0],f.mid[1]+14]:k==='arm'?f.mid:f[sd.toUpperCase()];return{k,a,w:a[1]}}),36,34,530);
@@ -1878,7 +1879,9 @@ function msCtl(p){const m=p.m||{},lo=p.look||{};return`${MSO[p.kind].filter(([k]
     ${MSL[p.kind].filter(([k])=>!(k==='legs'&&m.inseam>0)&&!(k==='waistPos'&&m.back>0)).filter(([k])=>!((k==='lift'||k==='bustB')&&msMan(p))).map(([k,l,a,b,s])=>`<label class="mssl"><span>${k==='bustW'&&msMan(p)?'chest width':l}</span><input type="range" min="${a}" max="${b}" step="${s}" value="${msLk(p,k)}" data-mssl="${k}"></label>`).join('')}<button type="button" class="sledit" data-msreset style="padding:0">reset sliders</button>`}
 /* the sliders open beside the drawing, which drops its numbers to make room */
 let msSide=false;
-const msPic=p=>msFig(p,msSide?{thumb:2}:{});
+/* a page opens read-only; while it's being edited msE holds how it was, for cancel */
+let msE=null;
+const msPic=p=>msFig(p,msSide?{thumb:2}:{ro:!msE});
 const msMax=k=>k==='weight'||msIn()?120:300;
 /* "guide me": one measurement at a time, with a big close-up of where the tape goes. msEd is 'g:' and the measurement */
 function msGuide(p){const F=msKeys(p),k=msEd.slice(2),i=F.findIndex(f=>f[0]===k),f=F[i],v=(p.m||{})[k],pic=msFig(p,{ed:k});if(!f)return'';
@@ -1891,23 +1894,30 @@ function msPage(p){const m=p.m||{},F=msKeys(p),X=p.x||[],cx=msEd&&msEd.startsWit
   const box=(k,v,n)=>`<span class="msbx"><input id="ms-${esc(k)}" data-msbox="${esc(k)}"${n?` aria-label="${esc(n)}"`:''} type="number" inputmode="decimal" enterkeyhint="next" step="any" min="0" max="${msMax(k)}" value="${v>0?msV(k,v):''}" placeholder="–" autocomplete="off" aria-describedby="msHint"><i>${msU(k)}</i></span>`;
   const lab=([k,l])=>`<label class="msrow" for="ms-${k}"><span>${esc(l)}</span>${box(k,m[k])}</label>`,xr=x=>`<div class="msrow"><button type="button" class="msxn" data-msed="x:${esc(x.id)}" aria-label="${esc(x.n)}, rename or remove">${esc(x.n)}</button>${box('x:'+x.id,x.v,x.n)}</div>`;
   const ed=msEd&&msEd.startsWith('g:')?msGuide(p):cx?`<form class="msform" data-mssave><div class="row"><input name="n" type="text" value="${esc(cx.n||'')}" placeholder="what is it, e.g. ankle" aria-label="What is it" required style="flex:1 1 100%"><input id="msIn" name="v" type="number" inputmode="decimal" step="any" min="0" value="${cx.v?msV('',cx.v):''}" aria-label="Measurement"><span>${msU('')}</span><button class="btn pri">done</button>${cx.id?'<button type="button" class="sledit" data-msxrm>remove</button>':'<button type="button" class="sledit" data-msx>cancel</button>'}</div></form>`:'';
-  return`<div class="sthead"><button type="button" class="sladd stback" data-msback>‹ everyone</button><h3>${esc(p.name)}</h3><div class="seg msu" role="group" aria-label="Units">${['cm','in'].map(u=>`<button type="button" data-msu="${u}" aria-pressed="${msIn()===(u==='in')}">${u}</button>`).join('')}</div></div>
-  ${ed||(`<button type="button" class="sladd mslk" data-mslk aria-expanded="${msSide}">${msSide?'hide sliders':'change the look'}</button>${msSide?'':' <button type="button" class="sladd" data-msguide>guide me</button>'}`)+(msSide?`<div class="mssplit"><div class="msbig">${msPic(p)}</div><div class="msctl">${msCtl(p)}</div></div>`:`<div class="msbig">${msPic(p)}</div>`)}
+  const un=`<div class="seg msu" role="group" aria-label="Units">${['cm','in'].map(u=>`<button type="button" data-msu="${u}" aria-pressed="${msIn()===(u==='in')}">${u}</button>`).join('')}</div>`;
+  if(!msE){const L=[...F.filter(([k])=>m[k]>0).map(([k,l])=>[l,msT(k,m[k])]),...X.filter(x=>x.v>0).map(x=>[x.n,msT('',x.v)])];
+    return`<div class="sthead"><button type="button" class="sladd stback" data-msback>‹ everyone</button><h3>${esc(p.name)}</h3><button type="button" class="btn msdo" data-msedit>edit</button></div>
+  <div class="msbig">${msPic(p)}</div>
+  ${L.length?`<div class="msbar">${un}</div><div class="msrows">${L.map(([l,v])=>`<div class="msrow"><span>${esc(l)}</span><b>${v}</b></div>`).join('')}</div>`:'<p class="msnone">no measurements yet</p>'}
+  ${p.note?`<p class="msnote">${esc(p.note)}</p>`:''}`}
+  return`<div class="sthead${ed?'':' mshd'}">${ed?'<button type="button" class="sladd stback" data-msback>‹ back</button>':''}<h3>${esc(p.name)}</h3>${ed?un:'<button type="button" class="btn pri msdo" data-msdone>done</button>'}</div>
+  ${ed||`<div class="msbar">`+(`<button type="button" class="sladd mslk" data-mslk aria-expanded="${msSide}">${msSide?'hide sliders':'change the look'}</button>${msSide?'':' <button type="button" class="sladd" data-msguide>guide me</button>'}`)+un+'</div>'+(msSide?`<div class="mssplit"><div class="msbig">${msPic(p)}</div><div class="msctl">${msCtl(p)}</div></div>`:`<div class="msbig">${msPic(p)}</div>`)}
   ${ed?'':`${msSide?'':`<div class="msrows">${F.map(lab).join('')}${X.map(xr).join('')}</div><button type="button" class="sladd msmore" data-msed="x:">+ something else</button>`}
   <details class="msd" data-msd="notes"${msOpen.notes||p.note&&msOpen.notes==null?' open':''}><summary>notes</summary><div><textarea data-msnote aria-label="Notes" placeholder="${p.kind==='dog'?'coat size, harness size…':'usual sizes, fit notes…'}">${esc(p.note||'')}</textarea></div></details>
-  <details class="msd" data-msd="more"><summary>rename or remove</summary><div class="row"><input type="text" data-msname value="${esc(p.name)}" aria-label="Name" style="flex:1 1 10em"><button type="button" class="btn" data-msrm>remove</button></div></details>`}`}
+  <details class="msd" data-msd="more"><summary>rename or remove</summary><div class="row"><input type="text" data-msname value="${esc(p.name)}" aria-label="Name" style="flex:1 1 10em"><button type="button" class="btn" data-msrm>remove</button></div></details>
+  <button type="button" class="btn mscan" data-mscancel>cancel</button>`}`}
 const msOpen={};
 function renderMeas(){const pg=$('#stPage'),p=msId&&msGet(msId);if(msId&&!p){msId=msEd=null}
   /* a sync can redraw the page mid-typing, so carry over whatever is in the box and where the cursor was */
-  const at=(msId||'')+'|'+(msEd||'')+'|'+(msAdd||''),same=pg.dataset.at===at,keep=same?[...pg.querySelectorAll('form input,[data-msbox],[data-msnote],[data-msname]')].map(i=>[i.value,i===document.activeElement]):[];
+  const at=(msId||'')+'|'+(msEd||'')+'|'+(msAdd||'')+(msE?'e':''),same=pg.dataset.at===at,keep=same?[...pg.querySelectorAll('form input,[data-msbox],[data-msnote],[data-msname]')].map(i=>[i.value,i===document.activeElement]):[];
   pg.dataset.k='body';pg.dataset.at=at;pg.innerHTML=p?msPage(p):msHome();
   if(keep.length)[...pg.querySelectorAll('form input,[data-msbox],[data-msnote],[data-msname]')].forEach((i,n)=>{if(keep[n]){if(keep[n][1]||!i.dataset.msbox)i.value=keep[n][0];if(keep[n][1])i.focus()}})}
 const msTop=()=>{const w=$('#stPage');if(w)window.scrollTo(0,w.getBoundingClientRect().top+scrollY-60)};
 /* while a box is being filled in, the picture shrinks to a close-up of where that tape goes and stays at the top, with the box just under it */
-let msOff=0;
+let msOff=0;const MSH=52;/* the bar with the name and done, which stays at the top */
 function msFocus(i){clearTimeout(msOff);const p=msGet(msId),k=i.dataset.msbox,f=msKeys(p).find(z=>z[0]===k),big=$('#stPage .msbig');if(!big)return;
   big.classList.add('on');$('#stPage').classList.add('mstype');big.innerHTML=(msFig(p,{ed:k})||msFig(p,{thumb:1}))+`<p id="msHint"><b>${esc(f?f[1]:(p.x.find(z=>'x:'+z.id===k)||{}).n||'')}</b> ${esc(f&&f[2]||'')}</p>`;
-  const b=big.getBoundingClientRect().height+8,y=i.closest('.msrow').getBoundingClientRect().top;if(y<b||y>b+150)scrollBy(0,y-b-48)}
+  const b=big.getBoundingClientRect().height+MSH+8,y=i.closest('.msrow').getBoundingClientRect().top;if(y<b||y>b+150)scrollBy(0,y-b-48)}
 function msBlur(){clearTimeout(msOff);msOff=setTimeout(()=>{const big=$('#stPage .msbig.on'),p=msId&&msGet(msId);if(!big||!p||document.activeElement&&document.activeElement.dataset.msbox)return;
   const a=$('#stPage .msrows'),y=a.getBoundingClientRect().top;big.classList.remove('on');$('#stPage').classList.remove('mstype');big.innerHTML=msPic(p);scrollBy(0,a.getBoundingClientRect().top-y)},300)}
 /* a number is kept as soon as its box is left; one that can't be right is marked and not kept */
@@ -1920,10 +1930,18 @@ function msSave(fm){const p=msGet(msId);if(!p)return;const k=msEd;if(k.startsWit
   saveStash();msEdit(null)}
 $('#stPage').addEventListener('submit',e=>{const f=e.target;if(f.dataset.msnew){e.preventDefault();const n=f.elements.n.value.trim();if(!n)return;const p={id:'m'+Date.now().toString(36),kind:f.dataset.msnew,name:n,m:{}};if(f.elements.s)p.look={shape:f.elements.s.value};msAll().push(p);saveStash();msAdd=null;msGo(p.id)}
   else if('mssave' in f.dataset){e.preventDefault();msSave(f)}});
-function msGo(id){msId=id;msSide=false;msEd=null;history.pushState({st:1,ms:1},'');renderMeas();msTop()}
+function msGo(id){msId=id;msSide=false;msEd=msE=null;history.pushState({st:1,ms:1},'');const p=msGet(id);if(Object.values(p.m||{}).some(v=>v>0)||(p.x||[]).length){renderMeas();msTop()}else msOpenEd()}
+function msOpenEd(){msE=JSON.stringify(msGet(msId));msSide=false;history.pushState({st:1,ms:1,msE:1},'');renderMeas();msTop()}
+/* whatever is still being typed counts */
+function msFlush(){const a=document.activeElement;if(a&&$('#stPage').contains(a)){if(msEd&&msEd.startsWith('g:')&&a.id==='msIn'){if(a.validity.valid)msGSave()}else a.blur()}}
+function msShut(){msE=msEd=null;msSide=false;renderMeas();msTop()}
+const msLeave=()=>{if(history.state&&history.state.msE)history.back();else msShut()};
 $('#stPage').addEventListener('click',e=>{const t=q=>e.target.closest(q);let b;if(stKind!=='body')return;
   if(b=t('[data-msgo]'))msGo(b.dataset.msgo);
   else if(b=t('[data-msadd]')){msAdd=b.dataset.msadd||null;renderMeas();const i=$('#stPage form input');if(i)i.focus()}
+  else if(t('[data-msedit]'))msOpenEd();
+  else if(t('[data-msdone]')){msFlush();msLeave()}
+  else if(t('[data-mscancel]')){const p=msGet(msId);Object.keys(p).forEach(k=>delete p[k]);Object.assign(p,JSON.parse(msE));saveStash();msLeave()}
   else if(t('[data-msback]')){if(msEd)msEdit(null);else if(history.state&&history.state.ms)history.back();else{msId=null;renderMeas()}}
   else if(b=t('[data-msed]'))msEdit(b.dataset.msed);
   else if(t('[data-msxrm]')){const p=msGet(msId);p.x=(p.x||[]).filter(z=>'x:'+z.id!==msEd);saveStash();msEdit(null)}
@@ -1936,7 +1954,7 @@ $('#stPage').addEventListener('click',e=>{const t=q=>e.target.closest(q);let b;i
   else if(b=t('[data-mslo]')){const p=msGet(msId),[k,v]=b.dataset.mslo.split(':');(p.look=p.look||{})[k]=v;saveStash();renderMeas()}
   else if(t('[data-msreset]')){const p=msGet(msId);MSL[p.kind].forEach(([k])=>{if(p.look)delete p.look[k]});saveStash();renderMeas()}
   else if(t('[data-mslk]')){msSide=!msSide;renderMeas();$('#stPage [data-mslk]').focus({preventScroll:true})}
-  else if(b=t('[data-msrm]')){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='sure?';return}S.prefs.meas=msAll().filter(z=>z.id!==msId);saveStash();if(history.state&&history.state.ms)history.back();else{msId=null;renderMeas()}}});
+  else if(b=t('[data-msrm]')){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='sure?';return}S.prefs.meas=msAll().filter(z=>z.id!==msId);msE=null;saveStash();if(history.state&&history.state.ms)history.go(history.state.msE?-2:-1);else{msId=null;renderMeas()}}});
 $('#stPage').addEventListener('focusin',e=>{if(e.target.dataset.msbox){msFocus(e.target);e.target.select()}});
 $('#stPage').addEventListener('focusout',e=>{if(e.target.dataset.msbox)msBlur()});
 document.addEventListener('visibilitychange',()=>{const i=document.activeElement;if(document.hidden&&i&&i.dataset&&i.dataset.msbox)msBox(i)});
@@ -1945,7 +1963,7 @@ $('#stPage').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset
 $('#stPage').addEventListener('input',e=>{const r=e.target.closest('[data-mssl]');if(!r)return;const p=msGet(msId);(p.look=p.look||{})[r.dataset.mssl]=parseFloat(r.value);const f=$('#stPage .msbig');if(f)f.innerHTML=msPic(p)});
 $('#stPage').addEventListener('change',e=>{const t=e.target,p=msId&&msGet(msId);if(!p)return;if(t.matches('[data-mssl]'))saveStash();else if(t.dataset.msbox)msBox(t);else if(t.matches('[data-msnote]')){p.note=t.value;saveStash()}else if(t.matches('[data-msname]')&&t.value.trim()){p.name=t.value.trim();saveStash();$('#stPage .sthead h3').textContent=p.name}});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.msd'))msOpen[d.dataset.msd]=d.open},true);
-window.addEventListener('popstate',()=>{if(!msId||(history.state&&history.state.ms))return;msId=msEd=null;if(stKind==='body')renderMeas()});
+window.addEventListener('popstate',()=>{const h=history.state||{};if(!msId||h.msE)return;if(msE)msFlush();if(h.ms){if(msE)msShut();return}msId=msEd=msE=null;if(stKind==='body')renderMeas()});
 function stMatch(k,x){const f=stF[k]||{},q=(f.q||'').trim().toLowerCase();
   if(q&&!Object.entries(x).some(([n,v])=>!['id','photo','src','url','per'].includes(n)&&typeof v==='string'&&v.toLowerCase().includes(q)))return false;
   return STFL[k].every(([n,,fn])=>!f[n]||[].concat(fn(x)).includes(f[n]))}
