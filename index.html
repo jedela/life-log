@@ -1701,7 +1701,7 @@ async function wishLook(x){if(wishBusy.has(x.id)||!window.LL||!wUrl(x.url))retur
   const at=()=>STASH('wish').find(z=>z.id===id);let got=[],why='';
   try{if(navigator.onLine===false)throw new Error('offline');
     const r=await fetch('https://r.jina.ai/',{method:'POST',headers:{Accept:'application/json'},body:new URLSearchParams({url,respondWith:'html',doNotTrack:'1'}),credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(45000)});
-    if(r.status===429)throw new Error('busy');if(!r.ok)throw new Error('lookup '+r.status);
+    if(r.status===429)throw new Error('busy');if(!r.ok)throw new Error('lookup');
     const j=await r.json(),w=pageWish(j&&j.data&&j.data.html||'',url);
     if(w){const b=w.pics.length&&assets&&at()&&!at().photo?await wishPic(w.pics):null,pid=b?(await assets.upload(b)).id:'';const z=at(),F=z&&document.querySelector(`form[data-stsave="wish:${id}"]`);
       if(!z){if(pid)dropPics([pid])}
@@ -1713,7 +1713,7 @@ async function wishLook(x){if(wishBusy.has(x.id)||!window.LL||!wUrl(x.url))retur
         saveStash()}}}
   catch(e){why=e.message}
   wishBusy.delete(id);const z=at();
-  wishMsg=!z?'':got.length===2?'added, with the photo and price':got.length?`added, with the ${got[0]}. no ${got[0]==='photo'?'price':'photo'} found, tap ✎ to add it`:why==='offline'?'added! no signal, so open it later and tap "find photo and price"':why==='busy'?'added! the lookup is busy, so open it in a minute and tap "find photo and price"':'added! that shop didn\'t give a photo or price, tap ✎ to add them';
+  wishMsg=!z?'':got.length===2?'added, with the photo and price':got.length?`added, with the ${got[0]}. no ${got[0]==='photo'?'price':'photo'} found, tap ✎ to add it`:why==='offline'?'added! no signal, so open it later and tap "find photo and price"':why==='busy'?'added! the lookup is busy, so open it in a minute and tap "find photo and price"':why?'added! the lookup didn\'t work this time, so open it later and tap "find photo and price"':'added! that shop didn\'t give a photo or price, tap ✎ to add them';
   const m=$('#wlMsg');if(m)m.textContent=wishMsg;
   if(stKind==='wish'&&!document.querySelector('#stList form,#stAdd form:not([hidden])'))renderStash()}
 /* wishes as picture tiles, newest first; the opened one unfolds under its tile */
