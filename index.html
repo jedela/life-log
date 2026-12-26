@@ -597,7 +597,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
     <input type="file" id="bankFile" accept=".csv,text/csv" aria-label="Bank CSV file">
     <div id="bankMap"></div>
   </div></div>
-  <div class="win"><div class="bar"><h2>garmin.csv</h2><i></i><i></i></div>
+  <div class="win" hidden><div class="bar"><h2>garmin.csv</h2><i></i><i></i></div>
   <div class="body">
     <p style="margin-top:0">On connect.garmin.com open Activities, then All activities, and use Export CSV. It brings in each workout with its time, distance, calories and heart rate.</p>
     <input type="file" id="fitFile" accept=".csv,text/csv" aria-label="Garmin activities CSV file">
@@ -608,6 +608,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
     <p style="margin-top:0">Everything is stored only on this phone, photos and PDFs included. Save a backup file now and then (to Files or Google Drive): clearing Chrome's data or changing phones would wipe the app.</p>
     <div class="row"><button class="btn pri" id="driveBk">save to Google Drive</button><button class="btn" id="saveBk">save to downloads</button><label class="btn file">restore from a backup<input type="file" id="loadBk" accept=".json,.txt,application/json,text/plain" multiple hidden></label></div>
     <p class="status" id="bkMsg"></p>
+    <div id="oldPics" hidden><p class="muted" id="oldPicsT"></p><button class="btn" id="oldPicsGo">clear them out</button></div><p class="status" id="oldPicsMsg" role="status"></p>
     <details style="margin-top:8px"><summary class="btn" style="display:inline-flex;align-items:center;cursor:pointer">bring in data from the Claude version</summary>
     <p class="muted">In the Claude version, open import and tap "copy backup", then paste it here.</p>
     <textarea id="pasteBk" placeholder="paste the backup here"></textarea><button class="btn" id="pasteGo" style="margin-top:8px">bring it in</button></details>
@@ -1410,6 +1411,13 @@ $('#pasteGo').onclick=async()=>{try{const v=JSON.parse($('#pasteBk').value);cons
   if(!Object.keys(docs).length)throw new Error('nothing found in that text');
   if(!confirm('Bring in '+Object.keys(docs).length+' records? They replace the same days here.'))return;
   await LL.importAll({docs});location.reload()}catch(err){$('#bkMsg').textContent='could not read that: '+(err&&err.message||err)}};
+/* pictures and PDFs left behind by things deleted before v153. One counts as unused only if its id is nowhere in the saved records or in what's open now; it is worked out again just before deleting */
+const oldPics=async()=>{if(!ready)return[];const docs=await LL.all('docs');if(!docs.length)return[];const used=JSON.stringify(docs)+JSON.stringify(S);return(await LL.all('blobs')).filter(([k])=>!used.includes(JSON.stringify(k)))};
+const oldPicsN=L=>L.length+(L.length===1?' old picture':' old pictures')+' ('+pdfMB(L.reduce((a,[,b])=>a+(b.size||0),0))+')';
+async function renderOldPics(){try{const L=await oldPics();$('#oldPics').hidden=!L.length;$('#oldPicsT').textContent=L.length?oldPicsN(L)+' left over from things you deleted or replaced. Nothing in the app uses them.':''}catch(e){$('#oldPics').hidden=true}}
+$('#oldPicsGo').onclick=async()=>{const b=$('#oldPicsGo'),m=$('#oldPicsMsg');try{const n=await oldPics();if(!n.length){renderOldPics();return}
+  if(!confirm('Delete '+oldPicsN(n)+' for good? If you are part-way through restoring a backup, finish that first.'))return;
+  b.disabled=true;const L=await oldPics();for(const[k]of L)await assets.delete(k);m.textContent='cleared '+oldPicsN(L)}catch(e){m.textContent='could not clear them: '+(e&&e.message||e)}b.disabled=false;renderOldPics()};
 $('#wipeGo').onclick=async()=>{if(!confirm('Erase every entry and photo in Life log on this phone?'))return;if(!confirm('Really? This cannot be undone.'))return;
   try{await LL.tx('docs','readwrite',s=>s.clear());await LL.tx('blobs','readwrite',s=>s.clear());location.reload()}catch(err){$('#bkMsg').textContent='could not erase: '+(err&&err.message||err)}};
 
@@ -2297,7 +2305,7 @@ const VIEWS=['today','trends','money','projects','import','day'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'today';
   VIEWS.forEach(x=>{$('#v-'+x).hidden=x!==v});
   document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));
-  if(v==='today')renderToday();if(v==='trends')renderTrends();if(v==='money')renderMoney();if(v==='projects'){renderProjects()}if(v==='import')renderSymCfg();if(v==='day')renderDayView()}
+  if(v==='today')renderToday();if(v==='trends')renderTrends();if(v==='money')renderMoney();if(v==='projects'){renderProjects()}if(v==='import'){renderSymCfg();renderOldPics()}if(v==='day')renderDayView()}
 /* ---------- garmin via freddy ---------- */
 let mcp=null,gBusy=false,gMsg='';
 const GM={sleep_overallSleepScore:'score',sleep_durationInSeconds:'sleepS',sleep_deepSleepDurationInSeconds:'deepS',sleep_remSleepInSeconds:'remS',daily_restingHeartRateInBeatsPerMinute:'rhr',daily_averageStressLevel:'gst',daily_steps:'steps'};
