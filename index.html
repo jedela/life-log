@@ -307,6 +307,8 @@ ol.steps{margin:6px 0;padding-left:26px}ol.steps li{padding:4px 0;border-bottom:
 .mssl{display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px;align-items:center;font-size:13px;margin:6px 0}.mssl>span{color:var(--soft)}.mssl input{width:100%;accent-color:var(--pink);height:32px}
 .mssplit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start;max-width:560px;margin:8px auto 0}.mssplit .msbig{margin:0;max-width:none;position:sticky;top:8px}.msctl .mssl{grid-template-columns:minmax(0,1fr);gap:0;margin:0 0 6px}.msctl .mssl .mstodo{gap:4px;margin:2px 0 4px}.msctl .chip{padding:4px 8px}
 .msctl .mssl input{height:26px}
+.msrow>span:first-child{flex:1;min-width:0}.msxn{all:unset;cursor:pointer;flex:1;min-width:0;min-height:42px;display:flex;align-items:center;text-decoration:underline dotted;text-underline-offset:4px;overflow-wrap:anywhere}.msxn:focus-visible{outline:3px solid var(--sky)}.msbx{display:flex;align-items:center;gap:6px}.msbx input{width:88px;min-height:38px;padding:4px 8px;font-size:16px;text-align:right;appearance:textfield;-moz-appearance:textfield}.msbx input::-webkit-inner-spin-button,.msbx input::-webkit-outer-spin-button{appearance:none;margin:0}.msbx input[aria-invalid=true]{border-color:#c2185b;background:#ffe0ec}.msbx i{font-style:normal;font-size:12px;color:var(--soft);width:18px}.msrow{min-height:48px}.msmore{margin:12px 0 8px}
+.msbig.on{position:sticky;top:0;z-index:5;max-width:none;margin:0 -4px;padding:6px 4px;background:var(--panel);border-bottom:1px solid var(--line)}.msbig.on .msfig{height:170px}.msbig.on p{margin:4px 0 0;font-size:12px;line-height:1.35;min-height:2.7em;text-align:center;color:var(--soft)}.msbig.on b{color:var(--ink)}.mstype{padding-bottom:45vh}
 </style>
 <script>
 /* Phone storage: IndexedDB stands in for Claude's db and assets. */
@@ -1875,33 +1877,40 @@ function msCtl(p){const m=p.m||{},lo=p.look||{};return`${MSO[p.kind].filter(([k]
 /* the sliders open beside the drawing, which drops its numbers to make room */
 let msSide=false;
 const msPic=p=>msFig(p,msSide?{thumb:2}:{});
-function msPage(p){const m=p.m||{},F=msKeys(p),has=F.filter(f=>m[f[0]]>0),no=F.filter(f=>!(m[f[0]]>0)),X=p.x||[],f=msEd&&F.find(z=>z[0]===msEd),cx=msEd&&msEd.startsWith('x:')&&(X.find(z=>z.id===msEd.slice(2))||{});
-  const row=(k,l,v)=>`<button type="button" class="msrow" data-msed="${esc(k)}"><span>${esc(l)}</span><b>${v}</b></button>`,more=f&&!(m[msEd]>0)&&no.length>1;
-  const ed=f?`<form class="msform" data-mssave>${msFig(p,{ed:msEd})}<label for="msIn"><b>${esc(f[1])}</b>${f[2]?`<span>${esc(f[2])}</span>`:''}</label><div class="row"><input id="msIn" name="v" type="number" inputmode="decimal" step="any" min="0" max="${msEd==='weight'?120:msIn()?120:300}" value="${m[msEd]>0?msV(msEd,m[msEd]):''}" autocomplete="off"><span>${msU(msEd)}</span>${more?'<button class="btn pri" data-nx="1">next ›</button><button class="btn">done</button>':'<button class="btn pri">done</button>'}</div></form>`
-    :cx?`<form class="msform" data-mssave><div class="row"><input name="n" type="text" value="${esc(cx.n||'')}" placeholder="what is it, e.g. ankle" aria-label="What is it" required style="flex:1 1 100%"><input id="msIn" name="v" type="number" inputmode="decimal" step="any" min="0" value="${cx.v?msV('',cx.v):''}" aria-label="Measurement"><span>${msU('')}</span><button class="btn pri">done</button>${cx.id?'<button type="button" class="sledit" data-msxrm>remove</button>':'<button type="button" class="sledit" data-msx>cancel</button>'}</div></form>`:'';
-  const any=has.length||X.length;
+const msMax=k=>k==='weight'||msIn()?120:300;
+function msPage(p){const m=p.m||{},F=msKeys(p),X=p.x||[],cx=msEd&&msEd.startsWith('x:')&&(X.find(z=>z.id===msEd.slice(2))||{});
+  const box=(k,v,n)=>`<span class="msbx"><input id="ms-${esc(k)}" data-msbox="${esc(k)}"${n?` aria-label="${esc(n)}"`:''} type="number" inputmode="decimal" enterkeyhint="next" step="any" min="0" max="${msMax(k)}" value="${v>0?msV(k,v):''}" placeholder="–" autocomplete="off" aria-describedby="msHint"><i>${msU(k)}</i></span>`;
+  const lab=([k,l])=>`<label class="msrow" for="ms-${k}"><span>${esc(l)}</span>${box(k,m[k])}</label>`,xr=x=>`<div class="msrow"><button type="button" class="msxn" data-msed="x:${esc(x.id)}" aria-label="${esc(x.n)}, rename or remove">${esc(x.n)}</button>${box('x:'+x.id,x.v,x.n)}</div>`;
+  const ed=cx?`<form class="msform" data-mssave><div class="row"><input name="n" type="text" value="${esc(cx.n||'')}" placeholder="what is it, e.g. ankle" aria-label="What is it" required style="flex:1 1 100%"><input id="msIn" name="v" type="number" inputmode="decimal" step="any" min="0" value="${cx.v?msV('',cx.v):''}" aria-label="Measurement"><span>${msU('')}</span><button class="btn pri">done</button>${cx.id?'<button type="button" class="sledit" data-msxrm>remove</button>':'<button type="button" class="sledit" data-msx>cancel</button>'}</div></form>`:'';
   return`<div class="sthead"><button type="button" class="sladd stback" data-msback>‹ everyone</button><h3>${esc(p.name)}</h3><div class="seg msu" role="group" aria-label="Units">${['cm','in'].map(u=>`<button type="button" data-msu="${u}" aria-pressed="${msIn()===(u==='in')}">${u}</button>`).join('')}</div></div>
   ${ed||(`<button type="button" class="sladd mslk" data-mslk aria-expanded="${msSide}">${msSide?'hide sliders':'change the look'}</button>`)+(msSide?`<div class="mssplit"><div class="msbig">${msPic(p)}</div><div class="msctl">${msCtl(p)}</div></div>`:`<div class="msbig">${msPic(p)}</div>`)}
-  ${any&&!ed?`<div class="msrows">${has.map(([k,l])=>row(k,l,msT(k,m[k]))).join('')}${X.map(x=>row('x:'+x.id,x.n,msT('',x.v))).join('')}</div>`:''}
-  ${ed?'':`<div class="mstodo">${no.map(([k,l])=>`<button type="button" class="chip" data-msed="${k}">+ ${esc(l)}</button>`).join('')}<button type="button" class="chip" data-msed="x:">+ something else</button></div>
+  ${ed?'':`${msSide?'':`<div class="msrows">${F.map(lab).join('')}${X.map(xr).join('')}</div><button type="button" class="sladd msmore" data-msed="x:">+ something else</button>`}
   <details class="msd" data-msd="notes"${msOpen.notes||p.note&&msOpen.notes==null?' open':''}><summary>notes</summary><div><textarea data-msnote aria-label="Notes" placeholder="${p.kind==='dog'?'coat size, harness size…':'usual sizes, fit notes…'}">${esc(p.note||'')}</textarea></div></details>
   <details class="msd" data-msd="more"><summary>rename or remove</summary><div class="row"><input type="text" data-msname value="${esc(p.name)}" aria-label="Name" style="flex:1 1 10em"><button type="button" class="btn" data-msrm>remove</button></div></details>`}`}
 const msOpen={};
 function renderMeas(){const pg=$('#stPage'),p=msId&&msGet(msId);if(msId&&!p){msId=msEd=null}
   /* a sync can redraw the page mid-typing, so carry over whatever is in the box and where the cursor was */
-  const at=(msId||'')+'|'+(msEd||'')+'|'+(msAdd||''),same=pg.dataset.at===at,keep=same?[...pg.querySelectorAll('form input,[data-msnote],[data-msname]')].map(i=>[i.value,i===document.activeElement]):[];
+  const at=(msId||'')+'|'+(msEd||'')+'|'+(msAdd||''),same=pg.dataset.at===at,keep=same?[...pg.querySelectorAll('form input,[data-msbox],[data-msnote],[data-msname]')].map(i=>[i.value,i===document.activeElement]):[];
   pg.dataset.k='body';pg.dataset.at=at;pg.innerHTML=p?msPage(p):msHome();
-  if(keep.length)[...pg.querySelectorAll('form input,[data-msnote],[data-msname]')].forEach((i,n)=>{if(keep[n]){i.value=keep[n][0];if(keep[n][1])i.focus()}})}
+  if(keep.length)[...pg.querySelectorAll('form input,[data-msbox],[data-msnote],[data-msname]')].forEach((i,n)=>{if(keep[n]){if(keep[n][1]||!i.dataset.msbox)i.value=keep[n][0];if(keep[n][1])i.focus()}})}
 const msTop=()=>{const w=$('#stPage');if(w)window.scrollTo(0,w.getBoundingClientRect().top+scrollY-60)};
-function msEdit(k){msEd=k;renderMeas();const i=k&&(k==='x:'?$('#stPage form [name=n]'):$('#msIn'));if(i){i.focus({preventScroll:true});if(i.select)i.select()}msTop()}
-function msSave(fm,nx){const p=msGet(msId);if(!p)return;let raw=fm.elements.v.value,v=parseFloat(raw);const k=msEd;
-  if(k.startsWith('x:')){const n=fm.elements.n.value.trim();if(!n||!(v>0)){if(!(v>0))fm.elements.v.focus();return}p.x=p.x||[];let x=p.x.find(z=>z.id===k.slice(2));if(!x)p.x.push(x={id:'x'+Date.now().toString(36)});x.n=n;if(msV('',x.v||0)!==v)x.v=msIn()?v*2.54:v}
-  else{p.m=p.m||{};if(!(v>0))delete p.m[k];else if(!(p.m[k]>0)||msV(k,p.m[k])!==v)p.m[k]=k!=='weight'&&msIn()?v*2.54:v}
-  saveStash();
-  if(nx){const F=msKeys(p).map(f=>f[0]),i=F.indexOf(k),r=F.slice(i+1).concat(F.slice(0,i)).find(z=>!(p.m[z]>0));if(r)return msEdit(r)}
-  msEdit(null)}
+/* while a box is being filled in, the picture shrinks to a close-up of where that tape goes and stays at the top, with the box just under it */
+let msOff=0;
+function msFocus(i){clearTimeout(msOff);const p=msGet(msId),k=i.dataset.msbox,f=msKeys(p).find(z=>z[0]===k),big=$('#stPage .msbig');if(!big)return;
+  big.classList.add('on');$('#stPage').classList.add('mstype');big.innerHTML=(msFig(p,{ed:k})||msFig(p,{thumb:1}))+`<p id="msHint"><b>${esc(f?f[1]:(p.x.find(z=>'x:'+z.id===k)||{}).n||'')}</b> ${esc(f&&f[2]||'')}</p>`;
+  const b=big.getBoundingClientRect().height+8,y=i.closest('.msrow').getBoundingClientRect().top;if(y<b||y>b+150)scrollBy(0,y-b-48)}
+function msBlur(){clearTimeout(msOff);msOff=setTimeout(()=>{const big=$('#stPage .msbig.on'),p=msId&&msGet(msId);if(!big||!p||document.activeElement&&document.activeElement.dataset.msbox)return;
+  const a=$('#stPage .msrows'),y=a.getBoundingClientRect().top;big.classList.remove('on');$('#stPage').classList.remove('mstype');big.innerHTML=msPic(p);scrollBy(0,a.getBoundingClientRect().top-y)},300)}
+/* a number is kept as soon as its box is left; one that can't be right is marked and not kept */
+function msBox(i){const p=msGet(msId),k=i.dataset.msbox,v=parseFloat(i.value),bad=!i.validity.valid||v===0;i.setAttribute('aria-invalid',bad);if(!p||bad)return;
+  const x=k.startsWith('x:')&&p.x.find(z=>'x:'+z.id===k),was=x?x.v:(p.m=p.m||{})[k];if(v>0?was>0&&msV(k,was)===v:!(was>0))return;
+  const n=k!=='weight'&&msIn()?v*2.54:v;if(x){if(v>0)x.v=n;else delete x.v}else if(v>0)p.m[k]=n;else delete p.m[k];saveStash()}
+function msEdit(k){const bx=k&&k!=='x:'&&!k.startsWith('x:')&&$('#ms-'+k);if(bx){bx.focus({preventScroll:true});return}msEd=k;renderMeas();const i=k&&$('#stPage form [name=n]');if(i){i.focus({preventScroll:true});if(i.select)i.select()}msTop()}
+function msSave(fm){const p=msGet(msId);if(!p)return;const k=msEd,v=parseFloat(fm.elements.v.value),n=fm.elements.n.value.trim();if(!n)return;
+  p.x=p.x||[];let x=p.x.find(z=>z.id===k.slice(2));if(!x)p.x.push(x={id:'x'+Date.now().toString(36)});x.n=n;if(!(v>0))delete x.v;else if(msV('',x.v||0)!==v)x.v=msIn()?v*2.54:v;
+  saveStash();msEdit(null)}
 $('#stPage').addEventListener('submit',e=>{const f=e.target;if(f.dataset.msnew){e.preventDefault();const n=f.elements.n.value.trim();if(!n)return;const p={id:'m'+Date.now().toString(36),kind:f.dataset.msnew,name:n,m:{}};if(f.elements.s)p.look={shape:f.elements.s.value};msAll().push(p);saveStash();msAdd=null;msGo(p.id)}
-  else if('mssave' in f.dataset){e.preventDefault();msSave(f,e.submitter&&e.submitter.dataset.nx)}});
+  else if('mssave' in f.dataset){e.preventDefault();msSave(f)}});
 function msGo(id){msId=id;msSide=false;msEd=null;history.pushState({st:1,ms:1},'');renderMeas();msTop()}
 $('#stPage').addEventListener('click',e=>{const t=q=>e.target.closest(q);let b;if(stKind!=='body')return;
   if(b=t('[data-msgo]'))msGo(b.dataset.msgo);
@@ -1910,14 +1919,18 @@ $('#stPage').addEventListener('click',e=>{const t=q=>e.target.closest(q);let b;i
   else if(b=t('[data-msed]'))msEdit(b.dataset.msed);
   else if(t('[data-msxrm]')){const p=msGet(msId);p.x=(p.x||[]).filter(z=>'x:'+z.id!==msEd);saveStash();msEdit(null)}
   else if(t('[data-msx]'))msEdit(null);
-  else if(b=t('[data-msu]')){const i=$('#msIn'),v=i&&parseFloat(i.value),was=msIn();S.prefs.msU=b.dataset.msu;if(i&&v>0&&was!==msIn()&&msEd!=='weight')i.value=Math.round((was?v*2.54:v/2.54)*10)/10;saveStash();renderMeas()}
+  else if(b=t('[data-msu]')){const o=document.activeElement;if(o&&o.dataset.msbox){msBox(o);o.blur()}const i=$('#msIn'),v=i&&parseFloat(i.value),was=msIn();S.prefs.msU=b.dataset.msu;if(i&&v>0&&was!==msIn())i.value=Math.round((was?v*2.54:v/2.54)*10)/10;saveStash();renderMeas()}
   else if(b=t('[data-mslo]')){const p=msGet(msId),[k,v]=b.dataset.mslo.split(':');(p.look=p.look||{})[k]=v;saveStash();renderMeas()}
   else if(t('[data-msreset]')){const p=msGet(msId);MSL[p.kind].forEach(([k])=>{if(p.look)delete p.look[k]});saveStash();renderMeas()}
   else if(t('[data-mslk]')){msSide=!msSide;renderMeas();$('#stPage [data-mslk]').focus({preventScroll:true})}
   else if(b=t('[data-msrm]')){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='sure?';return}S.prefs.meas=msAll().filter(z=>z.id!==msId);saveStash();if(history.state&&history.state.ms)history.back();else{msId=null;renderMeas()}}});
-$('#stPage').addEventListener('keydown',e=>{const b=e.target.closest&&e.target.closest('g[data-msed]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();msEdit(b.dataset.msed)}});
+$('#stPage').addEventListener('focusin',e=>{if(e.target.dataset.msbox){msFocus(e.target);e.target.select()}});
+$('#stPage').addEventListener('focusout',e=>{if(e.target.dataset.msbox)msBlur()});
+document.addEventListener('visibilitychange',()=>{const i=document.activeElement;if(document.hidden&&i&&i.dataset&&i.dataset.msbox)msBox(i)});
+$('#stPage').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.msbox){e.preventDefault();msBox(e.target);const L=[...$('#stPage').querySelectorAll('[data-msbox]')],n=L[L.indexOf(e.target)+1];if(n)n.focus({preventScroll:true});else e.target.blur();return}
+  const b=e.target.closest&&e.target.closest('g[data-msed]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();msEdit(b.dataset.msed)}});
 $('#stPage').addEventListener('input',e=>{const r=e.target.closest('[data-mssl]');if(!r)return;const p=msGet(msId);(p.look=p.look||{})[r.dataset.mssl]=parseFloat(r.value);const f=$('#stPage .msbig');if(f)f.innerHTML=msPic(p)});
-$('#stPage').addEventListener('change',e=>{const t=e.target,p=msId&&msGet(msId);if(!p)return;if(t.matches('[data-mssl]'))saveStash();else if(t.matches('[data-msnote]')){p.note=t.value;saveStash()}else if(t.matches('[data-msname]')&&t.value.trim()){p.name=t.value.trim();saveStash();$('#stPage .sthead h3').textContent=p.name}});
+$('#stPage').addEventListener('change',e=>{const t=e.target,p=msId&&msGet(msId);if(!p)return;if(t.matches('[data-mssl]'))saveStash();else if(t.dataset.msbox)msBox(t);else if(t.matches('[data-msnote]')){p.note=t.value;saveStash()}else if(t.matches('[data-msname]')&&t.value.trim()){p.name=t.value.trim();saveStash();$('#stPage .sthead h3').textContent=p.name}});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.msd'))msOpen[d.dataset.msd]=d.open},true);
 window.addEventListener('popstate',()=>{if(!msId||(history.state&&history.state.ms))return;msId=msEd=null;if(stKind==='body')renderMeas()});
 function stMatch(k,x){const f=stF[k]||{},q=(f.q||'').trim().toLowerCase();
