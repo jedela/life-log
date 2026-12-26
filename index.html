@@ -306,6 +306,7 @@ ol.steps{margin:6px 0;padding-left:26px}ol.steps li{padding:4px 0;border-bottom:
 .msd>summary{list-style:none;cursor:pointer;font-size:14px;min-height:44px;display:flex;align-items:center;gap:8px}.msd>summary::-webkit-details-marker{display:none}.msd>summary::before{content:'+';font-family:VT323,monospace;font-size:22px;width:14px}.msd[open]>summary::before{content:'–'}.msd>div{padding:2px 0 12px}
 .mssl{display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px;align-items:center;font-size:13px;margin:6px 0}.mssl>span{color:var(--soft)}.mssl input{width:100%;accent-color:var(--pink);height:32px}
 .mssplit{display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);gap:12px;align-items:start;max-width:560px;margin:8px auto 0}.mssplit .msbig{margin:0;max-width:none;position:sticky;top:8px}.msctl .mssl{grid-template-columns:minmax(0,1fr);gap:0;margin:0 0 6px}.msctl .mssl .mstodo{gap:4px;margin:2px 0 4px}.msctl .chip{padding:4px 8px}
+.msctl .mssl input{height:26px}
 </style>
 <script>
 /* Phone storage: IndexedDB stands in for Claude's db and assets. */
@@ -1731,7 +1732,7 @@ const MSK={
   dog:[['neck','neck','around, where the collar sits',38],['chest','chest','around the deepest part, just behind the front legs',60],['tummy','tummy','around the narrowest part, in front of the back legs',49],['back','length','along the back, base of the neck to the base of the tail',46],
     ['height','height','floor to the top of the shoulders, standing up',45],['leg','front leg','elbow to the floor',24],['under','underneath','between the front legs, back to where a coat should end',30],['head','head','around the widest part, in front of the ears',38],['weight','weight','',0]]};
 const MSL={
-  human:[['waistPos','waist height',33,43,.5,36.5],['legs','leg length',42,54,.5,50],['lift','bust height',38,54,1,45],['curve','hip curve',0,10,1,5],['arms','arms out',4,24,1,8],['head','head size',85,130,1,100]],
+  human:[['bustW','bust size',75,130,1,100],['lift','bust height',38,54,1,45],['waistW','waist width',75,130,1,100],['waistPos','waist height',33,43,.5,36.5],['hipW','hip width',75,130,1,100],['curve','hip curve',0,10,1,5],['legs','leg length',42,54,.5,50],['arms','arms out',4,24,1,8],['head','head size',85,130,1,100]],
   dog:[['snout','snout',4,15,1,10],['fluff','tail fluff',4,20,1,8]]};
 const MSO={human:[['shape','drawing',['on','man','off'],{on:'woman',man:'man',off:'plain'}],['hair','hair',['curly','none']]],dog:[['ears','ears',['floppy','pointy']],['tail','tail',['up','down','curly','short']],['coat','coat',['pink','cream','gold','brown','grey','black']]]};
 const MSC={pink:'#fde3ef',cream:'#fff3d9',gold:'#f3cf94',brown:'#b98a6a',grey:'#cfc6d3',black:'#6b5866'};
@@ -1748,7 +1749,10 @@ function msFill(p){const m=p.m||{},D=msMan(p)?MSK.human.map(f=>[f[0],,,MSM[f[0]]
   const hr=G?(m.height>0?cl(m.height,45,230)/base:1):0,mean=ks=>{const r=ks.map(k=>m[k]>0?m[k]/D.find(f=>f[0]===k)[3]:0).filter(Boolean).map(v=>G?cl(v,hr*.55,hr*1.8):v);return r.length?r.reduce((a,b)=>a+b)/r.length:0};
   const gr=G?(mean(G)||hr):mean(['neck','chest','tummy','back','height','leg','head'])||1;
   D.forEach(([k,,,d])=>{if(!d)return;const est=d*(G?(k==='height'||len.includes(k)?hr:gr):gr);out[k]=m[k]>0?cl(m[k],est*.55,est*1.8):est});
-  if(G){if(!(m.under>0))out.under=(out.bust*.55+out.waist*.45)*.96;if(!(m.thigh>0))out.thigh=out.hip*.57}
+  if(G){if(!(m.under>0))out.under=(out.bust*.55+out.waist*.45)*.96;/* the width sliders stretch the drawing only, never the saved numbers */
+    const lo=p.look||{};out.bust*=(lo.bustW??100)/100;out.waist*=(lo.waistW??100)/100;out.hip*=(lo.hipW??100)/100;
+    /* ribs follow, so the sides stay smooth */
+    if(msMan(p)&&!(m.under>0))out.under=(out.bust*.55+out.waist*.45)*.96;else out.under*=1+((lo.waistW??100)/100-1)*.5;if(!(m.thigh>0))out.thigh=out.hip*.57}
   return out}
 const msPt=a=>a[0].toFixed(1)+' '+a[1].toFixed(1);
 const msCr=P=>{let d='';for(let i=0;i<P.length-1;i++){const a=P[i-1]||P[i],b=P[i],c=P[i+1],e=P[i+2]||c;d+=` C${msPt([b[0]+(c[0]-a[0])/6,b[1]+(c[1]-a[1])/6])} ${msPt([c[0]-(e[0]-b[0])/6,c[1]-(e[1]-b[1])/6])} ${msPt(c)}`}return d};
@@ -1864,7 +1868,7 @@ function msHome(){const L=msAll();return`<div class="sthead"><button type="butto
   ${msAdd?`<form class="row slf" data-msnew="${msAdd}" style="margin-top:12px"><input type="text" name="n" required placeholder="${msAdd==='dog'?"dog's name":'name'}" aria-label="Name" style="flex:1 1 100%">${msAdd==='human'?'<select name="s" aria-label="Drawing"><option value="on">woman</option><option value="man">man</option><option value="off">plain outline</option></select>':''}<button class="btn pri">add ${MSN[msAdd]}</button><button type="button" class="sledit" data-msadd="">cancel</button></form>`
     :`<div class="row" style="margin-top:12px"><button type="button" class="sladd" data-msadd="human">+ add a person</button><button type="button" class="sladd" data-msadd="dog">+ add a dog</button></div>`}`}
 function msCtl(p){const m=p.m||{},lo=p.look||{};return`${MSO[p.kind].filter(([k])=>k!=='hair'||lo.shape!=='off').map(([k,l,o,nm])=>`<div class="mssl"><span>${l}</span><div class="mstodo">${o.map((v,i)=>`<button type="button" class="chip" data-mslo="${k}:${v}" aria-pressed="${(lo[k]||o[0])===v}">${k==='coat'?`<i style="background:${MSC[v]}"></i>`:''}${nm?nm[v]:k==='hair'&&lo.shape==='man'&&v==='curly'?'short':v}</button>`).join('')}</div></div>`).join('')}
-    ${MSL[p.kind].filter(([k])=>!(k==='legs'&&m.inseam>0)&&!(k==='waistPos'&&m.back>0)).filter(([k])=>!(k==='lift'&&msMan(p))).map(([k,l,a,b,s])=>`<label class="mssl"><span>${l}</span><input type="range" min="${a}" max="${b}" step="${s}" value="${msLk(p,k)}" data-mssl="${k}"></label>`).join('')}`}
+    ${MSL[p.kind].filter(([k])=>!(k==='legs'&&m.inseam>0)&&!(k==='waistPos'&&m.back>0)).filter(([k])=>!(k==='lift'&&msMan(p))).map(([k,l,a,b,s])=>`<label class="mssl"><span>${k==='bustW'&&msMan(p)?'chest size':l}</span><input type="range" min="${a}" max="${b}" step="${s}" value="${msLk(p,k)}" data-mssl="${k}"></label>`).join('')}${p.kind==='human'?'<button type="button" class="sledit" data-msreset style="padding:0">reset sliders</button>':''}`}
 /* people: the sliders open beside the drawing, which drops its numbers to make room */
 let msSide=false;
 const msPic=p=>msFig(p,msSide&&p.kind==='human'?{thumb:2}:{});
@@ -1906,6 +1910,7 @@ $('#stPage').addEventListener('click',e=>{const t=q=>e.target.closest(q);let b;i
   else if(t('[data-msx]'))msEdit(null);
   else if(b=t('[data-msu]')){const i=$('#msIn'),v=i&&parseFloat(i.value),was=msIn();S.prefs.msU=b.dataset.msu;if(i&&v>0&&was!==msIn()&&msEd!=='weight')i.value=Math.round((was?v*2.54:v/2.54)*10)/10;saveStash();renderMeas()}
   else if(b=t('[data-mslo]')){const p=msGet(msId),[k,v]=b.dataset.mslo.split(':');(p.look=p.look||{})[k]=v;saveStash();renderMeas()}
+  else if(t('[data-msreset]')){const p=msGet(msId);MSL[p.kind].forEach(([k])=>{if(p.look)delete p.look[k]});saveStash();renderMeas()}
   else if(t('[data-mslk]')){msSide=!msSide;renderMeas();$('#stPage [data-mslk]').focus({preventScroll:true})}
   else if(b=t('[data-msrm]')){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='sure?';return}S.prefs.meas=msAll().filter(z=>z.id!==msId);saveStash();if(history.state&&history.state.ms)history.back();else{msId=null;renderMeas()}}});
 $('#stPage').addEventListener('keydown',e=>{const b=e.target.closest&&e.target.closest('g[data-msed]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();msEdit(b.dataset.msed)}});
