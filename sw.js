@@ -1,5 +1,5 @@
 importScripts('wish-watch.js');
-const C='lifelog-v165',FILES=['./','index.html','wish-watch.js','manifest.webmanifest','icon-mermaid6-192.png','icon-mermaid6-512.png','icon-mermaid6-maskable-512.png'];
+const C='lifelog-v167',FILES=['./','index.html','wish-watch.js','manifest.webmanifest','icon-mermaid6-192.png','icon-mermaid6-512.png','icon-mermaid6-maskable-512.png'];
 // The PDF reader's library is 1.7 MB and never changes, so it has its own cache that survives app updates.
 const PC='pdfjs-4.10.38',PDFJS=[PC+'/pdf.min.js',PC+'/pdf.worker.min.js'];
 self.addEventListener('install',e=>{e.waitUntil(Promise.all([caches.open(C).then(c=>c.addAll(FILES)),caches.open(PC).then(async c=>{for(const f of PDFJS)if(!await c.match(f))await c.add(f)}).catch(()=>{})]));self.skipWaiting()});
